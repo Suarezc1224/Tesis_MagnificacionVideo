@@ -1,0 +1,27 @@
+{
+  "tipo": "Ilustraciones originales basadas en principios descritos en artículos, sin reproducir sus figuras",
+  "jerk": {
+    "source_key": "takeda2018jerk",
+    "amplitud_suave_rad": 0.06,
+    "frecuencia_Hz": 2.0,
+    "transicion_rad": 1.2,
+    "centro_s": 1.5,
+    "ancho_s": 0.045,
+    "nota": "Tercera derivada analítica de señales sintéticas; no implementa el filtro JAF."
+  },
+  "fa": {
+    "source_key": "takeda2019wild",
+    "semilla": 4519,
+    "muestras_por_nube": 360,
+    "dimension": 2,
+    "valores_fa": [
+      0.9773301413895189,
+      0.07601247126800043
+    ],
+    "nota": "Covarianzas de nubes sintéticas; no reproduce la distribución multiorientación del algoritmo."
+  },
+  "bvmf": {
+    "source_key": "takeda2022bilateral",
+    "nota": "Esquema de dos criterios conjuntos; no define una función numérica ni implementa BVMF."
+  }
+}

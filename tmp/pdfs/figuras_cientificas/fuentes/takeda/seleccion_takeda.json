@@ -1,0 +1,66 @@
+{
+  "coordinate_convention": "bbox_pdf=[x0,y0,x1,y1] en puntos PDF, origen inferior izquierdo; páginas numeradas desde 1",
+  "primary_policy_url": "https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/post-publication-policies/",
+  "figures": [
+    {
+      "key": "takeda2018jerk",
+      "year": 2018,
+      "pdf_page": 3,
+      "printed_page": 1771,
+      "figure": 2,
+      "bbox_pdf": [
+        308,
+        605,
+        546,
+        722
+      ],
+      "url": "https://openaccess.thecvf.com/content_cvpr_2018/papers/Takeda_Jerk-Aware_Video_Acceleration_CVPR_2018_paper.pdf",
+      "caption_es": "Distinción temporal entre fluctuaciones sutiles, ascenso rápido y ausencia de movimiento en una secuencia de un dron; las curvas de fase muestran el contraste de suavidad que motiva el filtrado sensible al jerk. Figura 2 de Takeda et al. (2018).",
+      "explanation_es": "La serie negra representa cambios de fase en una posición fija; los tramos rojo y azul ilustran variaciones pequeñas y una transición abrupta, respectivamente. La imagen motiva el criterio de selección temporal, pero no representa directamente una señal de jerk ni garantiza separación para cualquier dinámica.",
+      "source_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\takeda\\takeda2018.pdf",
+      "crop_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\takeda\\takeda2018_fig2_recorte.pdf",
+      "sha256_source": "e13765ddb4d5b41f65838220351361e408518515ee3b8317a7734fed83f36055",
+      "rights": "Acceso abierto mediante CVF; no se detectó licencia Creative Commons en el PDF. La disponibilidad no acredita permiso de reproducción. No afirmar reproducción con permiso sin documento habilitante."
+    },
+    {
+      "key": "takeda2019wild",
+      "year": 2019,
+      "pdf_page": 3,
+      "printed_page": 1616,
+      "figure": 2,
+      "bbox_pdf": [
+        308,
+        616,
+        546,
+        722
+      ],
+      "url": "https://openaccess.thecvf.com/content_CVPR_2019/papers/Takeda_Video_Magnification_in_the_Wild_Using_Fractional_Anisotropy_in_Temporal_CVPR_2019_paper.pdf",
+      "caption_es": "Distribuciones temporales de cambios de intensidad entre píxeles vecinos y de variaciones de fase orientadas; los patrones asociados al fenómeno físico presentan una dirección predominante, mientras que el ruido produce distribuciones más dispersas. Figura 2 de Takeda et al. (2019).",
+      "explanation_es": "El ejemplo relaciona la anisotropía de las distribuciones con la selección de variaciones útiles. Los paneles superiores corresponden a intensidad y los inferiores a fase; los términos de difusión ilustran la geometría de las distribuciones, sin describir difusión material en los objetos filmados.",
+      "source_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\takeda\\takeda2019.pdf",
+      "crop_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\takeda\\takeda2019_fig2_recorte.pdf",
+      "sha256_source": "d294d4e04a2fb82c43126789038f992af85443e3f49fce50127706883c94df32",
+      "rights": "Acceso abierto mediante CVF; no se detectó licencia Creative Commons en el PDF. La disponibilidad no acredita permiso de reproducción. No afirmar reproducción con permiso sin documento habilitante."
+    },
+    {
+      "key": "takeda2022bilateral",
+      "year": 2022,
+      "pdf_page": 2,
+      "printed_page": 17370,
+      "figure": 2,
+      "bbox_pdf": [
+        332,
+        486,
+        520,
+        620
+      ],
+      "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Takeda_Bilateral_Video_Magnification_Filter_CVPR_2022_paper.pdf",
+      "caption_es": "Respuestas frecuenciales de LoGF según la formulación del artículo y su implementación, comparadas con BVMF para frecuencia objetivo de 10 Hz y muestreo de 120 Hz; BVMF presenta un máximo unitario en la frecuencia seleccionada. Figura 2 de Takeda et al. (2022).",
+      "explanation_es": "La figura ilustra la importancia de verificar la respuesta efectiva del filtro y la posición del máximo de banda. Los parámetros son los del artículo y no corresponden al ensayo propio de 2 Hz y 30 cuadros por segundo; las curvas no son una comparación de los AVI procesados en esta tesis.",
+      "source_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\takeda\\takeda2022.pdf",
+      "crop_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\takeda\\takeda2022_fig2_recorte.pdf",
+      "sha256_source": "f48818069fb9f4c678444703eb5ccf7fac98a5f9371210611891d001ab66939f",
+      "rights": "Acceso abierto mediante CVF; no se detectó licencia Creative Commons en el PDF. La disponibilidad no acredita permiso de reproducción. No afirmar reproducción con permiso sin documento habilitante."
+    }
+  ]
+}

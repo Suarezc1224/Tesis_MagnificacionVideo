@@ -1,0 +1,20 @@
+﻿\begin{table}[htbp]
+\centering
+\small
+\caption[Respuesta temporal aislada a 2 Hz]{Respuesta temporal aislada a $2$~Hz con $\alpha=15$: módulo y fase del filtro y de la suma implementada, denominada $G_t$. Los valores no incluyen efectos espaciales. Elaboración propia a partir de \texttt{respuesta\_filtros.csv}.}
+\label{tab:des_respuesta_temporal}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Variante & $|H|$ & $\arg H$ ($^\circ$) & $|G_t|$ & $\arg G_t$ ($^\circ$) \\
+\midrule
+EVM ideal & 0.4928 & 0.146 & 8.3418 & -21.097 \\
+EVM BW & 0.3882 & -39.458 & 6.6252 & -33.954 \\
+EVM IIR & 0.6940 & -21.494 & 11.3458 & -19.643 \\
+PVM FIR & 1.0000 & 0.000 & 16.0000 & 0.000 \\
+PVM BW & 0.3882 & -39.458 & 6.6252 & -33.954 \\
+PVM IIR & 0.1661 & -59.534 & 3.1194 & -43.494 \\
+Riesz BW & 0.9732 & -13.283 & 15.5737 & -12.437 \\
+\bottomrule
+\end{tabularx}
+\end{table}

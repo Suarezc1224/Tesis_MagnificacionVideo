@@ -21,6 +21,11 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
+\bibitem{liu2005motion}
+C.~Liu, A.~Torralba, W.~T. Freeman, F.~Durand, y E.~H. Adelson, ``Motion
+  magnification,'' \emph{ACM Transactions on Graphics (TOG)}, vol.~24, num.~3,
+  pp. 519--526, 2005.
+
 \bibitem{wu2012eulerian}
 H.-Y. Wu, M.~Rubinstein, E.~Shih, J.~Guttag, F.~Durand, y W.~T. Freeman,
   ``Eulerian video magnification for revealing subtle changes in the world,''
@@ -64,6 +69,15 @@ S.~Yadav, P.~Bhalkare, S.~Shingde, y U.~Verma, ``Performance analysis of video
   magnification methods,'' in \emph{Third International Conference on Smart
   Systems and Inventive Technology (ICSSIT)}.\hskip 1em plus 0.5em minus
   0.4em\relax IEEE, 2020, pp. 1293--1301.
+
+\bibitem{smieja2021motion}
+\BIBentryALTinterwordspacing
+M.~{\'S}mieja, J.~Mamala, K.~Pra{\.z}nowski, T.~Ciepli{\'n}ski, y
+  {\L}.~Szumilas, ``Motion magnification of vibration image in estimation of
+  technical object condition-review,'' \emph{Sensors}, vol.~21, num.~19, p.
+  6572, 2021. [En l\'inea]. Disponible:
+  \url{https://www.mdpi.com/1424-8220/21/19/6572}
+\BIBentrySTDinterwordspacing
 
 \bibitem{yan2014casme}
 W.-J. Yan, X.~Li, S.-J. Wang, G.~Zhao, Y.-J. Liu, Y.-H. Chen, y X.~Fu, ``{CASME
@@ -110,6 +124,23 @@ M.~A. Sutton, J.-J. Orteu, y H.~W. Schreier, \emph{Image Correlation for Shape,
 R.~Szeliski, \emph{Computer Vision: Algorithms and Applications}, 2da~ed.\hskip
   1em plus 0.5em minus 0.4em\relax Springer, 2022.
 
+\bibitem{hartley2004multiple}
+\BIBentryALTinterwordspacing
+R.~Hartley y A.~Zisserman, \emph{Multiple View Geometry in Computer Vision},
+  2da~ed.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge University Press,
+  2004. [En l\'inea]. Disponible:
+  \url{https://www.robots.ox.ac.uk/~vgg/hzbook/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{mattioli2023breathing}
+\BIBentryALTinterwordspacing
+V.~Mattioli, D.~Alinovi, G.~Ferrari, F.~Pisani, y R.~Raheli, ``Motion
+  magnification algorithms for video-based breathing monitoring,''
+  \emph{Biomedical Signal Processing and Control}, vol.~86, p. 105148, 2023.
+  [En l\'inea]. Disponible:
+  \url{https://www.sciencedirect.com/science/article/pii/S1746809423005815}
+\BIBentrySTDinterwordspacing
+
 \bibitem{oh2018learning}
 T.-H. Oh, R.~Jaroensri, C.~Kim, M.~Elgharib, F.~Durand, W.~T. Freeman, y
   W.~Matusik, ``Learning-based video motion magnification,'' in \emph{European
@@ -119,11 +150,6 @@ T.-H. Oh, R.~Jaroensri, C.~Kim, M.~Elgharib, F.~Durand, W.~T. Freeman, y
 A.~M. Ahmed, M.~Abdelrazek, S.~Aryal, y T.~T. Nguyen, ``An overview of eulerian
   video motion magnification methods,'' \emph{Computers \& Graphics}, vol. 117,
   pp. 145--163, 2023.
-
-\bibitem{liu2005motion}
-C.~Liu, A.~Torralba, W.~T. Freeman, F.~Durand, y E.~H. Adelson, ``Motion
-  magnification,'' \emph{ACM Transactions on Graphics (TOG)}, vol.~24, num.~3,
-  pp. 519--526, 2005.
 
 \bibitem{lucas1981registration}
 \BIBentryALTinterwordspacing
@@ -137,6 +163,11 @@ B.~D. Lucas y T.~Kanade, ``An iterative image registration technique with an
 \bibitem{horn1981flow}
 B.~K.~P. Horn y B.~G. Schunck, ``Determining optical flow,'' \emph{Artificial
   Intelligence}, vol.~17, num. 1--3, pp. 185--203, 1981.
+
+\bibitem{cai2022bayesian}
+E.~Cai, D.~Li, J.~Lin, y H.~Li, ``Bayesian-inference embedded spline-kerneled
+  chirplet transform for spectrum-aware motion magnification,'' \emph{Sensors},
+  vol.~22, num.~7, p. 2794, 2022.
 
 \bibitem{lindeberg1994scalespace}
 \BIBentryALTinterwordspacing
@@ -180,12 +211,12 @@ M.~Unser, D.~Sage, y D.~Van De~Ville, ``Multiresolution monogenic signal
   \url{https://bigwww.epfl.ch/publications/unser0907.pdf}
 \BIBentrySTDinterwordspacing
 
-\bibitem{smieja2021motion}
+\bibitem{farid2004differentiation}
 \BIBentryALTinterwordspacing
-M.~Śmieja, J.~Mamala, K.~Prażnowski, T.~Ciepliński, y �.~Szumilas, ``Motion
-  magnification of vibration image in estimation of technical object
-  condition-review,'' \emph{Sensors}, vol.~21, num.~19, p. 6572, 2021. [En
-  l\'inea]. Disponible: \url{https://www.mdpi.com/1424-8220/21/19/6572}
+H.~Farid y E.~P. Simoncelli, ``Differentiation of discrete multidimensional
+  signals,'' \emph{IEEE Transactions on Image Processing}, vol.~13, num.~4, pp.
+  496--508, 2004. [En l\'inea]. Disponible:
+  \url{https://www.cns.nyu.edu/pub/lcv/farid03-reprint.pdf}
 \BIBentrySTDinterwordspacing
 
 \bibitem{wu2018pca}
@@ -224,15 +255,6 @@ Y.~Yang y Q.~Jiang, ``A novel phase-based video motion magnification method for
 Z.~Zang, X.~Yang, G.~Zhang, y Q.~Xu, ``Phase-based video motion magnification
   with handheld cameras,'' \emph{Computer Vision and Image Understanding}, vol.
   269, p. 104806, 2026.
-
-\bibitem{mattioli2023breathing}
-\BIBentryALTinterwordspacing
-V.~Mattioli, D.~Alinovi, G.~Ferrari, F.~Pisani, y R.~Raheli, ``Motion
-  magnification algorithms for video-based breathing monitoring,''
-  \emph{Biomedical Signal Processing and Control}, vol.~86, p. 105148, 2023.
-  [En l\'inea]. Disponible:
-  \url{https://www.sciencedirect.com/science/article/pii/S1746809423005815}
-\BIBentrySTDinterwordspacing
 
 \bibitem{BT50013}
 \BIBentryALTinterwordspacing

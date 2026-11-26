@@ -50,11 +50,29 @@ Elgharib et al. estudiaron la magnificación de movimientos sutiles cuando estos
 
 Aun así, la preparación de capas, la selección de regiones y la alineación incorporan tareas adicionales que deben considerarse al valorar la utilidad práctica del procedimiento; por consiguiente, este antecedente evidencia que la calidad del resultado debe examinarse junto con el esfuerzo de preparación y procesamiento. Para la tesis, su pertinencia se encuentra en delimitar el efecto de los movimientos interferentes, sin asumir que todas las propuestas parten de entradas igualmente preparadas \cite{elgharib2015video}.
 
+La Figura~\ref{fig:arte_dvmag_concepto} relaciona el aporte del trabajo con sus tareas adicionales: la alineación prepara una región temporalmente estable y la composición permite devolverla a la escena; por ello, evaluar únicamente la fase de magnificación omitiría parte del esfuerzo requerido para tratar movimientos de gran amplitud \cite{elgharib2015video}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth,height=0.65\textheight,keepaspectratio]{figures/articulos/dvmag_concepto_propio.pdf}
+\caption[Compensación conceptual del movimiento dominante]{Flujo conceptual de magnificación con compensación del movimiento dominante: selección de una región, alineación, magnificación residual y composición en las coordenadas de la escena. La transformación estimada se conserva para restituir el movimiento principal. Esquema de elaboración propia basado en Elgharib et al.; no reproduce la figura ni los resultados del artículo \cite{elgharib2015video}.}
+\label{fig:arte_dvmag_concepto}
+\end{figure}
+
 \subsection{Zhang et al. (2017): magnificación de aceleración}
 
 Zhang et al. presentaron en 2017 una propuesta destinada a magnificar cambios pequeños en presencia de movimientos grandes, con resultados cualitativos y cuantitativos frente a métodos anteriores; su contribución fue ampliar las posibilidades de tratamiento de escenas dinámicas sin requerir el mismo procedimiento de anotación y alineación por regiones de otras alternativas. Este avance introdujo una nueva línea de investigación para abordar situaciones en las que las propuestas iniciales producían distorsiones \cite{zhang2017acceleration}.
 
 Las ventajas reportadas están condicionadas por el comportamiento temporal del movimiento dominante, de modo que las transiciones rápidas o irregulares pueden comprometer la separación buscada; esta restricción explica la aparición de estudios posteriores orientados a mejorar la respuesta frente a cambios bruscos. En consecuencia, la presencia de movimiento grande debe describirse mediante sus características y no únicamente mediante su amplitud \cite{zhang2017acceleration,takeda2018jerk}.
+
+La Figura~\ref{fig:arte_aceleracion_concepto} ilustra una condición favorable para la separación temporal: un desplazamiento dominante exactamente lineal y una oscilación pequeña superpuesta; este ejemplo permite entender la importancia de la dinámica del movimiento interferente, aunque no representa la magnificación completa ni los resultados experimentales del artículo \cite{zhang2017acceleration}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth,height=0.65\textheight,keepaspectratio]{figures/articulos/aceleracion_concepto_propio.pdf}
+\caption[Selectividad temporal ante una tendencia lineal]{Ejemplo analítico con una tendencia de $2$ píxeles por segundo y una oscilación de amplitud $0.05$ píxeles a $4$~Hz: la segunda derivada anula la componente exactamente lineal y conserva una respuesta oscilatoria. Las curvas son sintéticas y no corresponden a una ejecución del algoritmo. Elaboración propia para ilustrar la hipótesis de selección temporal de Zhang et al. \cite{zhang2017acceleration}.}
+\label{fig:arte_aceleracion_concepto}
+\end{figure}
 
 \subsection{Takeda et al. (2018): tratamiento de cambios rápidos}
 
@@ -62,17 +80,44 @@ Takeda et al. desarrollaron \textit{Jerk-Aware Video Acceleration Magnification}
 
 La capacidad de distinguir los movimientos depende de que sus comportamientos temporales presenten diferencias aprovechables, por lo que la evaluación necesita incluir escenarios en los que dicha separación resulte más o menos favorable; para esta tesis, el estudio aporta un antecedente sobre la importancia de documentar la dinámica de las interferencias al interpretar la aparición de artefactos \cite{takeda2018jerk}.
 
+En la Figura~\ref{fig:arte_jerk_concepto}, la transición rápida genera una respuesta de tercera derivada mucho mayor alrededor del cambio, mientras que la oscilación mantiene una respuesta periódica; la ilustración ayuda a interpretar el criterio de suavidad que motiva la propuesta, sin equiparar una derivada aislada con el algoritmo completo \cite{takeda2018jerk}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth,height=0.65\textheight,keepaspectratio]{figures/articulos/takeda2018_jerk_ilustracion_propia.pdf}
+\caption[Cambios rápidos y tercera derivada temporal]{Respuesta de la tercera derivada ante una oscilación de fase y una transición rápida añadida; el panel inferior utiliza escala logarítmica. Las señales son sintéticas y no corresponden a la ejecución del filtro original. Elaboración propia basada en el criterio de suavidad temporal considerado por Takeda et al. \cite{takeda2018jerk}.}
+\label{fig:arte_jerk_concepto}
+\end{figure}
+
 \subsection{Takeda et al. (2019): selección de variaciones significativas}
 
 En 2019, Takeda et al. abordaron la distinción entre variaciones vinculadas con fenómenos de interés y cambios atribuibles al ruido, mediante una propuesta basada en \gls{FA}; los autores presentaron resultados que favorecían la selección de señales significativas frente a métodos utilizados como referencia. La contribución se diferencia de los trabajos centrados principalmente en movimientos de gran amplitud, puesto que atiende a la relevancia de las variaciones que terminan siendo amplificadas \cite{takeda2019wild}.
 
 La importancia de este antecedente para el análisis comparativo reside en que una mayor visibilidad no implica necesariamente una mejor representación del fenómeno observado; en consecuencia, la valoración de los videos debe distinguir el realce de señales útiles de la amplificación del ruido. Esta lectura se deriva del problema abordado por los autores y no supone equivalencia entre su propuesta y las de aceleración o sensibilidad al jerk \cite{takeda2019wild}.
 
+La Figura~\ref{fig:arte_fa_concepto} ofrece una lectura geométrica del criterio: una distribución alargada presenta una dirección predominante, mientras que otra aproximadamente circular distribuye sus variaciones de manera más uniforme; la representación bidimensional facilita la intuición, pero no sustituye la distribución temporal multiorientación utilizada en el método original \cite{takeda2019wild}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth,height=0.65\textheight,keepaspectratio]{figures/articulos/takeda2019_fa_ilustracion_propia.pdf}
+\caption[Geometría ilustrativa de distribuciones anisotrópicas]{Dos nubes sintéticas bidimensionales con distinta anisotropía; las flechas señalan direcciones principales de la covarianza y los valores de FA describen únicamente estas distribuciones ilustrativas. No son muestras ni resultados del algoritmo original. Elaboración propia basada en el principio de selección de Takeda et al. \cite{takeda2019wild}.}
+\label{fig:arte_fa_concepto}
+\end{figure}
+
 \subsection{Takeda et al. (2022): selectividad frente a interferencias}
 
 Takeda et al. presentaron el \gls{BVMF} para responder a dos dificultades observadas en videos reales: la amplificación de movimientos fuera de la frecuencia objetivo y la degradación de resultados ante aceleraciones o desaceleraciones grandes; sus experimentos con secuencias sintéticas y reales reportaron mejoras frente a métodos previos. El aporte consiste en atender conjuntamente la selección del movimiento objetivo y la exclusión de interferencias con diferentes dinámicas \cite{takeda2022bilateral}.
 
 Aunque los resultados amplían las condiciones de aplicación examinadas, su interpretación continúa ligada a los parámetros y secuencias del estudio; por ello, este trabajo refuerza la necesidad de evaluar la fidelidad del movimiento seleccionado y la estabilidad visual de manera conjunta. Su inclusión en la revisión permite reconocer avances posteriores a los tres enfoques principales, sin ampliar por sí misma el alcance de implementación de la tesis \cite{takeda2022bilateral}.
+
+La Figura~\ref{fig:arte_bilateral_concepto} resume la combinación de criterios temporales y de semejanza que distingue esta línea de trabajo de una selección exclusivamente frecuencial; su utilidad en la revisión consiste en mostrar qué información adicional interviene al excluir variaciones no deseadas, sin atribuir al esquema una validación experimental propia \cite{takeda2022bilateral}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth,height=0.65\textheight,keepaspectratio]{figures/articulos/takeda2022_bvmf_esquema_propio.pdf}
+\caption[Criterios del filtrado bilateral temporal]{Esquema conceptual que combina la selección por frecuencia objetivo con la ponderación por semejanza de la señal local. Los bloques representan criterios conjuntos de filtrado, sin definir una función numérica ni reproducir una implementación de BVMF. Elaboración propia basada en Takeda et al. \cite{takeda2022bilateral}.}
+\label{fig:arte_bilateral_concepto}
+\end{figure}
 
 \section{Validación aplicada y ampliación de escenarios}
 

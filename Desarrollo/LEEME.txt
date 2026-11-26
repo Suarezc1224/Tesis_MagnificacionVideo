@@ -1,0 +1,61 @@
+COMPARACIÓN DE MAGNIFICACIÓN SOBRE TRES VIDEOS SINTÉTICOS
+
+Entradas: barra con traslación horizontal, rectángulo con traslación vertical
+y círculo fijo de brillo variable. Se leen los AVI existentes de Data.
+No se regeneran entradas ni se cambian los algoritmos de Tesis2.
+
+Documento principal: desarrollo_comparacion.pdf
+Fuente editable: desarrollo_comparacion.tex y sus fragmentos .tex.
+
+Parámetros de esta prueba
+  alpha = 15; fs = 30 Hz; banda indicada = 1 a 3 Hz.
+  EVM: lambda_c = 16; croma = 0; IIR r1=0.4, r2=0.05.
+  PVM: octave, 4 orientaciones, sigma=3.
+  Riesz: todos los niveles de detalle, sigma=2.
+Las respuestas temporales no son idénticas aunque la banda indicada coincida.
+
+Resultados
+  videos/video_barra_horizontal/       7 variantes + 3 controles alpha0
+  videos/video_rectangulo_vertical/    7 variantes + 3 controles alpha0
+  videos/video_circulo_brillo/         7 variantes + 3 controles alpha0
+  videos/comparacion_barra.mp4         Entrada y 7 variantes sincronizadas
+  videos/comparacion_rectangulo.mp4    Entrada y 7 variantes sincronizadas
+  videos/comparacion_brillo.mp4        Entrada y 7 variantes sincronizadas
+  figuras/                           Curvas, perfiles, mapas y contactos
+  datos/metricas.csv                  Mediciones sobre los AVI decodificados
+  datos/series.mat                    Señales y perfiles por cuadro
+  datos/respuesta_filtros.csv         Respuestas temporales, NO ganancias AVI
+  datos/etapas_pvm_video*.mat          Etapas de una banda PVM por entrada
+  datos/huellas_fuentes_entradas.csv   SHA256 de fuentes y entradas
+
+Reproducción desde la raíz del repositorio en MATLAB
+  addpath('Desarrollo');
+  ejecutar_comparacion;
+  diagnosticar_filtros;
+  inspeccionar_etapas;
+  medir_comparacion;
+  crear_paneles_video;
+
+Se puede limitar la ejecución a una entrada: ejecutar_comparacion(1), (2), (3).
+La ejecución omite sólo salidas con AVI y marcador .completo.mat presentes.
+Un fallo se registra con extensión .error.txt; el log conserva el detalle.
+Los parámetros del lote se editan en la estructura config del ejecutor.
+Los diagnósticos describen el protocolo de este informe (2 Hz y parámetros
+registrados); otro protocolo requiere actualizar también sus predicciones.
+Si se cambia un algoritmo o una entrada, archive las salidas y sus marcadores
+antes de repetir: el marcador sólo acredita la ejecución anterior. El ejecutor
+comprueba coincidencia de parámetros para reutilizar una salida; la validación
+por SHA256 detecta cambios respecto a las fuentes usadas en este informe.
+Para compilar el documento, abrir Desarrollo y ejecutar pdflatex dos veces
+sobre desarrollo_comparacion.tex, después de generar las tablas y figuras.
+
+Lectura de las métricas
+En barra y rectángulo, amplitud_2Hz es una traslación equivalente de mejor
+ajuste del perfil tanh; no demuestra rigidez si crece el error del perfil.
+En brillo, amplitud_2Hz es intensidad media central menos fondo.
+Todas las ganancias se refieren a la entrada efectivamente decodificada.
+Las mediciones usan el intervalo común de captura de 2 a 8 segundos.
+Los controles PVM y Riesz alpha0 anulan la fase añadida. EVM alpha0 puede
+conservar ganancias negativas en algunas bandas: no es un control puro
+de reconstrucción. Las particularidades y propuestas de cambio se explican
+en el documento, sin alterar las implementaciones originales.

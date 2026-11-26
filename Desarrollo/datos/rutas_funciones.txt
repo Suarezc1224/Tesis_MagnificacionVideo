@@ -1,0 +1,4 @@
+C:\Users\joels\OneDrive\Escritorio\Tesis_MagnificacionVideo\Tesis2\vidmag-master\PhaseBased\phaseAmplify.m
+C:\Users\joels\OneDrive\Escritorio\Tesis_MagnificacionVideo\Tesis2\vidmag-master\Linear\amplify_spatial_lpyr_temporal_ideal.m
+C:\Users\joels\OneDrive\Escritorio\Tesis_MagnificacionVideo\Tesis2\Riesz_Matlab\rieszMagnifyVideo.m
+MATLAB 24.1.0.2537033 (R2024a)

@@ -1,0 +1,27 @@
+BORRADORES INTEGRADOS EN LA TESIS
+
+Desarrollo: sections/04_Desarrollo.tex incluye Desarrollo/borrador_desarrollo.tex.
+Metodología: sections/03_Capitulo3_Metodologia.tex incluye
+Metodologia/borrador_metodologia.tex y conserva la evaluación subjetiva.
+
+Compilar TT_Overleaft/main.tex para resolver las referencias a las ecuaciones
+del marco teórico y la bibliografía. Los fragmentos no son documentos autónomos.
+
+Las ecuaciones generales se consultan mediante ref y eqref; las ecuaciones
+nuevas definen el generador del ensayo, la regla concreta de ganancias del
+código y los estimadores experimentales. No se vuelven a derivar las pirámides,
+la expansión de Taylor o la representación monogénica.
+
+La evidencia canónica permanece en Desarrollo/datos y Desarrollo/figuras,
+en la raíz del repositorio. Para que el proyecto LaTeX sea autosuficiente,
+se conservan copias de dos CSV y seis figuras PDF dentro de TT_Overleaft.
+datos/procedencia_evidencia.json registra sus rutas de origen y huellas SHA256.
+
+Para adoptar una nueva versión documentada de las mediciones, desde la raíz:
+  python TT_Overleaft/sections/Desarrollo/actualizar_evidencia.py
+El script verifica 33 mediciones, genera las tablas y copia las evidencias;
+no regenera videos ni ejecuta algoritmos de magnificación.
+
+Los resultados integrados son sintéticos. El protocolo para videos reales
+es una etapa planificada y requiere parametrizar los scripts de medición;
+no se han inventado registros, parámetros de cámara ni resultados reales.

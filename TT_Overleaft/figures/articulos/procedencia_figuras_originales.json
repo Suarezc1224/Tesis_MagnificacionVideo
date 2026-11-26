@@ -1,0 +1,81 @@
+[
+  {
+    "id": "evm_wu2012_fig2",
+    "bibkey": "wu2012eulerian",
+    "filename": "wu2012.pdf",
+    "title": "Eulerian Video Magnification for Revealing Subtle Changes in the World",
+    "author": "Wu et al.",
+    "year": 2012,
+    "figure": 2,
+    "page": 2,
+    "bbox": [
+      50,
+      561,
+      558,
+      742
+    ],
+    "pdf_url": "https://people.csail.mit.edu/mrub/papers/vidmag.pdf",
+    "repository": "https://hdl.handle.net/1721.1/86955",
+    "md5_repository": "fbe03212e17150d3fb11e456a51bf48f",
+    "tipo": "figura reproducida; recorte de márgenes sin traducir etiquetas",
+    "licencia_registro": "CC BY-NC-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "md5_fuente": "fbe03212e17150d3fb11e456a51bf48f",
+    "coincide_binario_repositorio": true,
+    "sha256_fuente": "cb7b2d80c04991befb157f4618bf3623252729c48dd421977a961b1aa91181ff",
+    "sha256_recorte": "611a23617765382db01040e0dbb3f4462463063383548ae1b52db70e168d191a"
+  },
+  {
+    "id": "pvm_wadhwa2013_fig2",
+    "bibkey": "wadhwa2013phase",
+    "filename": "wadhwa2013.pdf",
+    "title": "Phase-Based Video Motion Processing",
+    "author": "Wadhwa et al.",
+    "year": 2013,
+    "figure": 2,
+    "page": 2,
+    "bbox": [
+      50,
+      502,
+      559,
+      742
+    ],
+    "pdf_url": "https://people.csail.mit.edu/nwadhwa/phase-video/phase-video.pdf",
+    "repository": "https://hdl.handle.net/1721.1/86135",
+    "md5_repository": "188a0d9435c97e660dfe639d8d654e6b",
+    "tipo": "figura reproducida; recorte de márgenes sin traducir etiquetas",
+    "licencia_registro": "CC BY-NC-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "md5_fuente": "188a0d9435c97e660dfe639d8d654e6b",
+    "coincide_binario_repositorio": true,
+    "sha256_fuente": "8387cfcefd53ba24b8504339820a17811978ba5ea7a2cf44faabee689de7b2e8",
+    "sha256_recorte": "6dc0b23b6ac9c13561086413de4c952b6410008b597109a68b8e5edcad60faa1"
+  },
+  {
+    "id": "riesz_wadhwa2014_fig2",
+    "bibkey": "wadhwa2014riesz",
+    "filename": "wadhwa2014.pdf",
+    "title": "Riesz Pyramids for Fast Phase-Based Video Magnification",
+    "author": "Wadhwa et al.",
+    "year": 2014,
+    "figure": 2,
+    "page": 3,
+    "bbox": [
+      48,
+      548,
+      564,
+      724
+    ],
+    "pdf_url": "https://people.csail.mit.edu/nwadhwa/riesz-pyramid/RieszPyr.pdf",
+    "repository": "https://hdl.handle.net/1721.1/100016",
+    "md5_repository": "7e1e4639df2ff712ce2472b1bb7012e7",
+    "tipo": "figura reproducida; recorte de márgenes sin traducir etiquetas",
+    "licencia_registro": "CC BY-NC-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "md5_fuente": "ae9137de9b322467fe40add9cf9c4728",
+    "coincide_binario_repositorio": false,
+    "sha256_fuente": "5a56536dda0d0c4a615710049d6dc8bf8d554ea48968298c449ec7806242f1df",
+    "sha256_recorte": "04e6e8afeafd2142eadecbaffbd5587eeeecde6206486fac42f46f86c0ba833c",
+    "nota_version": "PDF descargado de la página del autor; el registro DSpace identifica el mismo trabajo y figura, pero su binario es distinto."
+  }
+]

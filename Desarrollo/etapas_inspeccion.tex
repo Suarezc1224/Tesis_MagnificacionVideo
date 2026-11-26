@@ -1,0 +1,101 @@
+\section{Inspección de etapas reales de una banda de PVM}
+
+La función \path{Desarrollo/inspeccionar_etapas.m} permite relacionar las
+ecuaciones anteriores con señales y mapas calculados a partir de los AVI
+originales. Este diagnóstico analiza una banda representativa por video;
+no pretende sustituir la síntesis de todas las bandas ni las mediciones de
+la salida completa. Mantiene la pirámide \texttt{octave}, cuatro orientaciones,
+$\alpha=15$, $\sigma=3$, $f_s=30$ Hz y banda indicada 1--3 Hz.
+
+Para evitar seleccionar una orientación con coeficiente prácticamente nulo,
+se examinan las bandas $j=2,\ldots,9$ del primer cuadro. Se elige
+\begin{equation}
+ j_\star=\underset{j\in\{2,\ldots,9\}}{\operatorname{argmax}}
+ |c_j(\mathbf x_j,0)|,
+\end{equation}
+donde los puntos físicos son $(180,200)$ para la barra, $(200,180)$ para el
+rectángulo y $(230,200)$ para el círculo de brillo. Son puntos situados en
+bordes cuya respuesta resulta informativa para cada caso. La coordenada
+se transforma al muestreo de cada banda mediante
+$u=\operatorname{round}[(x-1)W_j/400+1]$ y
+$v=\operatorname{round}[(y-1)H_j/400+1]$, limitada al rango válido. Por ello
+puede haber una pequeña diferencia entre el punto nominal y el centro
+muestreado de una banda reducida. El MAT conserva tamaño, punto y criterio
+de selección para que la elección sea verificable; comparar amplitudes
+entre bandas no equivale a comparar desplazamientos físicos.
+
+Para esa banda se reproduce el análisis espacial del algoritmo sobre los
+300 cuadros. Se calcula la fase relativa completa, antes de extraer el punto:
+\begin{equation}
+ \delta_j(\mathbf x,n)=\operatorname{wrap}_{[-\pi,\pi)}
+ \left[\arg c_j(\mathbf x,n)-\arg c_j(\mathbf x,0)\right].
+\end{equation}
+Se aplican las tres funciones temporales originales sobre el arreglo
+$H_j\times W_j\times300$, y después el suavizado ponderado espacial en cada
+cuadro. Esto importa: filtrar únicamente la serie de un píxel y suavizarla
+después en el tiempo no reproduciría la operación del algoritmo. Se guardan
+las series de amplitud, fase absoluta, fase relativa, fase filtrada,
+fase suavizada y fase añadida $15\widetilde\delta_j$. Estas series permiten
+atribuir un cambio a una etapa concreta, respetando que el resultado final
+depende de todas las bandas.
+
+Los mapas corresponden a $t=64/30\simeq2.133$ s, cercano a una cresta del
+desplazamiento o del brillo de entrada, y a la opción FIR. El último mapa es
+\begin{equation}
+ \operatorname{Re}\{c_{j_\star}(\mathbf x,n)
+ \exp[i15\widetilde\delta_{j_\star}(\mathbf x,n)]\}.
+\end{equation}
+Es la parte real de una banda modificada; no es el fotograma reconstruido
+ni una imagen de desplazamiento. La amplitud y el rango de colores deben
+interpretarse según las unidades indicadas en cada panel.
+
+En el círculo se añade un control analítico sin cuantización a ocho bits:
+$I_n=0.2+[0.6+0.02\sin(4\pi t_n)]P$, con el mismo borde \texttt{tanh} de
+escala 0.8. Se convierte ese modelo a precisión simple y se aplica el mismo
+análisis espacial para comparar su fase con la obtenida del AVI. La fase
+multiplicativa ideal es cero; el control en precisión simple puede presentar
+un suelo numérico pequeño. Una diferencia mayor en el AVI es compatible con
+la cuantización de entrada y otros errores de representación, y no prueba
+movimiento geométrico. No se ha corregido ni eliminado esa variación antes
+de filtrarla: el diagnóstico muestra lo que recibe la rama de fase real.
+
+En esta ejecución se seleccionaron las bandas 6, 8 y 6 para barra,
+rectángulo y brillo, respectivamente. El máximo absoluto de fase relativa
+respecto al primer cuadro fue 0.164286, 0.164231 y 0.002632 radianes.
+Son máximos de la serie envuelta en el punto seleccionado, no amplitudes
+geométricas ni amplitudes de un ajuste senoidal. La fase aparente del caso
+de brillo es pequeña pero no exactamente nula en el AVI; multiplicarla por
+15 puede hacer visibles errores que no corresponden a una traslación real.
+
+\begin{figure}[p]
+ \centering\includegraphics[width=0.92\textwidth]{figuras/etapas_pvm_video1.png}
+ \caption{Barra: mapas de etapas de la banda seleccionada. La cruz marca el punto nominal de inspección.}
+\end{figure}
+\begin{figure}[p]
+ \centering\includegraphics[width=0.92\textwidth]{figuras/series_etapas_pvm_video1.png}
+ \caption{Barra: series de la misma banda antes y después de cada filtro y del suavizado.}
+\end{figure}
+\begin{figure}[p]
+ \centering\includegraphics[width=0.92\textwidth]{figuras/etapas_pvm_video2.png}
+ \caption{Rectángulo: mapas en un borde horizontal sensible al desplazamiento vertical.}
+\end{figure}
+\begin{figure}[p]
+ \centering\includegraphics[width=0.92\textwidth]{figuras/series_etapas_pvm_video2.png}
+ \caption{Rectángulo: efecto de los tres filtros sobre la fase y la fase añadida.}
+\end{figure}
+\begin{figure}[p]
+ \centering\includegraphics[width=0.92\textwidth]{figuras/etapas_pvm_video3.png}
+ \caption{Círculo fijo: mapas para distinguir variación de amplitud y fase aparente.}
+\end{figure}
+\begin{figure}[p]
+ \centering\includegraphics[width=0.92\textwidth]{figuras/series_etapas_pvm_video3.png}
+ \caption{Círculo fijo: fase del AVI frente al modelo sin cuantizar y al cero ideal, y propagación por los filtros.}
+\end{figure}
+
+Los datos reproducibles se guardan en
+\path{Desarrollo/datos/etapas_pvm_video1.mat},
+\path{Desarrollo/datos/etapas_pvm_video2.mat} y
+\path{Desarrollo/datos/etapas_pvm_video3.mat}; las figuras PNG y PDF están
+en \path{Desarrollo/figuras}. La inspección no debe generalizarse a todas
+las escalas: permite verificar una cadena concreta y orientar cambios de
+filtro, suavizado, umbral de amplitud o selección de niveles.

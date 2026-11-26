@@ -1,0 +1,51 @@
+\subsection{Conclusión para la barra con traslación horizontal}
+La entrada decodificada tiene amplitud ajustada de 0.19965 px y frecuencia
+cercana a 2 Hz, coherentes con los parámetros 0.20 px y 2 Hz del generador.
+Para $\alpha=15$, EVM Ideal, Butterworth e IIR dan respectivamente
+0.65365, 0.52370 y 0.84194 px: ganancias de 3.274, 2.623 y 4.217. Las
+RMSE espaciales son 0.01506, 0.01202 y 0.02049, frente a 0.00031 en la
+entrada. IIR produce la mayor traslación equivalente de los tres EVM,
+pero también el mayor residuo de perfil. El resultado concuerda con una
+rama que amplifica gradientes con ganancias espaciales selectivas; no con
+una copia rígidamente trasladada 3.2 px.
+
+PVM FIR da 3.02014 px y ganancia 15.127; PVM Butterworth, 1.24974 px y
+6.260; PVM IIR, 0.59829 px y 2.997. El orden de amplitudes sigue las
+respuestas temporales calculadas. Las fases respecto a la excitación nominal de Butterworth e
+IIR, aproximadamente $-33.71^\circ$ y $-42.54^\circ$, también son
+compatibles con las predicciones de la suma de fase. FIR está más cerca
+de la ganancia ideal 16 y conserva fase próxima a cero, aunque no la
+alcanza exactamente. La reducción espacial por suavizado, las bandas
+finitas, la envolvente y la escritura forman parte del resultado: no se
+atribuye toda la diferencia a una única etapa sin una prueba que la aísle.
+
+Riesz da 2.46910 px, ganancia 12.367 y fase aproximada
+$-12.34^\circ$. Su fase está cerca de la predicción temporal de
+$-12.44^\circ$, pero su amplitud queda por debajo de los 3.11474 px de
+una fase ideal local. La cuadratura aproximada, el suavizado y la síntesis
+espacial son mecanismos que pueden contribuir a esa diferencia. Los
+controles muestran que la reconstrucción tampoco es idéntica: PVM con
+$\alpha=0$ da 0.18638 px y Riesz 0.20307 px. EVM con $\alpha=0$ da
+0.16341 px, confirmando que su regla de ganancias puede modificar la
+entrada incluso al poner cero en la interfaz.
+
+Para esta barra y estos parámetros, PVM FIR ofrece la mayor magnificación
+geométrica equivalente, Riesz la segunda y los EVM generan una respuesta
+menor con sobreimpulsos visibles en el perfil. Eso no establece un ganador
+general: PVM IIR tiene menor residuo que FIR, pero también magnifica mucho
+menos. Una comparación de calidad a igual desplazamiento exigiría calibrar
+ganancia y banda efectiva antes de volver a ejecutar. Las frecuencias
+ajustadas permanecen próximas a 2 Hz; se amplifica amplitud, no frecuencia.
+\input{conclusion_rectangulo.tex}
+\input{conclusion_brillo.tex}
+
+\subsection{Alcance de la comparación}
+Estas ejecuciones comparan las implementaciones actuales con sus filtros
+expuestos, una excitación de 2 Hz y $\alpha=15$. Una misma etiqueta de banda
+y un mismo $\alpha$ no igualan respuesta temporal, soporte espacial ni
+compresión. Para comparar calidad a igual magnificación se debe calibrar
+primero el desplazamiento o brillo objetivo y después contrastar error de
+perfil, fase, armónicos y artefactos. Los resultados de una traslación no
+se trasladan automáticamente a brillo, ruido o deformaciones espaciales.
+Las ecuaciones y los controles permiten formular y comprobar cambios
+específicos de los algoritmos sin confundir ganancia nominal con efectiva.

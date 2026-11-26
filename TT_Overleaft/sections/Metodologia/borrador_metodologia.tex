@@ -1,0 +1,106 @@
+\section{Diseño metodológico y alcance experimental}
+\label{sec:met_diseno_experimental}
+
+La investigación se organiza como una evaluación comparativa de implementaciones de magnificación de video, con una primera etapa de verificación mediante secuencias sintéticas y una segunda etapa de aplicación a registros reales; en ambos casos se conservan la trazabilidad de las entradas, la configuración de los algoritmos y los criterios de medición. El capítulo~\ref{cap:MarcoTeorico} establece los fundamentos del procesamiento, mientras que esta metodología especifica las decisiones experimentales necesarias para aplicarlos, sin repetir las deducciones de Taylor, las construcciones piramidales o la definición de fase local.
+
+La caracterización implementada comprende \gls{EVM}, \gls{PVM} y magnificación con pirámides de Riesz, cuyos modelos se desarrollan en la sección~\ref{subsec:metodos_magnificacion_video} y en las ecuaciones~\eqref{eq:banda_euleriana_amplificada}, \eqref{eq:fase_steerable_magnificada} y \eqref{eq:reconstruccion_subbanda_riesz}; los métodos basados en aceleración, \textit{jerk} y otras extensiones revisadas en el estado del arte constituyen referencias complementarias y no se presentan como implementaciones ya ejecutadas en esta etapa \cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz}.
+
+Se diferencian dos comparaciones: la primera conserva las opciones originales y un mismo valor nominal de amplificación para caracterizar su comportamiento, mientras que la segunda procurará igualar la banda efectiva y la magnificación observada antes de comparar calidad. Esta distinción es necesaria porque una misma etiqueta de filtro o un mismo valor de $\alpha$ no garantizan respuestas equivalentes, según la relación entre filtrado, ganancia y escala descrita en las ecuaciones~\eqref{eq:filtrado_frecuencia_euleriano} y~\eqref{eq:ganancia_por_escala}.
+
+\section{Preparación de las secuencias y registro de parámetros}
+\label{sec:met_preparacion}
+
+Para cada entrada se registrarán un identificador, su procedencia, la huella SHA256, la resolución, el número de cuadros decodificados, la frecuencia de captura, la duración y el formato de almacenamiento; adicionalmente, se conservarán las versiones del código y de MATLAB, junto con las rutas de las funciones resueltas durante la ejecución. Los videos de origen se mantendrán como referencia, mientras que los recortes, la estabilización o cualquier conversión se identificarán como derivados con parámetros propios.
+
+La base temporal se construirá a partir de la captura y de la correspondencia de cuadros, no únicamente de la posición del cuadro en el archivo de salida:
+\begin{equation}
+ t_{m,n}=\frac{k_{m,n}}{f_s},
+ \label{eq:met_tiempo_captura}
+\end{equation}
+donde $k_{m,n}$ es el índice, numerado desde cero, del cuadro original asociado con la salida $n$ del método $m$. Si el registro dispone de marcas de tiempo no uniformes, estas se utilizarán directamente y se documentará cualquier remuestreo; esta decisión concreta el muestreo temporal empleado en la ecuación~\eqref{eq:filtrado_temporal_discreto}.
+
+En la verificación sintética ya realizada se emplearon tres archivos de $400\times400$ píxeles, 300 cuadros y $f_s=30$ cuadros por segundo: una barra con traslación horizontal, un rectángulo con traslación vertical y un círculo inmóvil con brillo variable. Los dos primeros tienen desplazamiento nominal de amplitud $0.20$ píxeles y frecuencia de $2$~Hz, mientras que el tercero presenta una modulación nominal de intensidad de $0.02$ a la misma frecuencia; las entradas no incluyen ruido aleatorio añadido. Su generación específica y sus mediciones se documentan en la sección~\ref{sec:des_entradas}.
+
+\section{Matriz de procesamiento y configuración temporal}
+\label{sec:met_matriz}
+
+La Tabla~\ref{tab:met_matriz_variantes} define las siete variantes de la caracterización inicial, incluyendo filtros de \gls{FIR} y de \gls{IIR}; cada una procesa las tres entradas y, adicionalmente, se ejecuta un control con $\alpha=0$ por familia, utilizando EVM Butterworth, PVM FIR y Riesz Butterworth. En consecuencia, esta etapa comprende 21 salidas con $\alpha=15$, nueve controles y tres entradas de referencia, para un total de 33 archivos medidos; los controles no representan todas las combinaciones posibles de filtros con ganancia nula.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Matriz de variantes implementadas]{Matriz de variantes efectivamente implementadas en la verificación sintética. Configuración obtenida del ejecutor y de sus registros; los modelos de referencia corresponden a Wu et al. y Wadhwa et al. \cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz}.}
+\label{tab:met_matriz_variantes}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Familia & Opciones temporales & Parámetros espaciales del ensayo \\
+\midrule
+EVM & Ideal por FFT, diferencia de Butterworth e IIR & $\lambda_c=16$ píxeles y atenuación cromática cero. \\
+PVM & FIR circular, diferencia de Butterworth y diferencia de IIR & Pirámide \texttt{octave}, cuatro orientaciones y suavizado $\sigma=3$. \\
+Riesz & Butterworth pasa banda causal & Todos los niveles de detalle y suavizado $\sigma=2$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La banda indicada en el ensayo fue de 1 a 3~Hz, mientras que EVM IIR utilizó los coeficientes $r_1=0.4$ y $r_2=0.05$; estos últimos no se interpretan como frecuencias de corte en hercios. Antes de reutilizar una configuración se calcularán el módulo, la fase y los transitorios de su respuesta efectiva, manteniendo la distinción entre frecuencia temporal y frecuencia espacial establecida en el marco teórico; las particularidades observadas en las implementaciones se describen en la sección~\ref{sec:des_diferencias_implementacion}.
+
+La verificación temporal se realizará primero sobre una señal de prueba de amplitud conocida, sin pirámides ni escritura de video, y después sobre el procesamiento completo; de esta manera, una discrepancia podrá atribuirse con mayor fundamento al filtro temporal, al análisis espacial, al suavizado o al almacenamiento. Cuando se evalúen cambios de código, cada variante conservará su propia configuración y sus resultados se distinguirán de los de la implementación original.
+
+\section{Extracción de señales y estimación de las magnitudes}
+\label{sec:met_medicion}
+
+La medición se efectuará sobre los archivos decodificados de entrada y salida, utilizando las mismas regiones y el mismo estimador para todos los métodos. En las traslaciones sintéticas se promediarán las filas 190--210 de la barra y las columnas 190--210 del rectángulo, con perfiles entre las coordenadas 140 y 260; posteriormente, se ajustará la traslación del perfil analítico dentro del intervalo de búsqueda de $-6$ a $6$ píxeles, permitiendo variar su fondo y contraste. Este ajuste es una aplicación experimental del modelo desplazado de la ecuación~\eqref{eq:modelo_euleriano}, cuya función particular se especifica en la ecuación~\eqref{eq:des_modelos_sinteticos}.
+
+La posición obtenida se denominará desplazamiento equivalente cuando la salida presente deformaciones, puesto que minimizar un residuo no demuestra por sí solo una traslación rígida. Por ello, el ajuste se acompañará de su error espacial, del ancho entre bordes y de la inspección del perfil; el cruce interpolado de un umbral se utilizará como indicador auxiliar, dado que puede introducir sesgo subpíxel incluso en una entrada conocida.
+
+En el caso de brillo se medirá la intensidad media del disco central de radio 15 píxeles menos la del anillo de radios 70 a 90; además, se ajustará el modelo radial en la región de radio no mayor que 80 píxeles, con fondo y contraste libres, y se analizará su residuo. El centroide con fondo sustraído se calculará en una región fija de radio 60 píxeles; esta separación evita interpretar una variación de contraste como un desplazamiento geométrico, de acuerdo con la distinción entre intensidad, amplitud y fase de las ecuaciones~\eqref{eq:senal_temporal_euleriana} y~\eqref{eq:coeficiente_steerable_complejo}.
+
+Para una señal aproximadamente periódica $y_{m,n}$, expresada en píxeles o intensidad según el caso, se ajustará por mínimos cuadrados
+\begin{equation}
+ y_{m,n}=c_{0,m}+c_{1,m}(t_{m,n}-\bar t_m)
+ +a_m\sin(2\pi f_0t_{m,n})+b_m\cos(2\pi f_0t_{m,n})+e_{m,n},
+ \label{eq:met_ajuste_periodico}
+\end{equation}
+donde $f_0$ se establecerá a partir de la entrada o de una referencia independiente, $\bar t_m$ es el tiempo medio del intervalo y $e_{m,n}$ representa el residuo. La amplitud, la ganancia y la diferencia de fase se calcularán como
+\begin{equation}
+ \begin{aligned}
+ A_m&=\sqrt{a_m^2+b_m^2},\qquad
+ G_m=\frac{A_m}{A_{\mathrm{ent}}},\\
+ \Delta\varphi_m&=\operatorname{wrap}_{(-\pi,\pi]}
+ \left[\operatorname{atan2}(b_m,a_m)-\varphi_{\mathrm{ent}}\right],
+ \end{aligned}
+ \label{eq:met_amplitud_ganancia}
+\end{equation}
+siempre que la amplitud de entrada sea distinguible del ruido; en otro caso, la ganancia no se informará como un cociente fiable. Estas expresiones definen estimadores experimentales y no sustituyen la relación local entre fase y desplazamiento de la ecuación~\eqref{eq:piramides_fase_proyeccion}.
+
+En el ensayo de referencia se utilizó el intervalo común de captura entre 2 y 8~s, con amplitud evaluada a $2$~Hz y búsqueda independiente de frecuencia entre 1.7 y 2.3~Hz; también se estimaron componentes a 4 y 6~Hz. Las fases de las tablas originales están referidas a la excitación nominal, por lo que su conversión a fase relativa respecto al AVI de entrada requiere restar la fase medida de este último, conforme a la ecuación~\eqref{eq:met_amplitud_ganancia}. Para otros videos, la ventana y el intervalo de búsqueda se fijarán antes de comparar salidas, atendiendo a los transitorios y a la duración observada, sin trasladar automáticamente los valores de este ensayo.
+
+El error del perfil se calculará como
+\begin{equation}
+ E_{p,m,n}=\sqrt{\frac{1}{Q}\sum_{q=1}^{Q}
+ \left[p_{m,n}(q)-\widehat p_{m,n}(q)\right]^2},
+ \label{eq:met_error_perfil}
+\end{equation}
+donde $Q$ es el número de muestras y $\widehat p$ el perfil ajustado; para el modelo radial se consideran las muestras de la región ajustada como un vector. Su promedio temporal, el residuo del ajuste periódico, la saturación y las componentes armónicas se presentarán junto con la amplitud; este error está expresado en intensidad y no constituye un error de desplazamiento en píxeles. Asimismo, las diferencias frente al parámetro nominal se distinguirán de una incertidumbre de medición, que requeriría una evaluación específica.
+
+\section{Adaptación del protocolo a videos reales}
+\label{sec:met_videos_reales}
+
+En la fase de registros reales se conservarán la matriz de variantes, la trazabilidad, la inspección por etapas y la medición sobre las salidas, pero se sustituirán los parámetros conocidos del generador por datos de adquisición y referencias observables. Para cada escena se documentarán la cámara, el objetivo, la exposición, la iluminación, la distancia aproximada, la frecuencia de captura, la resolución, la \gls{ROI} y la presencia de movimiento de cámara; los valores aún no adquiridos permanecerán pendientes de registro y no se completarán con los del ensayo sintético.
+
+La selección de la banda se realizará sobre la secuencia original o mediante una referencia independiente, considerando el muestreo de la ecuación~\eqref{eq:met_tiempo_captura}; el movimiento de cámara se evaluará mediante una región estática y cualquier estabilización se aplicará de forma común y documentada antes de la magnificación. Si el registro cambia de profundidad o presenta movimiento fuera del plano, la interpretación se limitará a la trayectoria proyectada, conforme a la ecuación~\eqref{eq:proyeccion_camara_marco}.
+
+El ajuste de perfil \texttt{tanh} se reservará para las escenas que satisfagan ese modelo; en otras superficies se definirá un estimador adecuado, como registro de una plantilla, seguimiento de características o flujo óptico, utilizando la misma elección para todas las salidas. Las ecuaciones~\eqref{eq:constancia_brillo_lagrangiana} y~\eqref{eq:restriccion_flujo_optico} proporcionan su referencia conceptual, sin convertir al video magnificado en una verdad de desplazamiento \cite{lucas1981registration,horn1981flow}.
+
+La conversión a milímetros se realizará únicamente cuando exista una referencia métrica válida en la geometría observada, según la ecuación~\eqref{eq:conversion_metrica_local}; en ausencia de ella se reportarán píxeles, frecuencias y ganancias respecto a la entrada, sin atribuir exactitud absoluta a la magnificación. Si la señal no es aproximadamente estacionaria o periódica, se analizarán intervalos justificados o descriptores temporales adecuados, en lugar de imponer el ajuste de la ecuación~\eqref{eq:met_ajuste_periodico} a toda la secuencia.
+
+Para comparar calidad a igual magnificación se definirá previamente una amplitud o ganancia objetivo y se ajustará cada familia sobre un segmento de calibración separado del utilizado para la comparación final; posteriormente se mantendrán fijos los parámetros y se informarán las diferencias residuales respecto al objetivo. La selección de ganancias respetará las restricciones de escala de las ecuaciones~\eqref{eq:limite_linealidad_euleriana} y~\eqref{eq:ganancia_por_escala}, considerando que la implementación EVM archivada posee una regla distinta, descrita en la ecuación~\eqref{eq:des_ganancia_codigo}.
+
+Los scripts actuales de medición contienen supuestos específicos de los tres videos sintéticos, entre ellos sus dimensiones, perfiles y frecuencia de excitación; por tanto, su aplicación a registros reales requerirá parametrizar la entrada, las regiones, el estimador y la ventana temporal. Esta adaptación queda definida como una etapa posterior y no se considera ejecutada por la existencia del presente protocolo.
+
+\section{Criterios de comparación y enlace con la evaluación subjetiva}
+\label{sec:met_criterios_comparacion}
+
+Cada resultado se interpretará conjuntamente a partir de la magnificación alcanzada, la frecuencia, el desfase, la deformación espacial, la saturación y los artefactos observables; por consiguiente, una mayor amplitud no se identificará automáticamente con mayor calidad. Los tiempos del lote inicial se conservarán como registros descriptivos, mientras que una comparación de rendimiento requerirá fijar el equipo, las condiciones de ejecución, el número de repeticiones y la inclusión o exclusión de lectura y escritura de video.
+
+La caracterización de siete variantes se diferenciará de la evaluación perceptual de tres familias; para esta última se seleccionará previamente una variante por familia y una configuración calibrada, que se mantendrán para los estímulos correspondientes. Las secuencias se alinearán mediante el tiempo de captura y compartirán condiciones de presentación; además, la duración adquirida deberá permitir conservar los estímulos previstos después de excluir los extremos no utilizables, sin confundir la ventana de estimación del ensayo sintético con la duración de los videos de la encuesta.

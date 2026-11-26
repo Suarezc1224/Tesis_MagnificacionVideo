@@ -1,0 +1,4 @@
+Orden por filas: Entrada | EVM Ideal | EVM BW | EVM IIR; PVM FIR | PVM BW | PVM IIR | Riesz BW.
+Todos los paneles usan tiempos de captura 2:1/30:8 s (181 cuadros), a 30 fps, sin audio.
+ROI 121:280 en ambas coordenadas (160x160) ampliada 2x por repeticion exacta; sin autoescalado de intensidad.
+Contactos PNG/PDF: t=64/30 s = 2.133333 s. El desfase interno de EVM Ideal no se corrige.

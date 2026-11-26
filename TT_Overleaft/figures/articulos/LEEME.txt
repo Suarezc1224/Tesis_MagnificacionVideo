@@ -1,0 +1,57 @@
+FIGURAS DE ARTÍCULOS E ILUSTRACIONES CONCEPTUALES
+
+Integración en la tesis
+  Marco teórico: Figuras 2 de Wu2012, Wadhwa2013 y Wadhwa2014.
+  Estado del arte: ilustraciones conceptuales propias para DVMAG,
+  aceleración, jerk, anisotropía fraccionaria y filtrado bilateral.
+
+Figuras originales reproducidas
+  evm_wu2012_fig2.pdf          Wu et al. (2012), figura 2, página PDF 2.
+  pvm_wadhwa2013_fig2.pdf      Wadhwa et al. (2013), figura 2, página PDF 2.
+  riesz_wadhwa2014_fig2.pdf    Wadhwa et al. (2014), figura 2, página PDF 3.
+
+Las figuras conservan sus etiquetas originales. Sólo se recortaron márgenes,
+el pie inglés y el texto ajeno a la figura; las leyendas y la explicación
+en español están en el documento LaTeX. Los PDF conservan elementos vectoriales.
+
+Los registros de DSpace@MIT identifican la versión de autor y sus términos
+CC BY-NC-SA 4.0:
+  https://hdl.handle.net/1721.1/86955
+  https://hdl.handle.net/1721.1/86135
+  https://hdl.handle.net/1721.1/100016
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+procedencia_figuras_originales.json conserva URL, página, número de figura,
+coordenadas de recorte, huellas de los archivos y la nota de versión.
+Los PDF de EVM y PVM coinciden por MD5 con los identificados en el repositorio.
+La figura de Riesz se obtuvo de la copia del autor del mismo trabajo; su
+binario es distinto del indicado en DSpace, como se registra expresamente.
+
+Ilustraciones propias
+  dvmag_concepto_propio.pdf
+  aceleracion_concepto_propio.pdf
+  takeda2018_jerk_ilustracion_propia.pdf
+  takeda2019_fa_ilustracion_propia.pdf
+  takeda2022_bvmf_esquema_propio.pdf
+
+Estas cinco ilustraciones no son recortes, traducciones gráficas ni resultados
+experimentales de los artículos; explican principios con una composición
+original o datos sintéticos propios y citan la publicación correspondiente.
+La FA mostrada es una analogía geométrica bidimensional; las curvas de
+aceleración y jerk son derivadas analíticas de señales ilustrativas.
+
+Los artículos de CVF mantienen derechos de sus titulares y no se encontró
+una licencia abierta de reproducción para las figuras seleccionadas; por
+eso se emplearon ilustraciones propias en esas cinco secciones. Para los
+trabajos PCA2018 y ALP2023 se localizaron vistas editoriales, pero no un PDF
+primario abierto utilizable; no se extrajeron sus figuras de fuentes secundarias.
+
+Reproducción local
+  extraer_figuras.py --fuentes RUTA_A_FUENTES
+    Requiere pypdf y los tres manuscritos indicados en core/.
+  generar_conceptos_movimiento.py
+  generar_conceptos_takeda.py
+    Requieren numpy y matplotlib; generan PDF y PNG de las ilustraciones propias.
+
+Los artículos completos se conservan sólo en la carpeta temporal de trabajo;
+el proyecto LaTeX contiene únicamente las figuras necesarias para la tesis.

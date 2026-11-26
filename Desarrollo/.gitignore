@@ -1,0 +1,9 @@
+# Resultados binarios reproducibles, conservados localmente para inspección.
+videos/
+datos/*.mat
+datos/temporal_*/
+datos/encabezados_panel/
+*.log
+*.aux
+*.out
+*.toc

@@ -1,0 +1,39 @@
+\subsection{Conclusión para el rectángulo con traslación vertical}
+
+La entrada decodificada tiene amplitud ajustada de 0.19965 px y frecuencia
+2.00006 Hz, iguales a las obtenidas en la barra al medir el perfil central.
+Con $\alpha=15$, EVM Ideal, Butterworth e IIR producen, respectivamente,
+0.65693, 0.52415 y 0.85532 px: ganancias de 3.290, 2.625 y 4.284.
+Las RMSE espaciales son 0.01493, 0.01193 y 0.02014, frente a 0.00031
+en la entrada. IIR aumenta más el desplazamiento equivalente, pero también
+deforma más el perfil ajustado. La figura del perfil central muestra
+sobreimpulsos junto a los bordes; estas amplitudes no describen una
+traslación rígida perfecta.
+
+PVM FIR, Butterworth e IIR alcanzan 2.99430, 1.24049 y 0.59253 px,
+con ganancias de 14.998, 6.213 y 2.968. Sus RMSE son 0.00867, 0.00461
+y 0.00443. El orden de amplitudes coincide con el esperado por sus
+respuestas temporales, aunque las ganancias efectivas quedan por debajo
+de las predicciones de fase ideal. Las fases ajustadas son aproximadamente
+$-0.09^\circ$, $-33.75^\circ$ y $-42.40^\circ$. Riesz alcanza
+2.40962 px, ganancia 12.069 y RMSE 0.01168, con fase $-12.29^\circ$,
+próxima a la predicción temporal de $-12.44^\circ$. Estas fases se refieren
+a $\sin(4\pi t)$; no se ha sustraído la fase medida de la entrada.
+Las frecuencias de las siete salidas permanecen entre 1.99991 y 2.00024 Hz.
+
+Los controles con $\alpha=0$ dan 0.15739 px en EVM, 0.18752 px en PVM
+y 0.19995 px en Riesz. La reconstrucción y la escritura ya modifican
+la medición; además, EVM conserva la particularidad de ganancias negativas
+en algunos niveles incluso con cero en la interfaz. Por ello el contraste
+con la entrada debe acompañarse del control de cada familia.
+
+Frente a la barra, PVM FIR pasa de 3.02014 a 2.99430 px, una reducción
+del 0.86\%; Riesz pasa de 2.46910 a 2.40962 px, un 2.41\% menos.
+Los EVM cambian menos del 1.6\% en amplitud. La proximidad es coherente
+con perfiles centrales de entrada equivalentes, pero no demuestra
+invariancia completa entre direcciones ni fidelidad en las esquinas:
+la medición utiliza sólo columnas centrales. PVM FIR ofrece aquí la mayor
+magnificación equivalente; el menor residuo de PVM IIR corresponde también
+a una ganancia mucho menor. Establecer superioridad de calidad exigiría
+comparar los algoritmos a igual amplitud efectiva, sin convertir este orden
+de ganancias en un ganador absoluto.

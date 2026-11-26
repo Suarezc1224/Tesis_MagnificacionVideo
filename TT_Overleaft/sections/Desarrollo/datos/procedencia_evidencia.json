@@ -1,0 +1,40 @@
+{
+  "tipo": "Transcripción de evidencia existente, sin volver a ejecutar algoritmos",
+  "mediciones": 33,
+  "variantes_alpha15": 21,
+  "controles_alpha0": 9,
+  "fuentes": [
+    {
+      "ruta": "Desarrollo/datos/metricas.csv",
+      "sha256": "32a778bbc6c4ec1979c57dfb096054c34e3d451002dbf89909ae7ab0a6b8f30f"
+    },
+    {
+      "ruta": "Desarrollo/datos/respuesta_filtros.csv",
+      "sha256": "f4e73cb56a432129f9dfc2885839dd7f715151b381553b110b11196959021d42"
+    },
+    {
+      "ruta": "Desarrollo/figuras/respuesta_temporal.pdf",
+      "sha256": "a4b404cf0236189516e690ea60afbed43f05dcde3791c3d365aafd6e894644d2"
+    },
+    {
+      "ruta": "Desarrollo/figuras/etapas_pvm_video1.pdf",
+      "sha256": "188458bbff60d468ce3e617f25595b55fe2780aba26bc625cf9bcd35c5678175"
+    },
+    {
+      "ruta": "Desarrollo/figuras/series_etapas_pvm_video1.pdf",
+      "sha256": "33432b99883bb638a99ec964da5f6ff6ee0fdf4aa8c51c440978cd533cccb87f"
+    },
+    {
+      "ruta": "Desarrollo/figuras/comparacion_video1.pdf",
+      "sha256": "2b44ba678d64a5d2c663851757dfc2ec4f5a50f5a80cfeab5d2239c901bc486b"
+    },
+    {
+      "ruta": "Desarrollo/figuras/comparacion_video2.pdf",
+      "sha256": "f3feebe537d35535bd5bb322f4016b7fc662f3cc9b61fed7d746b50f72c1aeff"
+    },
+    {
+      "ruta": "Desarrollo/figuras/comparacion_video3.pdf",
+      "sha256": "a716e2244abcab27ff6a0998d3305ec5210b1921d2c6298d020ed2b23f9f848a"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+Este capítulo presenta un borrador de la implementación y de su verificación con las evidencias archivadas en la carpeta \texttt{Desarrollo} del proyecto; se documentan las funciones utilizadas, sus configuraciones y las mediciones disponibles, manteniendo las secuencias reales como una etapa posterior. La metodología común se establece en el capítulo~\ref{cap:metodologia}, mientras que las expresiones generales de magnificación y de análisis multiescala se consultan en el capítulo~\ref{cap:MarcoTeorico}; por tanto, aquí se desarrollan únicamente las particularidades de las entradas y del código ejecutado.
+
+\section{Organización de la implementación y evidencia disponible}
+\label{sec:des_organizacion}
+
+La comparación se ejecutó en MATLAB R2024a mediante llamadas a las funciones que utiliza la interfaz del proyecto, con tres entradas analíticas existentes en la carpeta \texttt{Data}; las rutas resueltas corresponden a \texttt{Tesis2/vidmag-master} para EVM y PVM, y a \texttt{Tesis2/Riesz\_Matlab} para Riesz. La automatización permitió mantener la configuración por familia y registrar cada ejecución, mientras que las huellas SHA256 identifican las fuentes y entradas utilizadas en el ensayo archivado.
+
+La Tabla~\ref{tab:des_trazabilidad} relaciona las tareas con sus archivos de evidencia; las figuras y tablas de este capítulo se obtienen de esos resultados y no representan una nueva ejecución de los algoritmos. Una modificación posterior del código, de la entrada o de los parámetros deberá generar una nueva identificación del ensayo, dado que la existencia de una salida previa no acredita su validez para otra configuración.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Trazabilidad del desarrollo implementado]{Trazabilidad entre las operaciones implementadas y la evidencia local del ensayo sintético. Elaboración propia a partir de los archivos del proyecto.}
+\label{tab:des_trazabilidad}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Tarea & Script en \texttt{Desarrollo} & Evidencia principal \\
+\midrule
+Procesamiento & \texttt{ejecutar\_comparacion.m} & AVI de salida, configuración y registros \texttt{.completo.mat}. \\
+Diagnóstico temporal & \texttt{diagnosticar\_filtros.m} & \texttt{respuesta\_filtros.csv} y curvas temporales. \\
+Inspección de fase & \texttt{inspeccionar\_etapas.m} & Mapas y series de una banda PVM por entrada. \\
+Medición & \texttt{medir\_comparacion.m} & \texttt{metricas.csv} y señales por cuadro en \texttt{series.mat}. \\
+Comparación visual & \texttt{crear\_paneles\_video.m} & Paneles y videos comparativos sincronizados. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Entradas sintéticas y variables de verificación}
+\label{sec:des_entradas}
+
+Los tres archivos tienen $400\times400$ píxeles y 300 cuadros a 30 cuadros por segundo, de modo que contienen veinte ciclos de la excitación de $2$~Hz; sus intensidades se replican en los canales de color y no incluyen ruido aleatorio añadido. Para describir su construcción específica se utiliza la transición suave
+\begin{equation}
+ H_{\varepsilon}(z)=\frac{1+\tanh(z/\varepsilon)}{2},\qquad
+ \varepsilon=0.8\ \text{píxeles},\qquad
+ d_n=0.20\sin(4\pi t_n),
+ \label{eq:des_transicion_entrada}
+\end{equation}
+donde $t_n=n/30$ corresponde a la base temporal de la ecuación~\eqref{eq:met_tiempo_captura} aplicada a la entrada. Esta función define el generador concreto y no una nueva formulación del modelo euleriano de la ecuación~\eqref{eq:modelo_euleriano}.
+
+Definiendo $P(q)=H_{\varepsilon}(q-180)-H_{\varepsilon}(q-220)$, $P_x(x)=H_{\varepsilon}(x-160)-H_{\varepsilon}(x-240)$ y $r=\sqrt{(x-200)^2+(y-200)^2}$, las entradas se expresan como
+\begin{equation}
+\begin{aligned}
+ I_b(x,y,n)&=0.2+0.6P(x-d_n),\\
+ I_r(x,y,n)&=0.2+0.6P_x(x)P(y-d_n),\\
+ I_c(x,y,n)&=0.2+\left[0.6+0.02\sin(4\pi t_n)\right]H_{\varepsilon}(30-r).
+\end{aligned}
+\label{eq:des_modelos_sinteticos}
+\end{equation}
+La barra tiene una separación de 40 píxeles entre los centros de sus transiciones y se desplaza horizontalmente, mientras que el rectángulo presenta dimensiones de $80\times40$ píxeles y desplazamiento vertical; por su parte, el círculo conserva su radio geométrico y únicamente modifica su contraste. En consecuencia, los dos primeros casos verifican una traslación y el tercero permite distinguir la amplificación de intensidad de un movimiento aparente.
+
+Los parámetros anteriores describen señales continuas evaluadas en la malla de píxeles, mientras que las mediciones se realizan sobre los AVI decodificados; la cuantización de ocho bits introduce diferencias respecto a las amplitudes nominales y justifica utilizar la entrada medida como denominador de la ecuación~\eqref{eq:met_amplitud_ganancia}. En particular, la amplitud nominal no se estima mediante el máximo de las muestras, puesto que estas no tienen por qué coincidir con la cresta de la sinusoide.
+
+\section{Correspondencia entre las ecuaciones y las funciones ejecutadas}
+\label{sec:des_correspondencia}
+
+En EVM se utilizan las funciones \texttt{amplify\_spatial\_lpyr\_temporal\_ideal}, \texttt{amplify\_spatial\_lpyr\_temporal\_butter} y \texttt{amplify\_spatial\_lpyr\_temporal\_iir}; su relación con el marco teórico se establece mediante las ecuaciones~\eqref{eq:filtrado_temporal_multiescala}, \eqref{eq:banda_euleriana_amplificada} y~\eqref{eq:reconstruccion_euleriana}. El análisis y la síntesis espaciales se realizan mediante las funciones piramidales de la implementación, cuyos operadores conceptuales se describen en las ecuaciones~\eqref{eq:reduce_gaussiana} y~\eqref{eq:reconstruccion_laplaciana} \cite{wu2012eulerian}.
+
+PVM utiliza \texttt{phaseAmplify} con los filtros \texttt{FIRWindowBP}, \texttt{differenceOfButterworths} y \texttt{differenceOfIIR}; la representación compleja, la modificación de fase y la reconstrucción de coeficientes se vinculan con las ecuaciones~\eqref{eq:coeficiente_steerable_complejo}, \eqref{eq:fase_steerable_magnificada} y~\eqref{eq:coeficiente_complejo_magnificado}. En la ejecución se utiliza el primer cuadro como referencia de fase y se aplica suavizado espacial ponderado por amplitud, por lo que la fase añadida depende también de la coherencia de los coeficientes vecinos \cite{wadhwa2013phase}.
+
+Riesz utiliza \texttt{rieszMagnifyVideo}, con una pirámide real invertible, aproximaciones espaciales de cuadratura e incrementos orientados de fase que se acumulan antes del filtrado; esta secuencia se relaciona con las ecuaciones~\eqref{eq:senal_monogenica}, \eqref{eq:piramides_parametrizacion_monogenica}, \eqref{eq:piramides_incremento_acumulacion} y~\eqref{eq:reconstruccion_subbanda_riesz}. La definición ideal de la transformada se distingue de sus aproximaciones discretas, de acuerdo con la discusión de los núcleos en el marco teórico \cite{wadhwa2014riesz}.
+
+\section{Particularidades verificadas de la implementación}
+\label{sec:des_diferencias_implementacion}
+
+\subsection{Ganancias espaciales de EVM}
+
+La regla conservadora de la ecuación~\eqref{eq:ganancia_por_escala} constituye una referencia de selección y no una transcripción de la función utilizada en el ensayo; el código archivado define un parámetro auxiliar $d_c$, denominado \texttt{delta} en la implementación, y aplica
+\begin{equation}
+ d_c=\frac{\lambda_c}{8(1+\alpha)},\qquad
+ g_{\ell}=\begin{cases}
+ 0, & \ell=1\ \text{o}\ \ell=K,\\
+ \min\!\left\{\alpha,2\left(\dfrac{\lambda_{\ell}}{8d_c}-1\right)\right\},
+ & 1<\ell<K,
+ \end{cases}
+ \label{eq:des_ganancia_codigo}
+\end{equation}
+donde $K$ es la cantidad de niveles devuelta por la pirámide y $\lambda_{\ell}$ es la longitud representativa asignada por el código; $d_c$ no es el desplazamiento medido $d_n$. La longitud inicial se calcula a partir de la diagonal del cuadro dividida por tres y se reduce sucesivamente a la mitad al recorrer la pirámide desde el residuo hacia el detalle fino.
+
+Esta regla suprime las bandas extremas, incorpora un factor adicional de dos y no impone explícitamente un límite inferior cero a las ganancias interiores; por consiguiente, introducir $\alpha=0$ en la interfaz puede mantener ganancias negativas en algunas bandas. El control EVM se interpreta como una ejecución literal con parámetro nulo y no como una reconstrucción espacial pura; esta diferencia se conserva como característica de la implementación ensayada, sin atribuirla de forma general al modelo de Wu et al. \cite{wu2012eulerian}.
+
+\subsection{Normalización, alineación y respuesta de los filtros}
+
+En las opciones Butterworth de EVM y PVM, la llamada observada utiliza argumentos $f_l/f_s$ y $f_h/f_s$, aunque la función de diseño los interpreta como fracciones de Nyquist; de este modo, la banda indicada de 1--3~Hz produce dos pasa bajos con cortes de 0.5 y 1.5~Hz. Riesz utiliza la normalización respecto a $f_s/2$ y obtiene un pasa banda de 1--3~Hz; por tanto, las etiquetas de la interfaz no bastan para establecer equivalencia física entre las variantes.
+
+La opción ideal de EVM conserva los índices positivos de la banda sin incorporar explícitamente sus conjugados negativos y toma la parte real de la transformada inversa; además, la suma utiliza una componente filtrada desplazada un cuadro respecto al original. En el ensayo produce 289 cuadros, mientras que EVM Butterworth e IIR producen 290 y PVM y Riesz conservan 300; la comparación temporal se realiza según la ecuación~\eqref{eq:met_tiempo_captura}, asignando al primer cuadro de EVM ideal el instante $1/30$~s.
+
+La Tabla~\ref{tab:des_respuesta_temporal} recoge la respuesta a una señal de prueba de $2$~Hz; los valores de ganancia corresponden a la rama temporal aislada y su suma con la entrada, por lo que no constituyen desplazamientos medidos en un AVI. En EVM ideal finito la suma se evalúa con la alineación propia del código, mientras que en los filtros causales se considera el régimen estacionario; la Figura~\ref{fig:des_respuesta_temporal} muestra estas diferencias.
+
+\input{sections/Desarrollo/tabla_respuesta_temporal}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/desarrollo/respuesta_temporal.pdf}
+\caption[Diagnóstico de los filtros implementados]{Diagnóstico de los filtros temporales y de la suma con la rama original para la configuración del ensayo. Elaboración propia mediante \texttt{diagnosticar\_filtros.m}; las curvas no incluyen pirámides, suavizado espacial, recorte ni compresión y se interpretan conforme a la ecuación~\eqref{eq:filtrado_frecuencia_euleriano}.}
+\label{fig:des_respuesta_temporal}
+\end{figure}
+
+\subsection{Suavizado, síntesis y almacenamiento}
+
+PVM utiliza suavizado con $\sigma=3$ píxeles por banda, mientras que Riesz utiliza $\sigma=2$ y condiciones de contorno distintas; estos valores no representan un mismo soporte sobre el cuadro original, según la relación entre mallas de la ecuación~\eqref{eq:piramides_longitud_onda_original}. Además, la ponderación por amplitud y la selección de bandas pueden modificar la respuesta espacial y deben considerarse antes de atribuir una diferencia únicamente al filtro temporal.
+
+Las salidas incluyen la conversión de color, el recorte de intensidades y la escritura del video; PVM utiliza Motion JPEG con calidad 90 y Riesz Motion JPEG con calidad 95, mientras que EVM utiliza el perfil predeterminado de su escritor. En consecuencia, los resultados caracterizan las cadenas almacenadas y no una comparación de los algoritmos bajo un codificador común; los controles ayudan a interpretar estos efectos, sin eliminar las diferencias entre las cadenas.
+
+\section{Inspección por etapas de una banda PVM}
+\label{sec:des_inspeccion_banda}
+
+La inspección selecciona, entre las bandas 2 a 9 del primer cuadro, aquella con mayor amplitud en un punto nominal del borde: $(180,200)$ para la barra, $(200,180)$ para el rectángulo y $(230,200)$ para el círculo. La coordenada se transforma a la malla de cada banda y se conserva en el registro, de modo que la elección es reproducible; se obtuvieron las bandas 6, 8 y 6, respectivamente, sin afirmar que representen todas las escalas u orientaciones del video.
+
+Para la banda seleccionada se almacenaron la amplitud, la fase relativa al primer cuadro, la fase filtrada, la fase suavizada y la fase añadida; el filtro se aplicó al arreglo espacial y temporal completo antes de extraer la serie del punto. Esta operación permite examinar la realización de la ecuación~\eqref{eq:fase_steerable_magnificada}, mientras que la parte real de la banda modificada se distingue del cuadro reconstruido por todas las bandas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{figures/desarrollo/etapas_pvm_video1.pdf}
+\caption[Inspección de una banda PVM de la barra]{Mapas de la banda PVM seleccionada para la barra en un instante de captura próximo a $2.133$~s. Elaboración propia mediante \texttt{inspeccionar\_etapas.m}; el último mapa representa una banda modificada, no un desplazamiento ni el fotograma final, conforme a la distinción entre coeficiente y síntesis de la ecuación~\eqref{eq:coeficiente_complejo_magnificado}.}
+\label{fig:des_etapas_pvm}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{figures/desarrollo/series_etapas_pvm_video1.pdf}
+\caption[Series temporales de una banda PVM]{Series temporales de la misma banda de la barra, antes y después de cada opción de filtrado y del suavizado. Elaboración propia a partir de las señales archivadas; la fase añadida no se convierte automáticamente en desplazamiento, puesto que la ecuación~\eqref{eq:piramides_fase_proyeccion} requiere una estructura local y una frecuencia espacial apropiadas.}
+\label{fig:des_series_pvm}
+\end{figure}
+
+En el círculo se comparó además la fase del AVI con la de un modelo analítico sin cuantización de ocho bits; esta comprobación permite reconocer pequeñas variaciones de fase debidas a la representación de una señal de brillo, sin interpretarlas como movimiento real. Los máximos absolutos de fase relativa en los puntos seleccionados fueron aproximadamente 0.164286, 0.164231 y 0.002632 radianes para barra, rectángulo y brillo; son máximos de series angulares envueltas y no amplitudes geométricas.
+
+\section{Verificación cuantitativa sobre las salidas almacenadas}
+\label{sec:des_verificacion}
+
+Las tablas siguientes se obtienen de \texttt{Desarrollo/datos/metricas.csv}, utilizando el intervalo común de captura entre 2 y 8~s y los estimadores de las ecuaciones~\eqref{eq:met_ajuste_periodico}--\eqref{eq:met_error_perfil}. La amplitud $A$ se expresa en píxeles para las traslaciones y en intensidad normalizada para el brillo, mientras que $E_p$ representa el promedio temporal del error espacial en intensidad; la frecuencia se estima de forma independiente del ajuste de amplitud a $2$~Hz.
+
+\input{sections/Desarrollo/tablas_mediciones}
+
+\subsection{Traslaciones horizontal y vertical}
+
+En la barra y el rectángulo, la amplitud medida de entrada es próxima a $0.19965$ píxeles; PVM FIR obtiene la mayor traslación equivalente, con ganancias aproximadas de 15.127 y 14.998, mientras que Riesz alcanza 12.367 y 12.069. Las variantes EVM presentan ganancias entre 2.623 y 4.284, junto con una alteración del perfil que impide describir sus salidas como copias rígidas desplazadas por una ganancia uniforme.
+
+Las Figuras~\ref{fig:des_comparacion_barra} y~\ref{fig:des_comparacion_rectangulo} reúnen las señales, las ganancias, los perfiles y los controles; las diferencias entre PVM FIR, Butterworth e IIR siguen el orden de la respuesta temporal, aunque la amplitud final también depende del procesamiento espacial y de la escritura. Por consiguiente, una salida con menor residuo y menor magnificación no demuestra mayor calidad a igual desplazamiento, puesto que esa comparación exige la calibración descrita en la sección~\ref{sec:met_videos_reales}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/desarrollo/comparacion_video1.pdf}
+\caption[Verificación sobre la barra]{Verificación de la barra mediante señales, perfiles y controles medidos en los AVI decodificados. Elaboración propia mediante \texttt{medir\_comparacion.m}; la ganancia se obtiene respecto a la entrada medida y el desplazamiento se interpreta junto con el error del perfil, según las ecuaciones~\eqref{eq:met_amplitud_ganancia} y~\eqref{eq:met_error_perfil}.}
+\label{fig:des_comparacion_barra}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/desarrollo/comparacion_video2.pdf}
+\caption[Verificación sobre el rectángulo]{Verificación del rectángulo con traslación vertical y perfiles medidos en su región central. Elaboración propia a partir de los archivos del ensayo; las esquinas y los extremos laterales introducen estructura bidimensional adicional, cuya representación se interpreta con la ecuación~\eqref{eq:modelo_euleriano_bidimensional}.}
+\label{fig:des_comparacion_rectangulo}
+\end{figure}
+
+\subsection{Variación de brillo sin desplazamiento geométrico}
+
+La amplitud de contraste central de la entrada es próxima a $0.01982$; EVM ideal, Butterworth e IIR presentan ganancias aproximadas de 8.353, 6.629 y 11.160, mientras que las tres variantes PVM conservan una ganancia central próxima a uno y Riesz obtiene aproximadamente 0.956. Este resultado diferencia la amplificación de intensidad de la modificación de fase, sin establecer una superioridad general entre métodos.
+
+La Figura~\ref{fig:des_comparacion_brillo} muestra que conservar la señal central no equivale a conservar todo el perfil radial; asimismo, los pequeños cambios del centroide no constituyen evidencia de una traslación del círculo. Las frecuencias estimadas permanecen próximas a $2$~Hz y los efectos de saturación o deformación deben examinarse por separado de la amplitud alcanzada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/desarrollo/comparacion_video3.pdf}
+\caption[Verificación del círculo con brillo variable]{Verificación del círculo fijo con contraste variable. Elaboración propia a partir de las salidas decodificadas; la señal de medición corresponde a intensidad central menos fondo, mientras que el perfil y el centroide permiten examinar alteraciones espaciales sin confundirlas con movimiento real.}
+\label{fig:des_comparacion_brillo}
+\end{figure}
+
+\subsection{Lectura de los controles y alcance de la validación}
+
+\input{sections/Desarrollo/tabla_controles}
+
+Los controles de la Tabla~\ref{tab:des_controles} muestran que una ejecución con parámetro nulo puede diferir de la entrada; en PVM y Riesz intervienen la síntesis y el almacenamiento, mientras que EVM conserva además la particularidad de la ecuación~\eqref{eq:des_ganancia_codigo}. Estas observaciones justifican mantener los controles en la fase real y distinguirlos de una prueba aislada de reconstrucción sin escritura de video.
+
+La validación disponible corresponde a tres entradas analíticas, una excitación de $2$~Hz y una configuración nominal de $\alpha=15$; por ello, no acredita desempeño general frente a ruido, movimientos arbitrarios o cambios de profundidad, ni establece mediciones reales en milímetros. La etapa posterior reutilizará el registro, la inspección por etapas y los estimadores del protocolo, con la adaptación de regiones, frecuencia y geometría prevista en la sección~\ref{sec:met_videos_reales}; las mediciones reales se incorporarán únicamente cuando existan entradas y resultados documentados.

@@ -1,0 +1,21 @@
+﻿\begin{table}[htbp]
+\centering
+\small
+\caption[Controles con parámetro nulo]{Controles con $\alpha=0$: ganancia respecto a la entrada y error espacial medio en intensidad. Elaboración propia a partir de los AVI medidos; EVM no constituye un control puro de reconstrucción por la regla de la ecuación~\eqref{eq:des_ganancia_codigo}.}
+\label{tab:des_controles}
+\begin{tabularx}{\linewidth}{@{}XXrr@{}}
+\toprule
+Entrada & Control & $G$ & $E_p$ \\
+\midrule
+Barra & EVM & 0.818 & 0.00268 \\
+Barra & PVM FIR & 0.934 & 0.00300 \\
+Barra & Riesz & 1.017 & 0.00197 \\
+Rectángulo & EVM & 0.788 & 0.00230 \\
+Rectángulo & PVM FIR & 0.939 & 0.00305 \\
+Rectángulo & Riesz & 1.002 & 0.00179 \\
+Brillo & EVM & 1.000 & 0.00441 \\
+Brillo & PVM FIR & 1.000 & 0.00362 \\
+Brillo & Riesz & 0.969 & 0.00227 \\
+\bottomrule
+\end{tabularx}
+\end{table}

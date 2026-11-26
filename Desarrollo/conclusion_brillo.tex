@@ -1,0 +1,40 @@
+\subsection{Conclusión para el círculo fijo de brillo variable}
+La entrada presenta amplitud de contraste central menos fondo de 0.01982,
+coherente con la modulación nominal de 0.02. EVM Ideal, Butterworth e IIR
+producen respectivamente 0.16552, 0.13135 y 0.22114: ganancias medidas de
+8.353, 6.629 y 11.160 respecto a la entrada decodificada. Sus fases respecto
+a $\sin(4\pi t)$ son $-21.16^\circ$, $-34.18^\circ$ y $-19.64^\circ$;
+las frecuencias ajustadas permanecen próximas a 2 Hz. La mayor amplitud
+central corresponde a IIR, pero ninguna ganancia se identifica
+automáticamente con 16.
+
+Las RMSE espaciales de EVM son 0.00721, 0.00635 y 0.00895, frente a
+0.00028 en la entrada. Como el modelo radial ajusta fondo y contraste
+libres en cada cuadro, estos residuos no penalizan simplemente aumentar
+el brillo: detectan diferencias respecto al perfil radial original.
+El gráfico muestra intensificación y alteración del contorno. IIR llega
+al límite superior de intensidad; la fracción media de píxeles saturados
+es aproximadamente 0.133\% en el intervalo medido. Mayor amplitud
+central viene acompañada de mayor residuo espacial en estas tres variantes.
+
+Los tres filtros de PVM conservan exactamente la amplitud central medida
+de 0.01982, con ganancia 1 y fase prácticamente nula en esta ROI
+cuantizada. Sus RMSE radiales son 0.00365, 0.00364 y 0.00362: conservar
+la señal central no significa conservar todo el cuadro. El resultado es
+compatible con la relación ideal $c_j(n)=a(n)c_{j,0}$, con $a(n)>0$:
+cambia el módulo del coeficiente, pero no su fase. Magnificar fase no
+constituye una rama explícita de magnificación de brillo.
+
+Riesz entrega amplitud 0.01894 y ganancia 0.956, una reducción del
+4.41\%, con fase $0.025^\circ$ y RMSE radial 0.00230. Los controles
+aclaran la comparación: PVM con $\alpha=0$ ya tiene RMSE 0.00362; Riesz,
+amplitud 0.01921 y RMSE 0.00227. EVM con $\alpha=0$ conserva la amplitud
+central, aunque su RMSE es 0.00441. Por tanto, la señal central y la
+deformación espacial deben examinarse por separado.
+
+En este caso EVM amplifica claramente la variación de intensidad;
+PVM y Riesz no la amplifican en la región central. Esto distingue sus
+ramas operativas sin establecer superioridad universal. Los pequeños
+desplazamientos de centroide observados son indicadores de asimetría,
+no prueba de movimiento real; un centroide inmóvil tampoco excluiría
+una deformación radial simétrica.

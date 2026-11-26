@@ -1,0 +1,65 @@
+﻿\begin{table}[htbp]
+\centering
+\small
+\caption[Mediciones de barra]{Barra: mediciones de las salidas con $\alpha=15$ y de la entrada; $A$ se expresa en píxeles, $G$ es la ganancia respecto al AVI de entrada, $f$ se expresa en hercios y $E_p$ en intensidad. Elaboración propia a partir de \texttt{metricas.csv}.}
+\label{tab:des_mediciones_video_barra_horizontal}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+Método & $A$ & $G$ & $f$ & $E_p$ & Cuadros \\
+\midrule
+Entrada & 0.19965 & 1.000 & 2.0001 & 0.00031 & 300 \\
+EVM ideal & 0.65365 & 3.274 & 1.9999 & 0.01506 & 289 \\
+EVM BW & 0.52370 & 2.623 & 2.0001 & 0.01202 & 290 \\
+EVM IIR & 0.84194 & 4.217 & 2.0001 & 0.02049 & 290 \\
+PVM FIR & 3.02014 & 15.127 & 2.0001 & 0.00943 & 300 \\
+PVM BW & 1.24974 & 6.260 & 2.0000 & 0.00492 & 300 \\
+PVM IIR & 0.59829 & 2.997 & 2.0003 & 0.00458 & 300 \\
+Riesz BW & 2.46910 & 12.367 & 2.0001 & 0.01145 & 300 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Mediciones de rectángulo]{Rectángulo: mediciones de las salidas con $\alpha=15$ y de la entrada; $A$ se expresa en píxeles, $G$ es la ganancia respecto al AVI de entrada, $f$ se expresa en hercios y $E_p$ en intensidad. Elaboración propia a partir de \texttt{metricas.csv}.}
+\label{tab:des_mediciones_video_rectangulo_vertical}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+Método & $A$ & $G$ & $f$ & $E_p$ & Cuadros \\
+\midrule
+Entrada & 0.19965 & 1.000 & 2.0001 & 0.00031 & 300 \\
+EVM ideal & 0.65693 & 3.290 & 1.9999 & 0.01493 & 289 \\
+EVM BW & 0.52415 & 2.625 & 2.0001 & 0.01193 & 290 \\
+EVM IIR & 0.85532 & 4.284 & 2.0001 & 0.02014 & 290 \\
+PVM FIR & 2.99430 & 14.998 & 2.0001 & 0.00867 & 300 \\
+PVM BW & 1.24049 & 6.213 & 2.0000 & 0.00461 & 300 \\
+PVM IIR & 0.59253 & 2.968 & 2.0002 & 0.00443 & 300 \\
+Riesz BW & 2.40962 & 12.069 & 2.0001 & 0.01168 & 300 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Mediciones de brillo]{Brillo: mediciones de las salidas con $\alpha=15$ y de la entrada; $A$ se expresa en intensidad normalizada, $G$ es la ganancia respecto al AVI de entrada, $f$ se expresa en hercios y $E_p$ en intensidad. Elaboración propia a partir de \texttt{metricas.csv}.}
+\label{tab:des_mediciones_video_circulo_brillo}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+Método & $A$ & $G$ & $f$ & $E_p$ & Cuadros \\
+\midrule
+Entrada & 0.01982 & 1.000 & 1.9999 & 0.00028 & 300 \\
+EVM ideal & 0.16552 & 8.353 & 1.9997 & 0.00721 & 289 \\
+EVM BW & 0.13135 & 6.629 & 1.9999 & 0.00635 & 290 \\
+EVM IIR & 0.22114 & 11.160 & 2.0000 & 0.00895 & 290 \\
+PVM FIR & 0.01982 & 1.000 & 1.9999 & 0.00365 & 300 \\
+PVM BW & 0.01982 & 1.000 & 1.9999 & 0.00364 & 300 \\
+PVM IIR & 0.01982 & 1.000 & 1.9999 & 0.00362 & 300 \\
+Riesz BW & 0.01894 & 0.956 & 1.9999 & 0.00230 & 300 \\
+\bottomrule
+\end{tabularx}
+\end{table}

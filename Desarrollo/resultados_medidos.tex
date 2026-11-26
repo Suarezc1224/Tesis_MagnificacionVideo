@@ -1,0 +1,108 @@
+% Generado por medir_comparacion.m; datos/metricas.csv es la tabla completa.
+\subsection{Lectura de las tablas de mediciones}
+Se ajusta cada senal entre 2 y 8 s de tiempo de captura. La amplitud y la fase se estiman a 2 Hz mediante minimos cuadrados con termino constante y tendencia lineal. La frecuencia se estima independientemente por proyeccion variable entre 1.7 y 2.3 Hz. Las ganancias usan como denominador la amplitud medida de la entrada, no el valor nominal. En EVM Ideal el primer cuadro de salida corresponde al segundo de la entrada; se usa el desplazamiento temporal $1/30$ s al alinear. El desfase interno de la componente filtrada de EVM Ideal permanece en el resultado.
+
+En barra y rectangulo se estima el desplazamiento equivalente de un perfil $B_n+C_nP(q-d_n)$ con $B_n,C_n$ libres y escala de borde fija $0.8$ px. La RMSE espacial se calcula respecto a ese perfil ajustado: si crece, la amplitud equivalente no demuestra una traslacion rigida. En brillo se mide la media del disco central $r\le15$ menos la media del anillo $70\le r\le90$; la RMSE espacial usa el modelo radial con fondo y contraste libres.
+
+Los controles ejecutan cada algoritmo con $\alpha=0$. En PVM y Riesz esto elimina la fase anadida. En EVM la regla de ganancia por nivel permite valores negativos cuando $\lambda_\ell<\lambda_c$, aun con $\alpha=0$; por ello el control EVM no se interpreta automaticamente como reconstruccion espacial pura.
+
+\subsection{Barra con traslacion horizontal}
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\hline
+Metodo & $A$ (px) & Ganancia & $f$ (Hz) & Fase ($^\circ$) & RMSE esp. & $N$ \\ \hline
+Entrada & 0.19965 & 1.000 & 2.0001 & -0.16 & 0.00031 & 300 \\
+EVM Ideal & 0.65365 & 3.274 & 1.9999 & -16.92 & 0.01506 & 289 \\
+EVM BW & 0.52370 & 2.623 & 2.0001 & -25.36 & 0.01202 & 290 \\
+EVM IIR & 0.84194 & 4.217 & 2.0001 & -16.48 & 0.02049 & 290 \\
+PVM FIR & 3.02014 & 15.127 & 2.0001 & -0.12 & 0.00943 & 300 \\
+PVM BW & 1.24974 & 6.260 & 2.0000 & -33.71 & 0.00492 & 300 \\
+PVM IIR & 0.59829 & 2.997 & 2.0003 & -42.54 & 0.00458 & 300 \\
+Riesz BW & 2.46910 & 12.367 & 2.0001 & -12.34 & 0.01145 & 300 \\
+EVM alpha0 & 0.16341 & 0.818 & 2.0001 & 9.93 & 0.00268 & 290 \\
+PVM alpha0 & 0.18638 & 0.934 & 1.9999 & -0.02 & 0.00300 & 300 \\
+Riesz alpha0 & 0.20307 & 1.017 & 2.0001 & -0.10 & 0.00197 & 300 \\
+\hline\end{tabular}\end{center}
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/comparacion_video1.pdf}\caption{Barra con traslacion horizontal. Perfiles y series medidos directamente en los AVI.}\end{figure}
+\begin{center}\small\begin{tabular}{lrrrr}\hline
+Metodo & $A$ borde 1 (px) & $A$ borde 2 (px) & Ancho medio (px) & $A$ ancho (px) \\ \hline
+Entrada & 0.2498 & 0.2498 & 40.0000 & 0.0000 \\
+EVM Ideal & 0.6062 & 0.6060 & 39.9981 & 0.0002 \\
+EVM BW & 0.5067 & 0.5070 & 39.9988 & 0.0002 \\
+EVM IIR & 0.7522 & 0.7527 & 39.9964 & 0.0005 \\
+PVM FIR & 2.9955 & 2.9863 & 40.0011 & 0.0104 \\
+PVM BW & 1.2611 & 1.2566 & 40.0017 & 0.0053 \\
+PVM IIR & 0.6022 & 0.5968 & 39.9979 & 0.0055 \\
+Riesz BW & 2.4327 & 2.4366 & 39.9944 & 0.0040 \\
+EVM alpha0 & 0.2070 & 0.2069 & 39.9998 & 0.0001 \\
+PVM alpha0 & 0.2263 & 0.2251 & 39.9999 & 0.0037 \\
+Riesz alpha0 & 0.2506 & 0.2562 & 40.0016 & 0.0059 \\
+\hline\end{tabular}\end{center}
+Los bordes se estiman por cruce interpolado del nivel medio del perfil ajustado. La comparacion de ambos bordes y del ancho complementa el ajuste de traslacion.
+\clearpage
+\subsection{Rectangulo con traslacion vertical}
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\hline
+Metodo & $A$ (px) & Ganancia & $f$ (Hz) & Fase ($^\circ$) & RMSE esp. & $N$ \\ \hline
+Entrada & 0.19965 & 1.000 & 2.0001 & -0.16 & 0.00031 & 300 \\
+EVM Ideal & 0.65693 & 3.290 & 1.9999 & -16.88 & 0.01493 & 289 \\
+EVM BW & 0.52415 & 2.625 & 2.0001 & -25.72 & 0.01193 & 290 \\
+EVM IIR & 0.85532 & 4.284 & 2.0001 & -16.84 & 0.02014 & 290 \\
+PVM FIR & 2.99430 & 14.998 & 2.0001 & -0.09 & 0.00867 & 300 \\
+PVM BW & 1.24049 & 6.213 & 2.0000 & -33.75 & 0.00461 & 300 \\
+PVM IIR & 0.59253 & 2.968 & 2.0002 & -42.40 & 0.00443 & 300 \\
+Riesz BW & 2.40962 & 12.069 & 2.0001 & -12.29 & 0.01168 & 300 \\
+EVM alpha0 & 0.15739 & 0.788 & 1.9999 & 11.28 & 0.00230 & 290 \\
+PVM alpha0 & 0.18752 & 0.939 & 1.9999 & 0.08 & 0.00305 & 300 \\
+Riesz alpha0 & 0.19995 & 1.002 & 2.0001 & -0.10 & 0.00179 & 300 \\
+\hline\end{tabular}\end{center}
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/comparacion_video2.pdf}\caption{Rectangulo con traslacion vertical. Perfiles y series medidos directamente en los AVI.}\end{figure}
+\begin{center}\small\begin{tabular}{lrrrr}\hline
+Metodo & $A$ borde 1 (px) & $A$ borde 2 (px) & Ancho medio (px) & $A$ ancho (px) \\ \hline
+Entrada & 0.2498 & 0.2498 & 40.0000 & 0.0000 \\
+EVM Ideal & 0.6088 & 0.6096 & 39.9981 & 0.0008 \\
+EVM BW & 0.5068 & 0.5072 & 39.9995 & 0.0015 \\
+EVM IIR & 0.7666 & 0.7662 & 39.9962 & 0.0006 \\
+PVM FIR & 2.9742 & 2.9590 & 40.0023 & 0.0156 \\
+PVM BW & 1.2547 & 1.2443 & 40.0003 & 0.0109 \\
+PVM IIR & 0.5951 & 0.5951 & 39.9986 & 0.0020 \\
+Riesz BW & 2.3821 & 2.3832 & 39.9926 & 0.0017 \\
+EVM alpha0 & 0.1934 & 0.1965 & 40.0029 & 0.0034 \\
+PVM alpha0 & 0.2275 & 0.2266 & 40.0005 & 0.0011 \\
+Riesz alpha0 & 0.2510 & 0.2490 & 40.0077 & 0.0023 \\
+\hline\end{tabular}\end{center}
+Los bordes se estiman por cruce interpolado del nivel medio del perfil ajustado. La comparacion de ambos bordes y del ancho complementa el ajuste de traslacion.
+\clearpage
+\subsection{Circulo con brillo variable}
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\hline
+Metodo & $A$ (intensidad) & Ganancia & $f$ (Hz) & Fase ($^\circ$) & RMSE esp. & $N$ \\ \hline
+Entrada & 0.01982 & 1.000 & 1.9999 & 0.00 & 0.00028 & 300 \\
+EVM Ideal & 0.16552 & 8.353 & 1.9997 & -21.16 & 0.00721 & 289 \\
+EVM BW & 0.13135 & 6.629 & 1.9999 & -34.18 & 0.00635 & 290 \\
+EVM IIR & 0.22114 & 11.160 & 2.0000 & -19.64 & 0.00895 & 290 \\
+PVM FIR & 0.01982 & 1.000 & 1.9999 & 0.00 & 0.00365 & 300 \\
+PVM BW & 0.01982 & 1.000 & 1.9999 & 0.00 & 0.00364 & 300 \\
+PVM IIR & 0.01982 & 1.000 & 1.9999 & 0.00 & 0.00362 & 300 \\
+Riesz BW & 0.01894 & 0.956 & 1.9999 & 0.02 & 0.00230 & 300 \\
+EVM alpha0 & 0.01982 & 1.000 & 1.9999 & 0.00 & 0.00441 & 290 \\
+PVM alpha0 & 0.01982 & 1.000 & 1.9999 & 0.00 & 0.00362 & 300 \\
+Riesz alpha0 & 0.01921 & 0.969 & 1.9999 & 0.05 & 0.00227 & 300 \\
+\hline\end{tabular}\end{center}
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/comparacion_video3.pdf}\caption{Circulo con brillo variable. Perfiles y series medidos directamente en los AVI.}\end{figure}
+\begin{center}\small\begin{tabular}{lrr}\hline
+Metodo & $A$ centroide $x$ (px) & $A$ centroide $y$ (px) \\ \hline
+Entrada & 0.000000 & 0.000000 \\
+EVM Ideal & 0.006814 & 0.006763 \\
+EVM BW & 0.004671 & 0.005786 \\
+EVM IIR & 0.015333 & 0.015964 \\
+PVM FIR & 0.000726 & 0.001087 \\
+PVM BW & 0.000327 & 0.000156 \\
+PVM IIR & 0.001338 & 0.001055 \\
+Riesz BW & 0.004654 & 0.005205 \\
+EVM alpha0 & 0.004760 & 0.004939 \\
+PVM alpha0 & 0.001950 & 0.001905 \\
+Riesz alpha0 & 0.002957 & 0.004760 \\
+\hline\end{tabular}\end{center}
+El centroide se calcula sobre $r\le60$ tras sustraer el fondo y limitar pesos negativos a cero. Es un indicador de asimetria aparente; un centroide inmovil no excluye cambios simetricos de radio.
+\clearpage
+La tabla CSV tambien conserva amplitudes a 4 y 6 Hz, RMSE temporal, fraccion de pixeles saturados y tasa de cuadros. Las frecuencias ajustadas carecen de interpretacion de frecuencia dominante si la amplitud de la senal resulta comparable al error de cuantizacion o de reconstruccion.

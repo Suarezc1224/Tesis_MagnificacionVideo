@@ -1,0 +1,380 @@
+% Fragmento UTF-8. Requiere amsmath, amssymb y url o hyperref.
+\section{Desarrollo de PVM y Riesz por etapas}
+
+Este desarrollo corresponde a las implementaciones locales invocadas por la
+GUI, con $\alpha=15$, $f_s=30$ Hz y banda indicada $[1,3]$ Hz. Para PVM se
+emplean pirámide \texttt{octave} y $\sigma=3$; para Riesz, $\sigma=2$ y todos
+los niveles de detalle. Las predicciones de filtro de esta sección describen
+un modelo ideal local en régimen estacionario: no son mediciones de los AVI.
+Se distingue la ganancia de la señal filtrada $H$ de la ganancia total
+$1+\alpha H$, pues la implementación conserva la señal actual y añade una
+modificación. La tasa de captura utilizada para diseñar filtros debe coincidir
+con los instantes $t_n=n/f_s$, aunque el archivo de salida conserve su propia
+tasa de reproducción.
+
+\subsection{PVM: de la imagen a la fase de cada banda}
+
+Sea $J_n(x,y)$ la luminancia del cuadro $n$. En estos videos los canales RGB
+son iguales; la conversión a YIQ no introduce una separación física adicional
+de color. Para un filtro espacial complejo de escala y orientación $j$, sea
+\begin{equation}
+ c_j(\mathbf x,n)=\mathcal F^{-1}
+ \{\Psi_j(\boldsymbol\kappa)\widehat J_n(\boldsymbol\kappa)\}
+ =a_j(\mathbf x,n)e^{i\phi_j(\mathbf x,n)}.
+\end{equation}
+Aquí $\mathbf x=(x,y)$ y $\boldsymbol\kappa$ es frecuencia espacial en radianes
+por píxel. La implementación calcula FFT bidimensionales, multiplica por
+filtros orientados y recorta sus soportes para reducir trabajo. La FFT supone
+una extensión periódica espacial. El filtro radial selecciona tamaño de
+detalle; el angular selecciona dirección. No deben confundirse estas
+frecuencias espaciales con los 2 Hz del movimiento temporal.
+
+Para entender a mano el desplazamiento, comenzar con una onda plana:
+\begin{equation}
+ c_j(\mathbf x,0)=a e^{i\boldsymbol\kappa_j\cdot\mathbf x},\qquad
+ c_j(\mathbf x,n)=a e^{i\boldsymbol\kappa_j\cdot(\mathbf x-\mathbf d_n)}.
+\end{equation}
+Factorizar la exponencial da inmediatamente
+\begin{equation}
+ \Delta\phi_j(n)=-\boldsymbol\kappa_j\cdot\mathbf d_n.
+ \label{eq:pvm_traslacion_local}
+\end{equation}
+Para una banda localizada general, la invariancia de convolución da
+$c_j(\mathbf x,n)=c_{j,0}(\mathbf x-\mathbf d_n)$ para una traslación ideal
+sin efectos de frontera. Taylor sobre la fase produce
+\begin{equation}
+ \Delta\phi_j(\mathbf x,n)
+ \simeq-\nabla\phi_{j,0}(\mathbf x)\cdot\mathbf d_n.
+\end{equation}
+La identificación $\nabla\phi_{j,0}\simeq\boldsymbol\kappa_j$ requiere una
+banda local aproximadamente monocomponente. La barra y el rectángulo
+contienen muchas frecuencias: no existe un único $\kappa$ para todo el objeto.
+
+El código utiliza el primer cuadro como referencia y calcula
+\begin{equation}
+ \delta_j[n]=\operatorname{mod}
+ \bigl(\pi+\phi_j[n]-\phi_j[0],2\pi\bigr)-\pi.
+\end{equation}
+Se trata de fase envuelta, no de un seguimiento de posición. Si la diferencia
+real cruza $\pi$, aparece una discontinuidad; con amplitud de coeficiente
+cercana a cero, el ángulo deja de ser fiable. Después se filtra temporalmente
+$v_j=\mathcal T\{\delta_j\}$. El suavizado ponderado implementa
+\begin{equation}
+ \widetilde v_j(\mathbf x,n)=
+ \frac{G_\sigma*[w_j(\cdot,n)v_j(\cdot,n)]}
+ {G_\sigma*w_j(\cdot,n)},\qquad w_j=a_j+\epsilon_{\rm num}.
+ \label{eq:pvm_suavizado}
+\end{equation}
+Se añaden cantidades $\epsilon_{\rm num}$ para evitar división por cero.
+El núcleo gaussiano tiene tamaño \texttt{ceil(4*sigma)}; para $\sigma=3$ es
+$12\times12$, y el tratamiento de bordes es circular. El suavizado favorece
+los coeficientes de amplitud alta. Como los pesos dependen del cuadro,
+la cadena completa no es un filtro lineal invariante en tiempo. Además,
+$\sigma$ se expresa en píxeles de cada banda; su alcance referido al cuadro
+original aumenta en las escalas de menor resolución.
+
+La modificación y la síntesis son
+\begin{equation}
+ c'_j[n]=c_j[n]\exp(i\alpha\widetilde v_j[n]),\qquad
+ \widehat A_n=\sum_{j\in\mathcal B}2\Psi_j\mathcal F\{c'_j[n]\}
+ +\Psi_{\rm LP}^{\,2}\widehat J_n.
+ \label{eq:pvm_sintesis}
+\end{equation}
+La luminancia reconstruida es
+\begin{equation}
+ J'_n=\operatorname{Re}\mathcal F^{-1}\{\widehat A_n\}.
+\end{equation}
+El acumulador orientado no tiene por qué ser hermítico; la parte real final
+es una operación explícita de la implementación. El factor dos reconstruye
+la representación compleja orientada. La rama
+\texttt{attenuateOtherFreq} está desactivada por defecto; por ello la fase
+añadida se aplica sobre el coeficiente actual. Se preserva el residual
+pasabajos; el residual de frecuencias espaciales más altas no se incorpora
+a esta suma. Incluso con $\alpha=0$ esta síntesis puede diferir de la imagen
+original. La salida se convierte a RGB y a ocho bits, con los efectos de
+cuantización y saturación correspondientes.
+
+\subsection{Los tres filtros temporales de PVM}
+
+La llamada real es \texttt{temporalFilter(delta,fl/fs,fh/fs)}. Por ello las
+tres opciones no representan el mismo pasabanda físico pese a recibir las
+mismas etiquetas de banda. Es útil fijar $\Omega_0=2\pi(2/30)$, y escribir
+\begin{equation}
+ H=H_T(e^{i\Omega_0}),\qquad
+ M=1+15H,\qquad G=|M|,\qquad\theta_M=\arg M.
+ \label{eq:ganancia_fase_total}
+\end{equation}
+Si $d_n=A\sin(\Omega_0n)$ y se cumplen las hipótesis locales anteriores,
+$d'_n\simeq A G\sin(\Omega_0n+\theta_M)$. La suma compleja es necesaria:
+$|1+15H|$ no puede sustituirse por $1+15|H|$ cuando $\arg H\ne0$.
+
+\paragraph{FIRWindowBP.}
+Con $N$ cuadros, el código diseña
+\begin{equation}
+ b=\operatorname{fir1}\!\left(N,
+ [2f_l/f_s,2f_h/f_s]\right).
+\end{equation}
+Para orden par, los $N+1$ coeficientes son una diferencia de respuestas
+pasabajos ideales multiplicada por una ventana de Hamming y normalizada.
+Antes de normalizar, con $m=q-N/2$, la construcción se puede escribir
+\begin{equation}
+ b_q\propto
+ \left[\frac{2f_h}{f_s}\operatorname{sinc}\!\left(\frac{2f_hm}{f_s}\right)
+ -\frac{2f_l}{f_s}\operatorname{sinc}\!\left(\frac{2f_lm}{f_s}\right)\right]
+ \left[0.54-0.46\cos(2\pi q/N)\right],
+\end{equation}
+donde $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$ y $q=0,\ldots,N$.
+La implementación elimina el último coeficiente, aplica \texttt{ifftshift}
+y transforma los $N$ restantes por FFT. Si $\beta_r$ es esa secuencia
+reordenada, la respuesta exacta aplicada es
+\begin{equation}
+ H_m=\sum_{r=0}^{N-1}\beta_r e^{-i2\pi mr/N},\qquad
+ v_n=\operatorname{Re}\{\operatorname{IFFT}[H_m\operatorname{FFT}(\delta)_m]\}.
+\end{equation}
+Esto es convolución circular sobre el registro completo, no un FIR causal
+con retardo $N/2$ mostrado como salida. Con 300 cuadros, 2 Hz coincide con
+el bin 20 y el registro contiene exactamente 20 ciclos de la entrada.
+La respuesta debe calcularse con estos coeficientes; la igualdad $H=1$ se
+reserva al filtro ideal. El carácter circular puede unir artificialmente
+final e inicio si la señal de fase no es periódica.
+
+\paragraph{differenceOfButterworths.}
+El código diseña dos pasabajos con
+$W_l=f_l/f_s$ y $W_h=f_h/f_s$ directamente en \texttt{butter(1,W,'low')}.
+MATLAB interpreta $W$ como fracción de Nyquist. Por tanto, los cortes
+físicos son $f_l/2$ y $f_h/2$: para las etiquetas 1--3 Hz, son 0.5--1.5 Hz.
+La respuesta de un pasabajos de primer orden puede derivarse por la
+transformación bilineal:
+\begin{equation}
+ L_W(z)=\frac{K(1+z^{-1})}{(1+K)+(K-1)z^{-1}},\qquad
+ K=\tan(\pi W/2),\qquad H_T=L_{W_h}-L_{W_l}.
+\end{equation}
+Cada cuadro actualiza las dos recurrencias usando también la entrada
+anterior. El estado inicial de ambos pasabajos es la primera fase y la
+primera salida filtrada se fija a cero. A 2 Hz se obtiene
+\begin{equation}
+ H\simeq0.2997023-0.2466883i,\quad |H|\simeq0.388171,\quad
+ G\simeq6.62520,\quad \theta_M\simeq-33.954^\circ.
+\end{equation}
+Para $A=0.20$ píxeles, la predicción local es $A'\simeq1.32504$ píxeles.
+La respuesta causal introduce transitorio y desfase; los valores anteriores
+son de régimen estacionario, no de los primeros cuadros.
+
+\paragraph{differenceOfIIR.}
+Esta opción recibe $r_l=f_l/f_s=1/30$ y $r_h=f_h/f_s=0.1$, y los usa como
+coeficientes de actualización, no como frecuencias de corte:
+\begin{align}
+ u_h[n]&=(1-r_h)u_h[n-1]+r_h\delta[n],\\
+ u_l[n]&=(1-r_l)u_l[n-1]+r_l\delta[n],\qquad v[n]=u_h[n]-u_l[n].
+\end{align}
+Aplicando transformada $Z$ con estado nulo para obtener la respuesta,
+\begin{equation}
+ H_T(z)=\frac{r_h}{1-(1-r_h)z^{-1}}
+       -\frac{r_l}{1-(1-r_l)z^{-1}}.
+\end{equation}
+El código inicializa las dos ramas con la primera fase; para estas
+secuencias, cuya referencia tiene diferencia de fase nula, coincide con
+estado inicial nulo. A 2 Hz,
+\begin{equation}
+ H\simeq0.0842006-0.1431356i,\quad |H|\simeq0.166065,\quad
+ G\simeq3.11945,\quad\theta_M\simeq-43.494^\circ.
+\end{equation}
+La predicción local para $A=0.20$ es $A'\simeq0.623890$ píxeles. Una banda
+mostrada como 1--3 Hz no caracteriza por sí sola esta recurrencia.
+
+\subsection{Riesz: pirámide, incremento de fase y rotación}
+
+Riesz comienza con una pirámide real de filtros radiales. Cada nivel guarda
+un detalle $L_j$; la rama pasabajos se reduce a la mitad en cada eje. El
+proceso se detiene cuando alguna dimensión es menor que diez. Para
+$400\times400$, los detalles tienen tamaños $400,200,100,50,25,13$ por eje
+y el residual es $7\times7$. Se emplean filtros de McClellan y fronteras
+reflectivas; la síntesis combina interpolación por ceros, filtrado pasabajos
+y detalle filtrado. No es la misma pirámide que la de PVM.
+
+En cada detalle, el código aproxima las componentes Riesz mediante
+\begin{equation}
+ R_{x,j}=k_x*L_j,\quad R_{y,j}=k_y*L_j,\qquad
+ k_x=\begin{bmatrix}0&0&0\\1/2&0&-1/2\\0&0&0\end{bmatrix},
+ \quad k_y=k_x^\mathsf T.
+\end{equation}
+Sus respuestas son $i\sin\kappa_x$ e $i\sin\kappa_y$ bajo la convención
+usual de Fourier y convolución. Son aproximaciones de cuadratura adaptadas
+a las bandas, no la transformada ideal de módulo unitario
+$\mp i\kappa_x/\|\boldsymbol\kappa\|$. Esto permite menor costo de cálculo,
+pero introduce dependencia de frecuencia y dirección en la fase estimada.
+
+Para obtener a mano la relación ideal, escribir una onda local orientada
+como $L=a\cos\phi$ y $\mathbf R=a\sin\phi\,\mathbf u$, donde la convención
+de signo se absorbe en $\phi$ o $\mathbf u$. Con orientación constante,
+$\Delta\phi=-\boldsymbol\kappa\cdot\mathbf d$ como en PVM. Sean
+$(L,R_x,R_y)$ el triplete actual y $(P,P_x,P_y)$ el anterior. El código forma
+\begin{align}
+ r&=LP+R_xP_x+R_yP_y,\\
+ v_x&=PR_x-LP_x,\qquad v_y=PR_y-LP_y,\\
+ v&=\sqrt{v_x^2+v_y^2},\qquad\gamma=\operatorname{atan2}(v,r),\\
+ (\eta_x,\eta_y)&=(v_x,v_y)\gamma/v.
+\end{align}
+Si $v=0$, las componentes se fijan a cero. En el modelo ideal,
+$r=aa_{-1}\cos(\phi-\phi_{-1})$ y
+$(v_x,v_y)=aa_{-1}\sin(\phi-\phi_{-1})\mathbf u$: la fórmula recupera el
+incremento de fase orientado. Supone orientación local aproximadamente
+constante entre cuadros; cambios de orientación o cruces de estructuras
+debilitan esa interpretación.
+
+Los incrementos se acumulan antes del filtro:
+\begin{equation}
+ \Phi_x[n]=\Phi_x[n-1]+\eta_x[n],\quad
+ \Phi_y[n]=\Phi_y[n-1]+\eta_y[n].
+\end{equation}
+La acumulación y la diferencia se cancelarían exactamente para una fase
+escalar sin ambigüedades. En cambio, las aproximaciones espaciales y las
+orientaciones variables pueden introducir error acumulado.
+Se filtra cada $\Phi$ con un Butterworth pasabanda causal:
+\begin{equation}
+ [b,a]=\operatorname{butter}\bigl(1,[1,3]/15,\texttt{'bandpass'}\bigr),
+ \qquad H_R(z)=\frac{b_0+b_1z^{-1}+b_2z^{-2}}
+ {1+a_1z^{-1}+a_2z^{-2}}.
+\end{equation}
+El orden del filtro digital resultante es dos. A diferencia de la opción
+Butterworth de PVM, aquí sí se normaliza respecto a Nyquist. Los estados
+iniciales son nulos. A continuación se usa la fórmula ponderada
+\eqref{eq:pvm_suavizado}, pero el peso es
+$\sqrt{\sqrt{r^2+v^2}}$, las fronteras son simétricas y el núcleo es
+$[2\lceil3\sigma\rceil+1]^2$: con $\sigma=2$ resulta $13\times13$.
+
+Escribiendo $q_x=15\widetilde{H_R\Phi_x}$,
+$q_y=15\widetilde{H_R\Phi_y}$ y $m=\sqrt{q_x^2+q_y^2}$, el nuevo detalle es
+\begin{equation}
+ L'_j=L_j\cos m-
+ \frac{\sin m}{m}(q_xR_{x,j}+q_yR_{y,j}),
+ \qquad \frac{\sin0}{0}:=1.
+\end{equation}
+En el modelo monogénico ideal es la identidad trigonométrica que añade
+fase. Los niveles no seleccionados y el residual mantienen sus valores
+actuales. La reconstrucción original es aproximada: ejecutar $\alpha=0$
+permite separar el error de síntesis del efecto de magnificación.
+
+Para derivar su respuesta a mano, definir
+$w_l=\tan(\pi/30)$, $w_h=\tan(3\pi/30)$,
+$q=\tan(2\pi/30)$ y $B_w=w_h-w_l$. La sustitución bilineal da
+\begin{equation}
+ H_R(e^{i\Omega_0})=
+ \frac{iB_wq}{w_lw_h-q^2+iB_wq}
+ \simeq0.9472136-0.2236068i.
+\end{equation}
+Por tanto $|H_R|\simeq0.973249$ y la predicción local es
+\begin{equation}
+ |1+15H_R|\simeq15.57368,\qquad
+ \arg(1+15H_R)\simeq-12.437^\circ,\qquad A'\simeq3.11474\ \text{píxeles}.
+\end{equation}
+Estas cifras sólo cuantifican el filtro temporal sobre una fase ideal.
+No incorporan aproximación Riesz, mezcla espacial, recorte ni compresión.
+
+\subsection{Aplicación a los tres videos y límites de interpretación}
+
+\paragraph{Barra horizontalmente trasladada.}
+Con $J_n=B+CP(x-d_n)$ y $d_n=0.20\sin(\Omega_0n)$,
+$\Delta\phi_j\simeq-d_n\partial_x\phi_{j,0}$. La señal útil corresponde a
+las bandas que observan la normal horizontal de los bordes. En Riesz domina
+la componente horizontal, salvo efectos de frontera y aproximación
+numérica. La predicción geométrica de cada filtro es
+$d'_n\simeq d_n+15\mathcal T\{d_n\}$; sólo una medición del perfil puede
+decidir si ambos bordes comparten ese desplazamiento y conservan el ancho.
+Un cambio de fase no mueve automáticamente la envolvente de cada banda:
+la síntesis conserva $a_j(x-d_n)$, mientras la traslación objetivo exigiría
+$a_j(x-d'_n)$. La condición
+$|d'_n-d_n|\,|\partial_x a_j|\ll a_j$ explica por qué ganancias grandes
+pueden deformar bordes incluso sin una expansión de Taylor de intensidad.
+
+\paragraph{Rectángulo verticalmente trasladado.}
+Con $J_n=B+CP_x(x)P_y(y-d_n)$,
+$\Delta\phi_j\simeq-d_n\partial_y\phi_{j,0}$. Los bordes superior e inferior
+concentran la información de traslación vertical; los tramos centrales de
+los bordes laterales tienen escasa variación temporal. En las esquinas
+coexisten direcciones y la hipótesis de una orientación local única pierde
+precisión. El suavizado ponderado puede mezclar estas regiones. Medir
+posición superior e inferior, altura, ancho y residuos cerca de esquinas
+permite distinguir magnificación vertical de un cambio de forma. Que el
+desplazamiento de entrada coincida con el de la barra no obliga a obtener
+la misma calidad de reconstrucción.
+
+\paragraph{Círculo fijo de brillo variable.}
+Aquí $J_n=B+c_nP$, con $c_n=0.6+0.02\sin(\Omega_0n)>0$. Si el filtro
+espacial elimina exactamente el fondo constante,
+\begin{equation}
+ c_j[n]=c_n\,\mathcal L_j\{P\},\qquad
+ \arg c_j[n]=\arg\mathcal L_j\{P\}.
+\end{equation}
+La fase no cambia: PVM no añade magnificación, cualquiera que sea el filtro
+temporal. En Riesz los tripletes actual y anterior son múltiplos positivos
+de un mismo triplete espacial. Sustituyéndolos en $v_x,v_y$ se obtiene
+exactamente cero; tampoco se añade rotación. Ambos conservan la variación
+de intensidad original, sometida a su síntesis espacial. Esto contrasta con
+EVM de intensidad, donde $\mathcal T[J_n]=0.02\mathcal T[\sin\Omega_0n]P$
+puede amplificarse directamente.
+
+La conclusión anterior tiene condiciones verificables. Si la banda deja
+un residuo de continua $b_j$, entonces $c_j[n]=b_j+c_np_j$, y
+\begin{equation}
+ \frac{\partial\arg(b_j+cp_j)}{\partial c}
+ =\frac{\operatorname{Im}(p_j\overline{b_j})}{|b_j+cp_j|^2}
+\end{equation}
+puede ser distinta de cero. Asimismo, cuantización, compresión y errores
+numéricos introducen variaciones que ya no son un factor multiplicativo
+común. En regiones de amplitud pequeña pueden convertirse en fase aparente
+y movimientos espurios al amplificarse. Una alteración visible del círculo
+en PVM/Riesz no demuestra por sí sola que estos algoritmos amplifiquen
+correctamente su brillo; hay que medir intensidad central y desplazamiento
+del borde por separado.
+
+\subsection{Cambios que estas ecuaciones permiten estudiar posteriormente}
+
+No se implementan cambios en las funciones originales en este análisis.
+Las siguientes modificaciones tienen un efecto matemático concreto que
+puede comprobarse mediante nuevas ejecuciones controladas:
+\begin{enumerate}
+ \item Normalizar el Butterworth de PVM mediante $2f/f_s$, y convertir Hz a
+ coeficientes IIR de forma explícita, cambiaría $H(e^{i\Omega})$; debe
+ conservarse una comparación con la versión actual para atribuir el efecto.
+ \item Elegir el parámetro de ganancia desde una ganancia objetivo exige
+ resolver $|1+\alpha H|=G_\star$, es decir,
+ $|H|^2\alpha^2+2\operatorname{Re}(H)\alpha+1-G_\star^2=0$.
+ La solución positiva calibra el filtro ideal, pero no corrige distorsión
+ espacial ni elimina el desfase temporal.
+ \item Aplicar umbrales de amplitud y límites por escala a la fase añadida
+ puede reducir la amplificación de ángulos indeterminados y movimientos
+ incompatibles con el soporte local. Cambia la cadena de manera no lineal;
+ debe evaluarse junto con el residuo de ajuste del perfil.
+ \item Seleccionar niveles y variar $\sigma$ permite separar cuánto depende
+ el resultado de frecuencia espacial y mezcla entre bordes/esquinas. La
+ comparación debe expresar $\sigma$ también en unidades del cuadro original.
+ \item Añadir una rama explícita de amplitud o intensidad sería necesario
+ para amplificar el brillo multiplicativo del círculo de forma intencional
+ en un método de fase; amplificar su fase no sustituye esa operación.
+ \item Guardar coeficientes antes del filtro, después del filtro, después del
+ suavizado y antes de cuantizar permitiría comprobar cada ecuación por
+ separado. Para cuantificar variaciones pequeñas conviene además una salida
+ sin pérdida y un control $\alpha=0$; los AVI actuales de PVM usan Motion
+ JPEG con calidad 90 y los de Riesz calidad 95.
+\end{enumerate}
+
+\paragraph{Trazabilidad en el repositorio.}
+El análisis espacial, la referencia y la fase añadida de PVM están en
+\path{Tesis2/vidmag-master/PhaseBased/phaseAmplify.m}, líneas 69--82,
+99--102, 118--167 y 179--198. Los filtros están en
+\path{Tesis2/vidmag-master/Filters/FIRWindowBP.m}, líneas 3--18;
+\path{Tesis2/vidmag-master/Filters/differenceOfButterworths.m}, líneas 4--17;
+y \path{Tesis2/vidmag-master/Filters/differenceOfIIR.m}, líneas 4--10.
+El suavizado está en
+\path{Tesis2/vidmag-master/Filters/AmplitudeWeightedBlur.m}, líneas 5--11.
+Para Riesz, consultar \path{Tesis2/Riesz_Matlab/rieszInitialize.m}, líneas
+18--35; \path{Tesis2/Riesz_Matlab/rieszProcessFrame.m}, líneas 4--22; y
+\path{Tesis2/Riesz_Matlab/private/rieszDecompose.m}, líneas 3--14.
+Las expresiones de incremento, suavizado y rotación corresponden a
+\path{Tesis2/Riesz_Matlab/private/rieszPhaseDifference.m}, líneas 4--14;
+\path{Tesis2/Riesz_Matlab/private/rieszWeightedBlur.m}, líneas 2--6;
+y \path{Tesis2/Riesz_Matlab/private/rieszShiftReal.m}, líneas 2--7.
+La compresión de salida está definida en
+\path{Tesis2/vidmag-master/Util/writeVideo.m}, líneas 5--20, y
+\path{Tesis2/Riesz_Matlab/rieszMagnifyVideo.m}, líneas 36--48.

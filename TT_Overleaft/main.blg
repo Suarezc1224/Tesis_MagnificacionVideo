@@ -10,49 +10,65 @@ Reallocating 'singl_function' (item size: 4) to 100 items.
 Reallocating 'wiz_functions' (item size: 4) to 6000 items.
 Reallocating 'singl_function' (item size: 4) to 100 items.
 Database file #1: Bibliografia.bib
+I was expecting a `,' or a `}'---line 51 of file Bibliografia.bib
+ :   
+ :   url       = {https://hdl.handle.net/1721.1/86955},
+(Error may have been on previous line)
+I'm skipping whatever remains of this entry
+I was expecting a `,' or a `}'---line 371 of file Bibliografia.bib
+ :   
+ :   url       = {https://hdl.handle.net/1721.1/86135},
+(Error may have been on previous line)
+I'm skipping whatever remains of this entry
+I was expecting a `,' or a `}'---line 397 of file Bibliografia.bib
+ :   
+ :   url       = {https://hdl.handle.net/1721.1/100016},
+(Error may have been on previous line)
+I'm skipping whatever remains of this entry
 -- IEEEtran.bst version 1.13 (2008/09/30) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 35 entries,
+You've used 38 entries,
             3955 wiz_defined-function locations,
-            1023 strings with 15209 characters,
-and the built_in function-call counts, 25892 in all, are:
-= -- 2069
-> -- 680
-< -- 209
-+ -- 362
-- -- 124
-* -- 1198
-:= -- 4009
-add.period$ -- 73
-call.type$ -- 35
-change.case$ -- 34
-chr.to.int$ -- 462
-cite$ -- 35
-duplicate$ -- 1973
-empty$ -- 2012
-format.name$ -- 154
-if$ -- 5981
+            1039 strings with 15748 characters,
+and the built_in function-call counts, 27917 in all, are:
+= -- 2243
+> -- 725
+< -- 225
++ -- 384
+- -- 132
+* -- 1296
+:= -- 4339
+add.period$ -- 79
+call.type$ -- 38
+change.case$ -- 37
+chr.to.int$ -- 492
+cite$ -- 38
+duplicate$ -- 2132
+empty$ -- 2167
+format.name$ -- 165
+if$ -- 6446
 int.to.chr$ -- 0
-int.to.str$ -- 35
-missing$ -- 351
-newline$ -- 164
-num.names$ -- 35
-pop$ -- 799
+int.to.str$ -- 38
+missing$ -- 377
+newline$ -- 177
+num.names$ -- 38
+pop$ -- 855
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 2168
+skip$ -- 2338
 stack$ -- 0
-substring$ -- 695
-swap$ -- 1613
-text.length$ -- 55
+substring$ -- 742
+swap$ -- 1738
+text.length$ -- 61
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 35
+type$ -- 38
 warning$ -- 0
-while$ -- 78
-width$ -- 37
-write$ -- 409
+while$ -- 85
+width$ -- 40
+write$ -- 444
+(There were 3 error messages)

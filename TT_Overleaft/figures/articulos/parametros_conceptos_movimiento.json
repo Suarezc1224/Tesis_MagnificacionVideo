@@ -1,0 +1,25 @@
+{
+  "dvmag": {
+    "file_pdf": "dvmag_concepto_propio.pdf",
+    "file_png": "dvmag_concepto_propio.png",
+    "caption": "Flujo conceptual de un método de magnificación con compensación del movimiento dominante: selección de la región, alineación, magnificación de variaciones sutiles, composición y restitución de coordenadas. La transformación estimada se conserva para recomponer la trayectoria global. Elaboración propia basada en los principios de DVMAG \\cite{elgharib2015video}.",
+    "description": "La alineación prepara una región temporalmente estable para procesar sus variaciones sutiles; después, la composición trata los límites de la región y las zonas expuestas, mientras que la transformación inversa restituye el movimiento dominante. El diagrama resume las etapas y no reproduce la disposición de la figura original.",
+    "source": "https://openaccess.thecvf.com/content_cvpr_2015/papers/Elgharib_Video_Magnification_in_2015_CVPR_paper.pdf"
+  },
+  "acceleration": {
+    "file_pdf": "aceleracion_concepto_propio.pdf",
+    "file_png": "aceleracion_concepto_propio.png",
+    "caption": "Ejemplo analítico de un movimiento dominante lineal y una oscilación pequeña, con $v=2$ px/s, $A=0.05$ px y $f=4$ Hz. La segunda derivada de $g(t)=vt$ es nula, mientras que la componente sinusoidal produce una respuesta oscilatoria. Elaboración propia para ilustrar el principio de selección temporal de Zhang et al. \\cite{zhang2017acceleration}.",
+    "description": "La ilustración emplea funciones sintéticas definidas expresamente para mostrar que una tendencia exactamente lineal desaparece al aplicar la segunda derivada, mientras que una oscilación conserva una respuesta proporcional a su amplitud y al cuadrado de su frecuencia. Representa un caso ideal de selectividad temporal, sin simular la magnificación completa ni datos de una cámara.",
+    "parameters": {
+      "v_px_s": 2.0,
+      "A_px": 0.05,
+      "f_Hz": 4.0,
+      "time_s": [
+        0,
+        2
+      ]
+    },
+    "source": "https://openaccess.thecvf.com/content_cvpr_2017/papers/Zhang_Video_Acceleration_Magnification_CVPR_2017_paper.pdf"
+  }
+}

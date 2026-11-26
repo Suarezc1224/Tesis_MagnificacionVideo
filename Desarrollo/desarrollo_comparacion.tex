@@ -1,0 +1,480 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,longtable,array,geometry,float}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=2.2cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\sech}{\operatorname{sech}}
+\title{Magnificación de barra, rectángulo y brillo\\Desarrollo matemático y comparación experimental}
+\author{Desarrollo para la tesis de magnificación de video}
+\date{24 de noviembre de 2026}
+\begin{document}
+\maketitle
+
+El objetivo es relacionar lo que cambia en el video con cada operación del
+algoritmo: descomposición espacial, filtro temporal, amplificación y
+reconstrucción. Se procesan los tres AVI analíticos existentes en \path{Data},
+sin regenerarlos: barra vertical con traslación horizontal, rectángulo con
+traslación vertical y círculo fijo con brillo variable. Las ecuaciones del
+generador describen la entrada continua antes de cuantización; las tablas
+experimentales describen los archivos efectivamente decodificados.
+
+Las mediciones muestran que $\alpha=15$ no fija una ganancia común. En
+las traslaciones, PVM FIR alcanza una ganancia próxima a 15, Riesz próxima
+a 12 y las variantes EVM entre 2.6 y 4.3. En brillo central, EVM alcanza
+entre 6.6 y 11.2, PVM conserva ganancia 1 y Riesz da aproximadamente 0.96.
+La interpretación depende del tipo de señal, de la respuesta temporal y
+de las escalas espaciales; las conclusiones finales comparan cada entrada
+por separado.
+
+Se comparan los tres filtros de EVM, los tres de PVM y el filtro de Riesz
+expuestos por \path{Tesis2/gui_magnification.m}. Todos usan $\alpha=15$ y
+$f_s=30$ Hz. Se escoge banda indicada de 1 a 3 Hz para situar la excitación
+de 2 Hz en su interior. Para EVM IIR se conservan $r_1=0.4$, $r_2=0.05$:
+este modo no recibe una banda en Hz. Se conserva el código original de los
+algoritmos; por ello, la misma banda indicada no implica la misma respuesta
+física de todos los filtros. No se afirma una ganancia efectiva de 16.
+
+\tableofcontents
+\newpage
+\section{Entrada discreta y perfil espacial de los tres videos}
+
+Las coordenadas del generador son $x,y=1,\ldots,400$; sus muestras temporales,
+\begin{equation}
+ n=0,\ldots,299,\quad t_n=n/30,\quad
+ s_n=\sin(2\pi\,2t_n)=\sin(2\pi n/15),\quad d_n=0.20s_n.
+\end{equation}
+Hay 15 cuadros por período y 20 ciclos en 300 cuadros. El último instante
+es $299/30$ s, aunque el archivo dura nominalmente 10 s. La amplitud es un
+parámetro continuo: el máximo de las muestras no coincide exactamente con
+el máximo de la sinusoide. Se estima por ajuste senoidal, no sólo por
+máximo menos mínimo.
+
+El escalón usado en los tres videos es
+\begin{equation}
+ H(z)=\frac{1+\tanh(z/\varepsilon)}{2},\qquad
+ \varepsilon=0.8\ \text{píxeles},\quad B=0.2,\quad C=0.6.
+\end{equation}
+No es una máscara binaria ni una interpolación posterior: el movimiento
+subpíxel se genera evaluando esta función analítica en coordenadas
+desplazadas. Se repite la intensidad en R, G y B. Estos tres casos no tienen
+ruido aleatorio añadido. El AVI sin compresión todavía cuantiza a 8 bits,
+aproximadamente $Q(I)=\operatorname{round}(255I)/255$; un paso vale $1/255$.
+
+\subsection{Barra vertical con movimiento horizontal}
+\begin{align}
+ P(x)&=H(x-180)-H(x-220),\\
+ I_b(x,y,n)&=B+CP(x-d_n).\label{eq:barra}
+\end{align}
+Los bordes están centrados en $180+d_n$ y $220+d_n$; el centro es
+$200+d_n$. El ancho es 40 píxeles entre centros de las transiciones.
+No hay variación con $y$ y $d_n>0$ mueve hacia la derecha.
+
+Las derivadas se obtienen por regla de la cadena:
+\begin{align}
+ H'(z)&=\frac{1}{2\varepsilon}\sech^2(z/\varepsilon),\\
+ H''(z)&=-\frac{1}{\varepsilon^2}\sech^2(z/\varepsilon)
+                   \tanh(z/\varepsilon),\\
+ P'(x)&=H'(x-180)-H'(x-220),\\
+ P''(x)&=H''(x-180)-H''(x-220).
+\end{align}
+En tiempo continuo, con $d(t)=0.20\sin(4\pi t)$,
+\begin{align}
+ I_x&=CP'(x-d),& I_y&=0,& I_t&=-d'(t)I_x,\\
+ d'(t)&=0.8\pi\cos(4\pi t),&&&
+ I_{tt}&=C(d')^2P''(x-d)-Cd''P'(x-d).
+\end{align}
+La igualdad $I_t+d'I_x=0$ expresa conservación de intensidad bajo
+traslación. En cuadros discretos,
+\begin{equation}
+ d_{n+1}-d_n=2(0.20)\sin(\pi/15)\cos(2\pi n/15+\pi/15).
+\end{equation}
+Su amplitud es aproximadamente 0.0832 píxeles por cuadro.
+
+\subsection{Rectángulo con movimiento vertical}
+\begin{align}
+ P_x(x)&=H(x-160)-H(x-240),\\
+ P_y(y)&=H(y-180)-H(y-220),\\
+ I_r(x,y,n)&=B+CP_x(x)P_y(y-d_n).\label{eq:rectangulo}
+\end{align}
+El objeto mide 80 por 40 píxeles entre centros de transiciones. Su centro
+es $(200,200+d_n)$. Las derivadas relevantes son
+\begin{equation}
+ I_y=CP_xP_y'(y-d),\qquad I_t=-Cd'P_xP_y'(y-d).
+\end{equation}
+En la zona central $P_x\simeq1$, el perfil vertical equivale al perfil
+horizontal de la barra. Los extremos laterales y las esquinas añaden
+contenido bidimensional; por ello, un cambio en ellas puede depender de
+orientaciones y no únicamente del filtro temporal.
+
+\subsection{Círculo fijo con brillo variable}
+\begin{align}
+ r(x,y)&=\sqrt{(x-200)^2+(y-200)^2},\\
+ M(x,y)&=H(30-r),\\
+ I_c(x,y,n)&=B+[C+\beta s_n]M(x,y),\qquad\beta=0.02.
+ \label{eq:brillo}
+\end{align}
+El radio geométrico permanece fijo. La componente variable es exactamente
+$\beta s_nM$; no requiere Taylor. En el interior, $M\simeq1$, la intensidad
+oscila entre aproximadamente 0.78 y 0.82, sobre fondo 0.2. La variación
+pico a pico es 0.04; no debe confundirse con la amplitud 0.02.
+\begin{equation}
+ I_t=4\pi\beta\cos(4\pi t)M,\qquad \mathbf d(t)=\mathbf0.
+\end{equation}
+Una frontera segmentada a umbral absoluto puede parecer que cambia de
+radio cuando cambia el brillo. Un umbral relativo al contraste de cada
+cuadro o el ajuste del modelo evita confundir ese efecto con movimiento.
+
+\section{EVM paso a paso}
+\subsection{Taylor convierte movimiento en variación de intensidad}
+Para la barra, sea $I_0(x)=B+CP(x)$. Taylor alrededor de $d=0$ da
+\begin{equation}
+ I_b=I_0-d_n I_0'+\frac{d_n^2}{2}I_0''+O(d_n^3).
+ \label{eq:taylor}
+\end{equation}
+En el rectángulo se sustituye $I_0'$ por $CP_xP_y'$ y la variable de
+traslación por $y$. La señal de primer orden es una sinusoide de 2 Hz
+multiplicada por el gradiente espacial. Por eso aparece principalmente
+en los bordes y cambia de signo entre lados opuestos.
+
+Como ejemplo manual, en $x=180$ la contribución del borde situado en 220
+es despreciable. Se obtiene $I_0\simeq0.5$, $I_0'\simeq0.375$ y
+\begin{equation}
+ I_b(180,t)\simeq0.5-0.075\sin(4\pi t).
+\end{equation}
+La expresión exacta es $0.5-0.3\tanh[d(t)/0.8]$. Para $d=0.20$, vale
+aproximadamente 0.42652, frente a 0.425 de Taylor. El segundo orden contiene
+\begin{equation}
+ \frac{d_n^2}{2}I_0''=\frac{0.20^2}{4}
+ [1-\cos(8\pi t_n)]I_0''.
+\end{equation}
+La aparición de 4 Hz en un píxel no demuestra que la trayectoria tenga
+4 Hz: también puede proceder de esta no linealidad de observación.
+
+\subsection{Descomposición espacial y ganancia por nivel}
+La pirámide laplaciana separa tamaños de detalle. Esquemáticamente,
+\begin{equation}
+ G_{\ell+1}=\downarrow_2(h*G_\ell),\qquad
+ L_\ell=G_\ell-\operatorname{expand}(G_{\ell+1}).
+\end{equation}
+El último nivel es un residual de baja frecuencia. Los filtros espaciales
+y las reglas de extensión proceden de \texttt{buildLpyr}/\texttt{reconLpyr};
+la ecuación anterior explica su función, no sustituye sus coeficientes.
+La reconstrucción de la rama añadida es
+\begin{equation}
+ \Delta I=\sum_\ell\mathcal R_\ell
+       \{g_\ell\mathcal T[L_\ell]\},\qquad I_{\rm out}=I+\Delta I.
+ \label{eq:evm_real}
+\end{equation}
+El código usa
+\begin{equation}
+ \delta=\frac{\lambda_c}{8(1+\alpha)},\qquad
+ g_\ell=\min\left\{\alpha,
+             2\left(\frac{\lambda_\ell}{8\delta}-1\right)\right\}
+\end{equation}
+en niveles interiores, y $g_1=g_{\rm residual}=0$. La longitud inicial es
+$\sqrt{400^2+400^2}/3\simeq188.56$ píxeles y se divide por dos al recorrer
+los niveles desde el residual hacia el detalle fino. Con $\alpha=15$ y
+$\lambda_c=16$, $\delta=0.125$ y la expresión interior se reduce a
+$\min\{15,2(\lambda_\ell-1)\}$. La secuencia exacta depende del número de
+niveles que devuelva la pirámide. No hay una sola ganancia para todo el borde.
+El código tampoco impone explícitamente un límite inferior cero a esa
+expresión; un cambio de tamaños o parámetros exige revisar este punto.
+
+\subsection{Los tres filtros temporales reales de EVM}
+Un pasabajos de primer orden Butterworth, con argumento normalizado $W$,
+puede escribirse a mano como
+\begin{equation}
+ K=\tan(\pi W/2),\quad
+ b_0=b_1=\frac{K}{1+K},\quad a_1=\frac{K-1}{K+1},\quad
+ L_W(z)=\frac{b_0+b_1z^{-1}}{1+a_1z^{-1}}.
+\end{equation}
+La rama \texttt{Butterworth} implementa
+\begin{equation}
+ H_{\rm BW}(z)=L_{3/30}(z)-L_{1/30}(z).
+\end{equation}
+El argumento de \texttt{butter} es fracción de Nyquist. Por ello, estos
+argumentos corresponden a cortes pasabajos de 1.5 y 0.5 Hz, aunque la banda
+indicada sea 1--3 Hz. Además, una diferencia de pasabajos no es un
+pasabanda con módulo unitario en toda la región intermedia.
+
+El modo IIR calcula
+\begin{equation}
+ u_i[n]=r_i L[n]+(1-r_i)u_i[n-1],\qquad
+ v[n]=u_1[n]-u_2[n],
+\end{equation}
+\begin{equation}
+ H_{\rm IIR}(z)=\frac{0.4}{1-0.6z^{-1}}
+                 -\frac{0.05}{1-0.95z^{-1}}.
+\end{equation}
+Su fase y atenuación a 2 Hz se calculan sustituyendo
+$z^{-1}=e^{-i2\pi(2)/30}$. No se deben asignar 1 y 3 Hz a estos coeficientes.
+Los dos filtros causales arrancan con los estados pasabajos iguales al
+primer nivel espacial y producen un transitorio.
+
+La opción \texttt{Ideal} transforma una pila temporal de $N=290$ cuadros.
+En la implementación local,
+\begin{equation}
+ V[m]=\mathbf1_{\{1<m f_s/N<3\}}\,\operatorname{DFT}\{L\}[m],\qquad
+ v[n]=\Re\{\operatorname{IDFT}V\}.
+\end{equation}
+La máscara no conserva explícitamente los bins conjugados negativos.
+Para una sinusoide real que coincide con un bin interior, conservar sólo
+la frecuencia positiva y tomar la parte real produce la mitad de la señal.
+Además, los extremos son estrictos. Con $N=290$, 2 Hz no es un bin exacto:
+hay fuga espectral y no basta sustituir $H=0.5$ en todo el registro.
+El filtrado por FFT también implica una extensión periódica temporal.
+
+Hay un desplazamiento adicional de índices: el cuadro de salida $j=0$
+utiliza el original de $t=1/30$, sumado al filtrado de $t=0$. En general,
+\begin{equation}
+ I_{\rm out}[j]=I[j+1]+\Delta I[j],\quad j=0,\ldots,288.
+\end{equation}
+Incluso con un filtro ideal sobre una sinusoide alineada, la rama añadida
+tendría un factor $e^{-i\Omega}$ respecto al instante del original.
+Butterworth e IIR escriben 290 cuadros; Ideal escribe 289. PVM y Riesz
+conservan los 300. Esta diferencia es parte de la implementación ensayada.
+
+\subsection{Ganancia, límites y efecto sobre cada entrada}
+Si se omiten las diferencias espaciales y la alineación especial anterior,
+para un componente senoidal la ganancia compleja total es
+\begin{equation}
+ G_c=1+\alpha H(e^{i\Omega}),\quad
+ G_A=|G_c|,\quad \varphi_G=\arg G_c.
+ \label{eq:ganancia}
+\end{equation}
+Se suman vectores complejos, no sólo módulos. Un cambio de fase en la rama
+añadida puede reducir o aumentar la amplitud total. En EVM real se debe
+aplicar $1+g_\ell H$ por banda antes de reconstruir.
+
+Para la barra y el rectángulo, la interpretación
+$I_{\rm out}\simeq I_0(\mathbf x-(1+\alpha)\mathbf d)$ sólo corresponde a
+Taylor de primer orden, filtro unitario y ganancia espacial uniforme. Aquí
+$A/\varepsilon=0.25$, pero $(1+15)A/\varepsilon=4$. Una salida ideal de
+3.2 píxeles no es pequeña respecto al borde de 0.8 píxeles. La amplificación
+lineal puede crear halos, recorte y cambios de perfil. La condición usual
+de banda $(1+\alpha)A\lesssim\lambda/8$ requeriría
+$\lambda\gtrsim25.6$ píxeles; es una guía local y no una garantía de rigidez.
+
+En el círculo, la rama temporal es exactamente $\beta s_nM$. Antes de
+recorte, la linealidad espacial da
+\begin{equation}
+ I_{\rm out}=B+CM+\beta s_nM+
+ \beta\mathcal T[s_n]\,M_g,\quad
+ M_g=\sum_\ell\mathcal R_\ell(g_\ell\mathcal L_\ell M).
+\end{equation}
+Sólo si $M_g=\alpha M$ se amplifica uniformemente el contraste con
+ganancia \eqref{eq:ganancia}. Al excluir residual y detalle fino, EVM puede
+amplificar más el contorno que el interior. Por ello se mide tanto el brillo
+central como el perfil radial. El caso es lineal en intensidad, pero la
+selección espacial impide presuponer una multiplicación uniforme por 16.
+
+Después de reconstruir se vuelve de YIQ a RGB, se recorta a $[0,1]$ y se
+escribe a 8 bits. EVM usa el perfil predeterminado de \texttt{VideoWriter};
+PVM usa Motion JPEG calidad 90 y Riesz Motion JPEG calidad 95. La medición
+final incluye esos efectos de escritura; los controles de $\alpha=0$ ayudan
+a separarlos de la magnificación, sin convertirlos en una prueba sin pérdidas.
+
+\input{fundamento_pvm_riesz.tex}
+
+\section{Protocolo reproducible y lectura de las mediciones}
+\subsection{Matriz de ejecuciones}
+Se ejecutan 7 variantes por cada uno de los 3 videos, es decir, 21 salidas
+con $\alpha=15$. Además hay 9 controles: EVM Butterworth, PVM FIR y Riesz
+con $\alpha=0$ en cada video. PVM y Riesz permiten observar su reconstrucción
+espacial de referencia. En EVM, $\alpha=0$ no garantiza anular la rama
+añadida: la regla de ganancia puede dar $g_\ell<0$ si
+$\lambda_\ell<\lambda_c$. Este control es una ejecución literal con cero
+en la interfaz, no una reconstrucción espacial pura. No se presenta como
+una ejecución de cada filtro con $\alpha=0$. Las variantes comparten los
+parámetros espaciales de su familia.
+
+\begin{center}\begin{tabular}{lll}\toprule
+Familia & Filtro o modo & Parámetros adicionales\\\midrule
+EVM & Ideal, Butterworth, IIR & $\lambda_c=16$, croma 0\\
+PVM & FIRWindowBP, diferencia BW, diferencia IIR & octave, $\sigma=3$\\
+Riesz & Butterworth pasabanda & todos los detalles, $\sigma=2$\\\bottomrule
+\end{tabular}\end{center}
+
+El script \path{ejecutar_comparacion.m} llama las mismas funciones que la
+GUI; no realiza clics sobre ella. Cada AVI termina con un registro
+\texttt{.completo.mat} que verifica tamaño, tasa y número de cuadros.
+Las rutas resueltas se guardan en \path{datos/rutas_funciones.txt} para
+detectar copias alternativas de funciones en el path de MATLAB. Los
+hashes de fuentes y entradas identifican los archivos de esta prueba.
+
+\subsection{Amplitud de posición y calidad del perfil}
+En la barra se promedian las filas centrales 190--210; en el rectángulo,
+las columnas centrales 190--210. Sobre el perfil de coordenadas 140--260
+se ajusta por cuadro
+\begin{equation}
+ p_n(q)\simeq B_n+C_n[H(q-180-\widehat d_n)-H(q-220-\widehat d_n)].
+\end{equation}
+Para cada desplazamiento candidato se resuelven $B_n,C_n$ por mínimos
+cuadrados lineales y se minimiza el residuo respecto a $d$. El resultado de
+salida se denomina \emph{desplazamiento equivalente de mejor ajuste}: si el
+perfil se deforma, no demuestra una traslación rígida. El RMSE del perfil,
+el ancho entre cruces relativos de los bordes y la comparación visual del
+perfil permiten interpretar esa limitación.
+
+La señal temporal se ajusta con
+\begin{equation}
+ \widehat d(t)=c_0+c_1t+a\sin(2\pi ft)+b\cos(2\pi ft),\quad
+ \widehat A=\sqrt{a^2+b^2},\quad\widehat\varphi=\operatorname{atan2}(b,a).
+\end{equation}
+Se informa amplitud a frecuencia fija de 2 Hz y frecuencia estimada por
+búsqueda local. Se emplea el intervalo común de 2 a 8 s para reducir la
+influencia del arranque y de los extremos. El intervalo no vuelve ideal
+un filtro causal ni elimina todos los efectos del filtrado circular.
+Para Ideal EVM se asigna al primer cuadro de salida el instante $1/30$ s,
+manteniendo su desfase interno como parte del resultado.
+
+Las fases tabuladas se refieren a la excitación nominal $\sin(4\pi t)$.
+Para medir fase relativa a la entrada decodificada se resta la fase ajustada
+de esa entrada; por ejemplo, en la barra es aproximadamente
+$-0.15635^\circ$. No se atribuye a los ajustes una incertidumbre de medida
+que no haya sido estimada.
+
+La ganancia se calcula respecto a la amplitud medida en la entrada
+decodificada, no únicamente respecto al parámetro 0.20. También se registra
+la fase para distinguir ganancia de retardo. Si aparecen múltiples cruces,
+halos o cambios de ancho, un seguimiento por umbral deja de ser una
+medición única y fiable de posición.
+
+Incluso en la entrada conocida hay un sesgo subpíxel del cruce lineal:
+la barra produce aproximadamente 0.24978 px por cruce, frente a 0.19965 px
+por ajuste del modelo analítico. Para entenderlo a mano, tomar $d=0.20$:
+en el borde izquierdo $I(180)\simeq0.42652$ e
+$I(181)\simeq0.72848$. Interpolar linealmente el umbral 0.5 da
+$x\simeq180.2433$, aunque la transición continua está centrada en 180.20.
+Se está aproximando una \texttt{tanh} por un segmento entre píxeles.
+Por eso las amplitudes de bordes de las tablas son indicadores auxiliares
+de simetría y deformación, no una segunda verdad de amplitud sin calibrar.
+La ganancia principal usa el ajuste del perfil completo; la coincidencia
+entre los dos bordes o la estabilidad del ancho tampoco descarta halos.
+
+\subsection{Brillo y movimiento aparente}
+La señal de brillo es la intensidad media en $r\leq15$ menos el fondo
+estimado en $70\leq r\leq90$. En el interior $M\simeq1$, por lo que la
+amplitud esperada antes de cuantizar es 0.02. Se ajusta el mismo modelo
+senoidal y se calcula ganancia de brillo. El centroide con fondo sustraído
+en una región circular fija sirve como indicador de movimiento aparente;
+no sustituye una medición precisa del radio.
+
+El porcentaje de píxeles exactamente negros o blancos mide saturación del
+AVI decodificado; no permite reconstruir valores previos al recorte. El
+tiempo de ejecución registrado es informativo: depende del equipo, caché,
+compresión y actividad concurrente, y no es un benchmark controlado.
+
+\IfFileExists{tablas_filtros.tex}{\input{tablas_filtros.tex}}{}
+\IfFileExists{figuras/respuesta_temporal.pdf}{
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figuras/respuesta_temporal.pdf}
+\caption{Respuesta de los filtros temporales y de la suma ideal de fase o intensidad. Las curvas no incorporan ganancias espaciales ni recorte.}\end{figure}}{}
+\IfFileExists{figuras/etapas_senal.pdf}{
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figuras/etapas_senal.pdf}
+\caption{Entrada senoidal, rama filtrada y suma amplificada. Permite seguir a mano la acción temporal aislada.}\end{figure}}{}
+
+\IfFileExists{figuras/etapas_pvm_video3.pdf}{\input{etapas_inspeccion.tex}}{}
+
+\section{Resultados de los AVI y comparación por video}
+\IfFileExists{resultados_medidos.tex}{\input{resultados_medidos.tex}}{Las mediciones se incorporan al terminar el procesamiento.}
+\subsection{Comparación visual al mismo instante de captura}
+Los siguientes paneles usan el recorte ampliado de los clips sincronizados,
+en $t=64/30$ s. La intensidad se conserva; el orden de métodos es el indicado
+en cada encabezado. Una sola imagen permite comparar perfiles, pero no
+sustituye la medición temporal de amplitud y fase.
+\IfFileExists{figuras/panel_video1.pdf}{
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figuras/panel_video1.pdf}
+\caption{Barra: entrada y siete variantes al mismo tiempo de captura.}\end{figure}}{}
+\IfFileExists{figuras/panel_video2.pdf}{
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figuras/panel_video2.pdf}
+\caption{Rectángulo: comparación de la traslación vertical y la forma de sus bordes.}\end{figure}}{}
+\IfFileExists{figuras/panel_video3.pdf}{
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figuras/panel_video3.pdf}
+\caption{Círculo fijo: comparación de intensidad y alteraciones del contorno.}\end{figure}}{}
+\clearpage
+\section{Conclusiones por video}
+\IfFileExists{conclusiones_medidas.tex}{\input{conclusiones_medidas.tex}}{}
+
+\section{Cómo modificar el algoritmo con una hipótesis comprobable}
+\begin{enumerate}
+\item \textbf{Normalización temporal.} Para que EVM y PVM Butterworth
+interpreten correctamente los Hz mostrados, la normalización a Nyquist
+sería $2f/f_s$. Es un cambio propuesto, no aplicado aquí. Antes y después
+se debe registrar $H(2\,\mathrm{Hz})$, fase y ganancia medida. Si cambia la
+salida como predice $1+g_\ell H$, se identifica el efecto temporal.
+\item \textbf{Ideal bilateral y alineación.} Una versión corregida de la
+máscara debería conservar $|f|$ dentro de banda en un eje FFT con
+frecuencias positivas y negativas; la rama filtrada y la imagen deben
+corresponder al mismo cuadro. Mantener los 300 cuadros evita cambiar
+la resolución espectral y la duración al comparar. Corregir una cosa
+por vez permite atribuir cada diferencia a su causa.
+\item \textbf{IIR con unidades explícitas.} Separar coeficientes
+adimensionales de cortes en Hz. Para un pasabajos exponencial puede
+usarse como aproximación de diseño $r=1-e^{-2\pi f_c/f_s}$, pero la
+respuesta discreta exacta debe evaluarse con su función de transferencia;
+no es una identidad universal del corte digital. No sustituir
+silenciosamente los valores usados en esta prueba.
+\item \textbf{Escalas espaciales.} Guardar cada banda filtrada antes de
+reconstruir y variar un nivel por vez. En EVM, estudiar $g_\ell$ y el
+detalle fino; en PVM, residual de alta frecuencia, anchura de banda y
+suavizado; en Riesz, niveles seleccionados y calidad de cuadratura.
+Si aumenta amplitud pero empeora RMSE o rigidez, la modificación no
+equivale simplemente a una mejor magnificación.
+\item \textbf{Región válida y ganancia.} Repetir con $\alpha=1,3,5,10,15$
+sin cambiar banda ni escala. Graficar ganancia medida, error de perfil y
+saturación. El punto donde deja de crecer la posición como predice la
+fase o Taylor identifica un límite práctico para esa entrada.
+\item \textbf{Escritura y brillo.} Para aislar cuantización y compresión,
+comparar matrices flotantes antes de escribir y exportaciones sin pérdidas.
+Si la finalidad es magnificar brillo con un algoritmo de fase, se necesita
+una rama de amplitud explícita: cambiar sólo $\alpha$ de la fase no amplifica
+un escalamiento positivo ideal de los coeficientes.
+\end{enumerate}
+Una nueva variante debe recibir otro nombre y conservar la salida original.
+Las propuestas anteriores no se implementan en los algoritmos de la GUI
+durante este experimento.
+
+\section{Archivos y reproducción}
+Desde la raíz del repositorio, ejecutar en MATLAB:
+\begin{verbatim}
+addpath('Desarrollo');
+ejecutar_comparacion;
+diagnosticar_filtros;
+medir_comparacion;
+inspeccionar_etapas;
+crear_paneles_video;
+\end{verbatim}
+El primer script omite una salida sólo si existen tanto su AVI como su
+registro de finalización. Para repetir una variante, conservar la anterior
+en otra carpeta y retirar su marcador correspondiente. Los archivos
+\path{datos/metricas.csv}, \path{datos/series.mat} y
+\path{datos/respuesta_filtros.csv} contienen números reutilizables; las
+figuras se guardan en PDF y PNG. Los AVI están en subcarpetas de
+\path{videos/} por entrada. El registro \path{ejecucion_matlab.log} y los
+metadatos de cada salida permiten comprobar errores y duración.
+
+Los clips \path{videos/comparacion_barra.mp4},
+\path{videos/comparacion_rectangulo.mp4} y
+\path{videos/comparacion_brillo.mp4} muestran ocho paneles sincronizados,
+con la entrada y las siete variantes. Usan el intervalo de captura de 2 a
+8 s, 181 cuadros a 30 fps, recorte espacial 121--280 en ambas coordenadas
+y ampliación por dos sin interpolar. El orden de la fila superior es
+Entrada, EVM Ideal, EVM Butterworth, EVM IIR; la inferior muestra PVM FIR,
+PVM Butterworth, PVM IIR y Riesz. No se normaliza el brillo por panel. Un
+segundo de reproducción sigue representando un segundo de captura; la
+ampliación espacial facilita ver el movimiento sin alterar su frecuencia.
+
+Fuentes de verdad de las entradas:
+\path{Herramientas/VideosSinteticos/generar_videos_figuras_simples.m} y
+\path{Herramientas/VideosSinteticos/FORMULAS_FIGURAS_SIMPLES.md}.
+El generador \path{generar_videos_sinteticos.m} confirma los casos de malla,
+Lissajous y disco con ruido, pero esos tres no se procesan en esta comparación.
+El desarrollo se fundamenta en ecuaciones derivadas de las implementaciones
+locales, sin atribuir resultados experimentales a un modelo ideal.
+\end{document}

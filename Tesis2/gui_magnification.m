@@ -22,6 +22,7 @@ function gui_magnification()
         addpath(genpath(rieszRoot));
     end
 
+    previewRoot = createTemporaryOutputFolder(tempdir);
     previewTimers = cell(1, 3);
     previewStates = cell(1, 3);
     tabData = cell(1, 3);
@@ -32,7 +33,8 @@ function gui_magnification()
         'WindowState', 'maximized', ...
         'AutoResizeChildren', 'off', ...
         'Color', [0.96 0.97 0.98], ...
-        'CloseRequestFcn', @closeApplication);
+        'CloseRequestFcn', @closeApplication, ...
+        'DeleteFcn', @(~, ~) removeTemporaryOutputFolder(previewRoot));
 
     mainGrid = uigridlayout(fig, [2 1]);
     mainGrid.RowHeight = {48, '1x'};
@@ -197,7 +199,7 @@ function gui_magnification()
         outputAxes = uiaxes(outputAxesGrid);
         outputAxes.Layout.Row = 1;
         exportButton = uibutton(actionGrid, 'push', ...
-            'Text', 'Guardar video...', ...
+            'Text', 'Guardar video', ...
             'Enable', 'off', ...
             'ButtonPushedFcn', @(~, ~) exportProcessedVideo(algorithmIndex(algorithmName)));
         exportButton.Layout.Column = 5;
@@ -209,6 +211,7 @@ function gui_magnification()
         outputAxes.Visible = 'off';
 
         data = struct('inputPath', '', 'outputPath', '', ...
+            'resultTag', '', 'resultStem', '', 'tempFolder', '', ...
             'pathField', pathField, 'playButton', playButton, ...
             'parameterPanel', parameterPanel, 'inputAxes', inputAxes, ...
             'outputAxes', outputAxes, 'exportButton', exportButton, ...
@@ -345,12 +348,11 @@ function gui_magnification()
                 end
             end
 
-            resultsFolder = fullfile(pwd, 'EVM_results');
-            ensureResultsFolder(resultsFolder);
+            tag = resultTag(data, 'EVM');
             [~, stem] = fileparts(data.inputPath);
-            outputPath = uniqueOutputPath(resultsFolder, stem, resultTag(data, 'EVM'));
             clearProcessedPreview(1);
-            tempFolder = createTemporaryOutputFolder(resultsFolder);
+            tempFolder = createTemporaryOutputFolder(previewRoot);
+            outputPath = fullfile(tempFolder, 'preview.avi');
             progress = uiprogressdlg(fig, ...
                 'Title', 'Procesando EVM', ...
                 'Message', '0% - Iniciando procesamiento', ...
@@ -390,14 +392,13 @@ function gui_magnification()
                 moveProcessedFile(generatedPath, outputPath);
                 updateProgress(progress, 1, 'Procesamiento terminado');
                 close(progress);
-                removeTemporaryOutputFolder(tempFolder);
             catch exception
                 close(progress);
                 removeTemporaryOutputFolder(tempFolder);
                 rethrow(exception);
             end
-            preparePreview(1, data.inputPath, outputPath);
-            uialert(fig, ['Resultado guardado en:' newline outputPath], ...
+            preparePreview(1, data.inputPath, outputPath, tempFolder, stem, tag);
+            uialert(fig, 'Vista previa lista. Pulse Guardar video para conservar el resultado.', ...
                 'EVM finalizado', 'Icon', 'success');
         catch exception
             reportFailure('Error al ejecutar EVM', exception);
@@ -425,12 +426,11 @@ function gui_magnification()
             end
 
             filterFunction = str2func(data.filter.Value);
-            resultsFolder = fullfile(pwd, 'Phase_results');
-            ensureResultsFolder(resultsFolder);
+            tag = resultTag(data, 'PVM');
             [~, stem] = fileparts(data.inputPath);
-            outputPath = uniqueOutputPath(resultsFolder, stem, resultTag(data, 'PVM'));
             clearProcessedPreview(2);
-            tempFolder = createTemporaryOutputFolder(resultsFolder);
+            tempFolder = createTemporaryOutputFolder(previewRoot);
+            outputPath = fullfile(tempFolder, 'preview.avi');
             progress = uiprogressdlg(fig, ...
                 'Title', 'Procesando Phase-Based EVM', ...
                 'Message', '0% - Preparando procesamiento', ...
@@ -448,14 +448,13 @@ function gui_magnification()
                 moveProcessedFile(generatedPath, outputPath);
                 updateProgress(progress, 1, 'Procesamiento terminado');
                 close(progress);
-                removeTemporaryOutputFolder(tempFolder);
             catch exception
                 close(progress);
                 removeTemporaryOutputFolder(tempFolder);
                 rethrow(exception);
             end
-            preparePreview(2, data.inputPath, outputPath);
-            uialert(fig, ['Resultado guardado en:' newline outputPath], ...
+            preparePreview(2, data.inputPath, outputPath, tempFolder, stem, tag);
+            uialert(fig, 'Vista previa lista. Pulse Guardar video para conservar el resultado.', ...
                 'Phase-Based finalizado', 'Icon', 'success');
         catch exception
             reportFailure('Error al ejecutar Phase-Based EVM', exception);
@@ -482,12 +481,11 @@ function gui_magnification()
                     fs, fs/2);
             end
 
-            resultsFolder = fullfile(pwd, 'Riesz_results');
-            ensureResultsFolder(resultsFolder);
+            tag = resultTag(data, 'Riesz');
             [~, stem] = fileparts(data.inputPath);
-            outputPath = uniqueOutputPath(resultsFolder, stem, resultTag(data, 'Riesz'));
             clearProcessedPreview(3);
-            tempFolder = createTemporaryOutputFolder(resultsFolder);
+            tempFolder = createTemporaryOutputFolder(previewRoot);
+            outputPath = fullfile(tempFolder, 'preview.avi');
             tempOutput = fullfile(tempFolder, 'riesz_output.avi');
             progress = uiprogressdlg(fig, ...
                 'Title', 'Procesando Riesz Pyramid', ...
@@ -502,14 +500,13 @@ function gui_magnification()
                 moveProcessedFile(tempOutput, outputPath);
                 updateProgress(progress, 1, 'Procesamiento terminado');
                 close(progress);
-                removeTemporaryOutputFolder(tempFolder);
             catch exception
                 close(progress);
                 removeTemporaryOutputFolder(tempFolder);
                 rethrow(exception);
             end
-            preparePreview(3, data.inputPath, outputPath);
-            uialert(fig, ['Resultado guardado en:' newline outputPath], ...
+            preparePreview(3, data.inputPath, outputPath, tempFolder, stem, tag);
+            uialert(fig, 'Vista previa lista. Pulse Guardar video para conservar el resultado.', ...
                 'Riesz finalizado', 'Icon', 'success');
         catch exception
             reportFailure('Error al ejecutar Riesz Pyramid', exception);
@@ -522,26 +519,20 @@ function gui_magnification()
             if isempty(data.outputPath) || ~isfile(data.outputPath)
                 error('GUI:MissingOutput', 'Primero genere un video procesado.');
             end
-            [~, nombre, extension] = fileparts(data.outputPath);
-            [archivo, carpeta] = uiputfile( ...
-                {['*' extension], ['Video procesado (' extension ')']}, ...
-                'Guardar video procesado', [nombre extension]);
-            if isequal(archivo, 0), return; end
-            [~, ~, extensionElegida] = fileparts(archivo);
-            if isempty(extensionElegida)
-                archivo = [archivo extension];
-            elseif ~strcmpi(extensionElegida, extension)
-                error('GUI:ExportExtension', ...
-                    'Conserve la extension %s del video procesado.', extension);
-            end
-            destino = fullfile(carpeta, archivo);
-            if strcmpi(destino, data.outputPath)
-                uialert(fig, 'El video ya esta guardado en esa ubicacion.', ...
-                    'Video guardado', 'Icon', 'success');
-                return;
-            end
-            [correcto, mensaje] = copyfile(data.outputPath, destino);
-            if ~correcto, error('GUI:ExportFailed', '%s', mensaje); end
+            folders = {'EVM_results', 'Phase_results', 'Riesz_results'};
+            resultsFolder = fullfile(projectRoot, folders{index});
+            ensureResultsFolder(resultsFolder);
+            destino = uniqueOutputPath(resultsFolder, data.resultStem, data.resultTag);
+            data.exportButton.Enable = 'off';
+            restoreButton = onCleanup(@() set(data.exportButton, 'Enable', 'on')); %#ok<NASGU>
+            progress = uiprogressdlg(fig, 'Title', 'Guardando video', ...
+                'Message', 'Agregando etiqueta de parametros...', 'Value', 0);
+            closeProgress = onCleanup(@() close(progress)); %#ok<NASGU>
+            stagedPath = fullfile(data.tempFolder, 'export.avi');
+            label = strrep(data.resultTag, '_', ' | ');
+            writeLabeledVideo(data.outputPath, stagedPath, label, ...
+                @(fraction, message) updateProgress(progress, fraction, message));
+            moveProcessedFile(stagedPath, destino);
             uialert(fig, ['Video guardado en:' newline destino], ...
                 'Exportacion completada', 'Icon', 'success');
         catch exception
@@ -565,13 +556,18 @@ function gui_magnification()
                 '_chroma' num2str(data.chroma.Value, 12)];
         elseif strcmp(algorithm, 'PVM')
             tag = [tag '_pyr' data.pyramid.Value '_sigma' num2str(data.sigma.Value, 12) '_ori4'];
+        elseif strcmp(algorithm, 'Riesz')
+            tag = [tag '_filterButterworth_order1_sigma2_levelsAll'];
         end
     end
 
-    function preparePreview(index, inputPath, outputPath)
+    function preparePreview(index, inputPath, outputPath, tempFolder, stem, tag)
         stopPreview(index);
         data = tabData{index};
         data.outputPath = outputPath;
+        data.tempFolder = tempFolder;
+        data.resultStem = stem;
+        data.resultTag = tag;
         data.playButton.Enable = 'on';
         data.exportButton.Enable = 'on';
         tabData{index} = data;
@@ -582,6 +578,12 @@ function gui_magnification()
     function clearProcessedPreview(index)
         stopPreview(index);
         data = tabData{index};
+        if ~isempty(data.tempFolder)
+            removeTemporaryOutputFolder(data.tempFolder);
+        end
+        data.tempFolder = '';
+        data.resultStem = '';
+        data.resultTag = '';
         data.outputPath = '';
         data.playButton.Enable = 'off';
         data.exportButton.Enable = 'off';
@@ -732,7 +734,7 @@ function gui_magnification()
             if percent ~= currentPercent || percent == 100
                 progress.Value = percent/100;
                 progress.Message = sprintf('%d%% - %s', percent, message);
-                drawnow;
+                drawnow limitrate nocallbacks;
             end
         end
     end

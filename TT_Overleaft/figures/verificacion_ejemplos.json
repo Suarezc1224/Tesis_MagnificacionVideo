@@ -1,0 +1,9 @@
+{
+  "error_relativo_reconstruccion_laplaciana": 3.994154022589448e-18,
+  "error_particion_banco_espectral": 2.220446049250313e-16,
+  "longitud_onda_px": 16,
+  "amplitud_original_px": 0.2,
+  "alpha_adicional": 4,
+  "amplitud_objetivo_px": 1,
+  "error_max_lineal_frente_objetivo": 0.07677649073921233
+}

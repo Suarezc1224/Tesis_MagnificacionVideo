@@ -1,0 +1,49 @@
+[
+  {
+    "key": "elgharib2015video",
+    "pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\movimientos_grandes\\elgharib2015.pdf",
+    "url": "https://openaccess.thecvf.com/content_cvpr_2015/papers/Elgharib_Video_Magnification_in_2015_CVPR_paper.pdf",
+    "sha256": "7f833bd03668fb36b33dd83918e6200501c368aba28454c615f37a199e747771",
+    "figure": 2,
+    "page_pdf_one_based": 3,
+    "cropbox_bottom_left_pt": [
+      44,
+      576,
+      550,
+      722
+    ],
+    "cropped_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\movimientos_grandes\\elgharib2015_fig2_recorte.pdf",
+    "visually_verified": true,
+    "caption_es": "Componentes de DVMAG: alineación de la región de interés y magnificación por capas, seguidas de composición y retorno a las coordenadas originales. Reproducida de la Figura 2 de Elgharib et al. \\cite{elgharib2015video}.",
+    "description_es": "La primera etapa compensa el movimiento dominante de la región seleccionada, mientras que la segunda modifica sus variaciones sutiles y recompone la escena; el esquema distingue así el registro previo de la magnificación y muestra las intervenciones opcionales del método.",
+    "reuse_status": "Sin licencia abierta explícita verificada; no declarar permiso concedido. Acceso CVF con derechos reservados; verificar autorización o usar adaptación original citada antes de difusión pública.",
+    "dspace_mit": "No se localizó registro propio mediante búsqueda exacta por título y consulta de Elgharib.",
+    "cvf_terms": "https://www.cv-foundation.org/openaccess/content_cvpr_2015/html/Elgharib_Video_Magnification_in_2015_CVPR_paper.html",
+    "author_version": "https://people.csail.mit.edu/mrub/vidmag/papers/VidMagLargeMotions.pdf",
+    "author_version_license_type": "No se encontró licencia explícita de reutilización en la copia de autor."
+  },
+  {
+    "key": "zhang2017acceleration",
+    "pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\movimientos_grandes\\zhang2017.pdf",
+    "url": "https://openaccess.thecvf.com/content_cvpr_2017/papers/Zhang_Video_Acceleration_Magnification_CVPR_2017_paper.pdf",
+    "sha256": "3a9650f59fb524c9e0397981026e87f485c77c04f98a111c56a2ac8a02edc620",
+    "figure": 2,
+    "page_pdf_one_based": 3,
+    "cropbox_bottom_left_pt": [
+      52,
+      526,
+      547,
+      722
+    ],
+    "cropped_pdf": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\pdfs\\figuras_cientificas\\fuentes\\movimientos_grandes\\zhang2017_fig2_recorte.pdf",
+    "visually_verified": true,
+    "caption_es": "Comparación de una señal unidimensional con movimiento sutil superpuesto a una traslación mayor: (a) magnificación lineal y (b) magnificación de aceleración. Las curvas rojas muestran los resultados presentados por los autores. Reproducida de la Figura 2 de Zhang et al. \\cite{zhang2017acceleration}.",
+    "description_es": "El ejemplo ilustra que el filtrado de segundo orden puede reducir la contribución de una trayectoria dominante aproximadamente lineal a la escala temporal analizada, conservando desviaciones de interés; esta condición no implica eliminar cualquier movimiento arbitrario.",
+    "reuse_status": "Sin licencia abierta explícita verificada; no declarar permiso concedido. Acceso CVF con derechos reservados; verificar autorización o usar adaptación original citada antes de difusión pública.",
+    "dspace_mit": "No se localizó registro propio mediante búsqueda exacta por título y consulta de Elgharib.",
+    "cvf_terms": "https://openaccess.thecvf.com/CVPR2017",
+    "author_version": "https://arxiv.org/abs/1704.04186",
+    "author_version_license": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html",
+    "author_version_license_type": "Licencia no exclusiva de distribución a arXiv; no CC y no autorización general de reutilización por terceros."
+  }
+]
