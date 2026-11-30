@@ -1,0 +1,97 @@
+\section{Programa de evaluación objetiva y metodología de las gráficas}
+\label{sec:met_programa_evaluacion}
+
+El programa \texttt{evaluar\_videos}, ubicado en Tesis3, proporciona un entorno independiente de la magnificación para medir la entrada y varias salidas con una misma ROI. Complementa las mediciones específicas de los generadores sintéticos de la sección~\ref{sec:met_medicion}; su estimador genérico de traslación no reemplaza automáticamente los ajustes analíticos de perfil ya documentados. El usuario declara la frecuencia de captura, el eje o la intensidad de interés, la banda de búsqueda, la ventana temporal, el máximo desplazamiento admitido y, cuando dispone de ella, una salida ideal de referencia.
+
+\subsection{Correspondencia de cuadros, región útil y señal medida}
+
+Se construye el tiempo con $t_{m,n}=k_{m,n}/f_s$, conforme a la ecuación~\eqref{eq:met_tiempo_captura}. El FPS de reproducción se registra por separado; por ejemplo, un archivo reproducido a 25~fps puede contener imágenes capturadas a 1000~fps. El programa supone muestreo uniforme y permite declarar el desfase entero del primer cuadro de cada salida respecto de la entrada. Utiliza la intersección de cuadros y la ventana seleccionada, documentando cualquier diferencia de longitud; no desplaza las señales por correlación para hacerlas coincidir, pues esa operación eliminaría un desfase introducido por el algoritmo.
+
+El video guardado contiene una banda de parámetros añadida debajo de la imagen original. Los campos \texttt{contentHeight} y \texttt{contentWidth} de su archivo JSON delimitan el contenido útil y permiten excluir dicha banda de los cálculos; el archivo AVI y su JSON se conservarán juntos. Si se desconoce la región útil o las resoluciones son incompatibles, la comparación se detendrá para evitar un recorte implícito.
+
+Para movimiento axial se utiliza como plantilla la ROI del primer cuadro original, $T(\mathbf{x})$. El desplazamiento equivalente $d_{m,n}$ y los parámetros fotométricos $g_{m,n},c_{m,n}$ se estiman mediante
+\begin{equation}
+ (\widehat d_{m,n},\widehat g_{m,n},\widehat c_{m,n})=
+ \arg\min_{|d|\leq d_{\max},g,c}
+ \sum_{\mathbf{x}\in\mathcal R_{\mathrm{int}}}
+ \left[I_m(\mathbf{x}+d\mathbf e,n)-gT(\mathbf{x})-c\right]^2,
+ \label{eq:met_programa_registro}
+\end{equation}
+donde $\mathbf e$ indica el eje $x$ o $y$. Se aplica interpolación bilineal y una actualización iterativa de mínimos cuadrados; un margen interior fijo mantiene el mismo soporte para todos los desplazamientos admisibles. El signo es consistente con $I(x,t)=f(x-\delta(t))$ del marco teórico. El ajuste de contraste y fondo reduce su confusión con una traslación, aunque no elimina los errores debidos a cambios de forma, oclusiones o violaciones del modelo local \cite{lucas1981registration}.
+
+Una ROI sin contraste direccional suficiente o con ajuste numéricamente ambiguo se considera no medible. El programa informa el residuo espacial y el porcentaje de cuadros que alcanzan $d_{\max}$; estas advertencias se revisarán antes de interpretar una ganancia. Si existe una calibración externa, se aplica su factor en unidades por píxel; de lo contrario, $d$ permanece en píxeles.
+
+Para ensayos de brillo se calcula $y_{m,n}=|\mathcal R|^{-1}\sum_{\mathbf{x}\in\mathcal R}Y_m(\mathbf{x},n)$, con luminancia normalizada en $[0,1]$. Esta señal se expresa en intensidad y no se presenta como desplazamiento. El uso de una señal con signo evita rectificar el movimiento: el valor absoluto o el RMS de diferencias entre cuadros puede producir un componente a $2f_0$ ante una oscilación a $f_0$ y, por tanto, no se utiliza como sustituto de la trayectoria.
+
+\subsection{Espectro, frecuencia, amplitud y desfase}
+
+La señal medida conserva su forma original para la gráfica temporal. Para calcular el espectro se sustraen la media y una tendencia lineal ajustadas, obteniéndose $\widetilde y_{m,n}$. Sobre $N$ muestras se utiliza la ventana Hann
+\begin{equation}
+ w_n=\frac12\left[1-\cos\left(\frac{2\pi n}{N-1}\right)\right],\qquad
+ A_m[k]=\frac{c_k}{\sum_{n=0}^{N-1}w_n}
+ \left|\sum_{n=0}^{N-1}w_n\widetilde y_{m,n}e^{-j2\pi kn/N}\right|,
+ \quad f_k=\frac{kf_s}{N}.
+ \label{eq:met_programa_espectro}
+\end{equation}
+Se toma $c_k=2$ para las componentes positivas interiores y $c_k=1$ para continua y Nyquist, cuando esta última existe. Esta normalización mantiene unidades de amplitud de la señal; no corresponde a una densidad espectral de potencia. La separación de bins es $\Delta f=f_s/N$ y la ventana reduce fugas a costa de ensanchar los picos.
+
+El pico se busca dentro de una banda declarada antes de comparar algoritmos, excluyendo continua. Se exige una relación de al menos tres respecto de la mediana espectral del fondo y se interpola parabólicamente el logaritmo de tres bins próximos al máximo; esta interpolación mejora la localización numérica, pero no aumenta la resolución física del registro. La frecuencia de ajuste $f_0$ se declara mediante una referencia conocida o se obtiene una sola vez de la entrada; posteriormente se conserva para todas las salidas.
+
+La amplitud y fase se estiman mediante la ecuación~\eqref{eq:met_ajuste_periodico}, y la ganancia $G_m$ y el desfase $\Delta\varphi_m$ mediante la ecuación~\eqref{eq:met_amplitud_ganancia}. El programa distingue la frecuencia del máximo espectral de la frecuencia común utilizada en el ajuste. Una amplitud de entrada no resoluble produce ganancia no disponible; asimismo, se advierte si la ventana contiene menos de tres ciclos. La ganancia objetivo se registra como un valor experimental independiente de la ganancia nominal $\alpha$.
+
+\subsection{Métricas frente a la referencia y diagnósticos}
+
+La referencia de calidad será una salida ideal $I^\star$, generada con movimiento objetivo conocido o respaldada por una medición independiente. Para su señal $y^\star_n$, el programa calcula
+\begin{equation}
+ \mathrm{RMSE}_{y,m}=\sqrt{\frac1N\sum_n(y_{m,n}-y^\star_n)^2},\qquad
+ \mathrm{SNR}_{\mathrm{ref},m}=10\log_{10}
+ \frac{\sum_n(y^\star_n-\bar y^\star)^2}{\sum_n(y_{m,n}-y^\star_n)^2}.
+ \label{eq:met_programa_metricas_referencia}
+\end{equation}
+La primera magnitud tiene unidades de desplazamiento o intensidad según el ensayo; la segunda es una relación frente al error de referencia, no una SNR física del sensor. El error de amplitud es $100|A_m-A^\star|/A^\star$ cuando $A^\star>0$, y el error de frecuencia es $|\widehat f_m-\widehat f^\star|$. No se considera al video original una salida ideal de magnificación.
+
+La RMSE de imagen y el SSIM se calculan cuadro a cuadro sobre la luminancia del contenido útil y se promedian en el mismo intervalo común. El SSIM utiliza rango dinámico uno y los parámetros predeterminados de MATLAB \cite{mathworksSSIM}. Estas métricas requieren una referencia geométrica y temporalmente compatible; sin ella se conservan como valores no disponibles, identificados mediante \texttt{NaN}.
+
+Como diagnósticos independientes se presentan el residuo del registro de la ecuación~\eqref{eq:met_programa_registro}, el porcentaje de píxeles próximos a los extremos de intensidad y la distorsión de los armónicos segundo y tercero:
+\begin{equation}
+ \mathrm{THD}_{2,3}=100\frac{\sqrt{A_{2f_0}^2+A_{3f_0}^2}}{A_{f_0}}.
+ \label{eq:met_programa_thd}
+\end{equation}
+Los armónicos se ajustan conjuntamente con la componente fundamental y solo se incluyen si quedan por debajo de Nyquist; cuando ninguno es observable, el indicador queda no disponible. Esta definición parcial no equivale a una THD de banda completa. Asimismo, un píxel naturalmente negro o blanco contribuye al porcentaje de extremos, por lo que dicho porcentaje no constituye por sí solo una medida de degradación.
+
+El indicador \texttt{SNRFitDB} relaciona la potencia de la sinusoide fundamental ajustada con el residuo del ajuste. Su función es describir la adecuación de un modelo periódico; el residuo puede contener ruido, armónicos, movimiento real no sinusoidal y error del estimador. Se distingue explícitamente de $\mathrm{SNR}_{\mathrm{ref}}$.
+
+\subsection{Finalidad e interpretación de las gráficas}
+
+La Tabla~\ref{tab:met_programa_graficas} relaciona cada familia de gráficas con una pregunta experimental. Se conservarán conjuntamente la figura y sus datos numéricos para evitar seleccionar únicamente las vistas favorables.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Gráficas del programa de evaluación objetiva y su finalidad.}
+\label{tab:met_programa_graficas}
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}XX@{}}
+\toprule
+Gráfica & Construcción & Pregunta que responde \\
+\midrule
+Señal temporal & Mismo tiempo de captura, ROI y estimador para entrada y salidas. & ¿Se conserva la forma, continuidad y fase del movimiento? \\
+Espectro unilateral & Ventana Hann, amplitud normalizada y resolución $f_s/N$. & ¿Se preserva la frecuencia objetivo y aparecen armónicos o componentes ajenas? \\
+Ganancia y fase & Ajuste sinusoidal a un $f_0$ común. & ¿Cuánta magnificación se alcanza y qué desfase se introduce? \\
+Calidad con referencia & RMSE de señal, SNR de referencia y SSIM. & ¿Qué discrepancia existe frente a la magnificación ideal conocida? \\
+Diagnóstico & Residuo del registro, extremos de intensidad y THD parcial. & ¿La aparente mejora puede deberse a deformación, saturación o error de medición? \\
+Rendimiento & Tiempo, cuadros por segundo y razón de tiempos del procesamiento. & ¿Cuál es el costo de obtener esa magnificación bajo la configuración registrada? \\
+Espacio--tiempo & Perfil medio de la ROI para cada cuadro, con escala $[0,1]$ común. & ¿Cómo evolucionan bordes y texturas y dónde aparecen discontinuidades? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los cortes espacio--tiempo promedian el perfil horizontal de la ROI para el eje $x$ y el vertical para el eje $y$. Las filas corresponden a posición en píxeles y las columnas al tiempo de captura; una oscilación produce trazas variables y un borde duplicado puede producir trazas paralelas. Su inspección se vincula con la trayectoria y su residuo, sin sustituir una medición cuantitativa.
+
+Los tiempos de procesamiento se recuperan del JSON de la corrida y excluyen la generación posterior de la etiqueta, las gráficas y las métricas. Se informa $\mathrm{FPS}_{\mathrm{proc}}=N_{\mathrm{sal}}/T_{\mathrm{proc}}$ y $R_T=T_{\mathrm{proc}}/(N_{\mathrm{ent}}/f_s)$; si faltan metadatos, esos valores quedan no disponibles. La RAM corresponde al máximo observado del proceso en los callbacks, no a un pico garantizado ni al consumo exclusivo del algoritmo. Una razón $R_T\leq1$ describe un presupuesto promedio, pero no demuestra latencia por cuadro ni causalidad; por tanto, la gráfica no certifica tiempo real.
+
+\subsection{Protocolo de uso, exportación y verificación}
+
+El procedimiento consiste en seleccionar la entrada y las salidas del mismo ensayo, declarar la frecuencia real de captura, elegir una ROI y un eje medibles, fijar la ventana y banda de búsqueda, y conservar una configuración común. Si existe una salida ideal se incorpora antes de analizar. Para comparar calidad a igual magnificación se utilizará un segmento de calibración separado, conforme a la sección~\ref{sec:met_criterios_comparacion}; las variantes originales y sus complementos conservarán identificadores distintos.
+
+El análisis produce resultados temporales en memoria. La exportación explícita crea una carpeta nueva con tablas CSV, señales, configuración JSON, huellas SHA256, un archivo MAT y siete familias de figuras PNG/PDF, junto con un texto que describe cómo se calcularon y por qué se presentan. La exportación de varias corridas permite conservar sus repeticiones; las barras de una corrida son descriptivas y no se interpretarán como intervalos de confianza ni como evidencia de superioridad estadística.
+
+El programa incluye un generador de verificación con una traslación analítica a $2$~Hz, amplitud de entrada de $0.4$ píxeles, salida ideal de $2$ píxeles, $150$ cuadros y $f_s=30$~Hz. Estos archivos son entradas de prueba del evaluador, no resultados de un algoritmo de magnificación. Las pruebas comprueban signo, frecuencia, amplitud, detección de ROI plana, conservación de métricas no disponibles y comparación de una salida ideal consigo misma; la cuantización y la interpolación se reconocerán como fuentes de error finito. La presencia de estas pruebas no sustituye su ejecución en MATLAB ni la validación con datos reales y referencias independientes.

@@ -1,0 +1,5 @@
+Ensayo analitico; no son resultados de un algoritmo de magnificacion.
+fs=30 Hz; 150 cuadros; frecuencia=2 Hz; amplitud entrada=0.4 px; ideal=2 px.
+Abra el original, agregue ideal_ganancia5.avi como salida y como referencia ideal.
+Eje X, ROI [1 1 128 96], maximo 6 px, f0=2 Hz, ganancia objetivo=5.
+La cuantizacion y la interpolacion del estimador producen un error finito.

@@ -27,20 +27,29 @@ C.~Liu, A.~Torralba, W.~T. Freeman, F.~Durand, y E.~H. Adelson, ``Motion
   pp. 519--526, 2005.
 
 \bibitem{wu2012eulerian}
+\BIBentryALTinterwordspacing
 H.-Y. Wu, M.~Rubinstein, E.~Shih, J.~Guttag, F.~Durand, y W.~T. Freeman,
   ``Eulerian video magnification for revealing subtle changes in the world,''
   \emph{ACM Transactions on Graphics (TOG)}, vol.~31, num.~4, pp. 1--8, 2012.
+  [En l\'inea]. Disponible: \url{https://hdl.handle.net/1721.1/86955}
+\BIBentrySTDinterwordspacing
 
 \bibitem{wadhwa2013phase}
+\BIBentryALTinterwordspacing
 N.~Wadhwa, M.~Rubinstein, F.~Durand, y W.~T. Freeman, ``Phase-based video
   motion processing,'' \emph{ACM Transactions on Graphics (TOG)}, vol.~32,
-  num.~4, pp. 80:1--80:10, 2013.
+  num.~4, pp. 80:1--80:10, 2013. [En l\'inea]. Disponible:
+  \url{https://hdl.handle.net/1721.1/86135}
+\BIBentrySTDinterwordspacing
 
 \bibitem{wadhwa2014riesz}
+\BIBentryALTinterwordspacing
 N.~Wadhwa, M.~Rubinstein, F.~Durand, y W.~T. Freeman, ``Riesz pyramids for fast
   phase-based video magnification,'' in \emph{IEEE International Conference on
   Computational Photography (ICCP)}.\hskip 1em plus 0.5em minus 0.4em\relax
-  IEEE, 2014, pp. 1--10.
+  IEEE, 2014, pp. 1--10. [En l\'inea]. Disponible:
+  \url{https://hdl.handle.net/1721.1/100016}
+\BIBentrySTDinterwordspacing
 
 \bibitem{elgharib2015video}
 M.~A. Elgharib, M.~Hefeeda, F.~Durand, y W.~T. Freeman, ``Video magnification
@@ -255,6 +264,30 @@ Y.~Yang y Q.~Jiang, ``A novel phase-based video motion magnification method for
 Z.~Zang, X.~Yang, G.~Zhang, y Q.~Xu, ``Phase-based video motion magnification
   with handheld cameras,'' \emph{Computer Vision and Image Understanding}, vol.
   269, p. 104806, 2026.
+
+\bibitem{mathworksButter}
+\BIBentryALTinterwordspacing
+{The MathWorks, Inc.}, ``butter: Butterworth filter design,'' Documentacion de
+  MATLAB, Signal Processing Toolbox, consultado el 29 de noviembre de 2026. [En
+  l\'inea]. Disponible:
+  \url{https://www.mathworks.com/help/signal/ref/butter.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{mathworksFir1}
+\BIBentryALTinterwordspacing
+{The MathWorks, Inc.}, ``fir1: Window-based fir filter design,'' Documentacion
+  de MATLAB, Signal Processing Toolbox, consultado el 29 de noviembre de 2026.
+  [En l\'inea]. Disponible:
+  \url{https://www.mathworks.com/help/signal/ref/fir1.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{mathworksSSIM}
+\BIBentryALTinterwordspacing
+{The MathWorks, Inc.}, ``ssim: Structural similarity index for measuring image
+  quality,'' Documentacion de MATLAB, Image Processing Toolbox, consultado el
+  29 de noviembre de 2026. [En l\'inea]. Disponible:
+  \url{https://www.mathworks.com/help/images/ref/ssim.html}
+\BIBentrySTDinterwordspacing
 
 \bibitem{BT50013}
 \BIBentryALTinterwordspacing

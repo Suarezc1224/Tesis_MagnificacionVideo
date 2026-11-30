@@ -1,0 +1,109 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{2}{chapter*.1}%
+\contentsline {chapter}{Abstract}{3}{chapter*.2}%
+\contentsline {chapter}{Índice de contenido}{4}{section*.3}%
+\contentsline {chapter}{Índice de figuras}{8}{section*.4}%
+\contentsline {chapter}{Índice de tablas}{9}{section*.5}%
+\contentsline {chapter}{Agradecimientos}{10}{chapter*.6}%
+\contentsline {chapter}{Agradecimientos}{11}{chapter*.7}%
+\contentsline {chapter}{Dedicatoria}{12}{chapter*.8}%
+\contentsline {chapter}{Dedicatoria}{13}{chapter*.9}%
+\contentsline {chapter}{\numberline {1}Introducción}{14}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Antecedentes}{14}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Identificación del Problema}{15}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Justificación}{16}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Alcance}{17}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Objetivos}{18}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Objetivo general}{18}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Objetivos específicos}{18}{subsection.1.5.2}%
+\contentsline {chapter}{\numberline {2}Marco teórico}{20}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Sistemas de medición no invasivos}{20}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Medición invasiva y no invasiva}{20}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Sistemas de medición basados en visión por computador}{22}{subsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.2.1}Proyección de la cámara y escala de medición}{24}{subsubsection.2.1.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.2.2}Medición con marcadores y sin marcadores}{24}{subsubsection.2.1.2.2}%
+\contentsline {subsection}{\numberline {2.1.3}Detección de movimientos y vibraciones sutiles}{26}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Análisis del movimiento en video}{28}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Enfoque Lagrangiano}{28}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Enfoque Euleriano}{32}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Comparación entre los enfoques Lagrangiano y Euleriano}{37}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Representaciones multiescala mediante pirámides de imágenes}{41}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Representación multiescala y espacio-escala}{41}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Pirámide Gaussiana}{43}{subsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.2.1}Operadores discretos y escala efectiva}{45}{subsubsection.2.3.2.1}%
+\contentsline {subsection}{\numberline {2.3.3}Pirámide Laplaciana}{46}{subsection.2.3.3}%
+\contentsline {subsubsection}{\numberline {2.3.3.1}Expansión, residuo y reconstrucción}{49}{subsubsection.2.3.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.3.2}Ejemplo de descomposición gaussiana y laplaciana}{50}{subsubsection.2.3.3.2}%
+\contentsline {subsection}{\numberline {2.3.4}Pirámides orientables (\textit {Steerable Pyramid})}{50}{subsection.2.3.4}%
+\contentsline {subsubsection}{\numberline {2.3.4.1}Orientabilidad y separación espectral}{53}{subsubsection.2.3.4.1}%
+\contentsline {subsubsection}{\numberline {2.3.4.2}Cuadratura, amplitud y fase local}{54}{subsubsection.2.3.4.2}%
+\contentsline {subsection}{\numberline {2.3.5}Pirámide de Riesz}{56}{subsection.2.3.5}%
+\contentsline {subsubsection}{\numberline {2.3.5.1}Interpretación monogénica y ambigüedad angular}{57}{subsubsection.2.3.5.1}%
+\contentsline {subsubsection}{\numberline {2.3.5.2}Elección de núcleos para derivadas y cuadratura}{59}{subsubsection.2.3.5.2}%
+\contentsline {subsubsection}{\numberline {2.3.5.3}Continuidad temporal y síntesis}{60}{subsubsection.2.3.5.3}%
+\contentsline {subsection}{\numberline {2.3.6}Comparación entre representaciones piramidales}{61}{subsection.2.3.6}%
+\contentsline {subsubsection}{\numberline {2.3.6.1}Ejemplos de orientación, cuadratura y núcleos}{64}{subsubsection.2.3.6.1}%
+\contentsline {subsubsection}{\numberline {2.3.6.2}Criterios para su empleo en video}{67}{subsubsection.2.3.6.2}%
+\contentsline {section}{\numberline {2.4}Métodos de magnificación de video}{67}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Magnificación Euleriana Lineal}{67}{subsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.1.1}Ejemplo unidimensional de magnificación}{71}{subsubsection.2.4.1.1}%
+\contentsline {subsubsection}{\numberline {2.4.1.2}Descomposición, filtrado y reconstrucción}{71}{subsubsection.2.4.1.2}%
+\contentsline {subsection}{\numberline {2.4.2}Magnificación basada en Fase}{75}{subsection.2.4.2}%
+\contentsline {chapter}{\numberline {3}Estado del arte}{84}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Alcance y organización de la revisión}{84}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Aportes fundacionales y mejoras de los enfoques de referencia}{84}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Wu et al. (2012): establecimiento de una referencia euleriana}{84}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Wadhwa et al. (2013): mejora de la calidad de magnificación}{85}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Wadhwa et al. (2014): reducción del costo computacional}{85}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Wu et al. (2018): reducción de ruido mediante selección de componentes}{86}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Yang et al. (2023): adaptación de la magnificación por escala}{86}{subsection.3.2.5}%
+\contentsline {section}{\numberline {3.3}Investigaciones sobre movimientos interferentes y ruido}{87}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Elgharib et al. (2015): escenas con movimientos de gran amplitud}{87}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Zhang et al. (2017): magnificación de aceleración}{87}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Takeda et al. (2018): tratamiento de cambios rápidos}{87}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Takeda et al. (2019): selección de variaciones significativas}{88}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Takeda et al. (2022): selectividad frente a interferencias}{88}{subsection.3.3.5}%
+\contentsline {section}{\numberline {3.4}Validación aplicada y ampliación de escenarios}{89}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Yang y Jiang (2024): microvibraciones estructurales}{89}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Zang et al. (2026): adquisición con cámaras portátiles}{89}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Mattioli et al. (2023): monitoreo respiratorio}{90}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Estudios comparativos y revisiones de la literatura}{90}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Análisis crítico y delimitación de la brecha de investigación}{91}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Tabla comparativa del estado del arte}{92}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Metodología}{96}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Diseño metodológico y alcance experimental}{96}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Preparación de las secuencias y registro de parámetros}{96}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Matriz de procesamiento y configuración temporal}{97}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Extracción de señales y estimación de las magnitudes}{98}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Adaptación del protocolo a videos reales}{100}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Criterios de comparación y enlace con la evaluación subjetiva}{101}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Metodología para la evaluación subjetiva de la magnificación de video}{101}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Evaluación subjetiva de los resultados de magnificación}{101}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Diseño experimental y selección de los estímulos}{102}{subsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.7.3}Selección de los participantes}{103}{subsection.4.7.3}%
+\contentsline {subsection}{\numberline {4.7.4}Modalidad remota y condiciones de visualización}{104}{subsection.4.7.4}%
+\contentsline {subsection}{\numberline {4.7.5}Evaluación mediante el método ACR}{105}{subsection.4.7.5}%
+\contentsline {subsection}{\numberline {4.7.6}Evaluación mediante el método DSIS}{106}{subsection.4.7.6}%
+\contentsline {subsection}{\numberline {4.7.7}Evaluación mediante el método PC}{107}{subsection.4.7.7}%
+\contentsline {subsection}{\numberline {4.7.8}Procedimiento de aplicación de las encuestas}{108}{subsection.4.7.8}%
+\contentsline {subsection}{\numberline {4.7.9}Registro de las condiciones de visualización}{109}{subsection.4.7.9}%
+\contentsline {subsection}{\numberline {4.7.10}Distribución de las evaluaciones por participante}{110}{subsection.4.7.10}%
+\contentsline {subsection}{\numberline {4.7.11}Análisis de los resultados subjetivos}{111}{subsection.4.7.11}%
+\contentsline {chapter}{\numberline {5}Desarrollo}{113}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Organización de la implementación y evidencia disponible}{113}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Entradas sintéticas y variables de verificación}{114}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Correspondencia entre las ecuaciones y las funciones ejecutadas}{114}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Particularidades verificadas de la implementación}{115}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Ganancias espaciales de EVM}{115}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Normalización, alineación y respuesta de los filtros}{116}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Suavizado, síntesis y almacenamiento}{116}{subsection.5.4.3}%
+\contentsline {section}{\numberline {5.5}Inspección por etapas de una banda PVM}{117}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Verificación cuantitativa sobre las salidas almacenadas}{118}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Traslaciones horizontal y vertical}{119}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Variación de brillo sin desplazamiento geométrico}{121}{subsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.6.3}Lectura de los controles y alcance de la validación}{123}{subsection.5.6.3}%
+\contentsline {chapter}{\numberline {6}Resultados}{124}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusiones y recomendaciones}{125}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Conclusiones}{125}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Recomendaciones}{125}{section.7.2}%
+\contentsline {chapter}{Referencias}{126}{chapter*.43}%

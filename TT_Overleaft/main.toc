@@ -60,50 +60,65 @@
 \contentsline {section}{\numberline {3.3}Investigaciones sobre movimientos interferentes y ruido}{87}{section.3.3}%
 \contentsline {subsection}{\numberline {3.3.1}Elgharib et al. (2015): escenas con movimientos de gran amplitud}{87}{subsection.3.3.1}%
 \contentsline {subsection}{\numberline {3.3.2}Zhang et al. (2017): magnificación de aceleración}{87}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Takeda et al. (2018): tratamiento de cambios rápidos}{87}{subsection.3.3.3}%
-\contentsline {subsection}{\numberline {3.3.4}Takeda et al. (2019): selección de variaciones significativas}{88}{subsection.3.3.4}%
-\contentsline {subsection}{\numberline {3.3.5}Takeda et al. (2022): selectividad frente a interferencias}{88}{subsection.3.3.5}%
-\contentsline {section}{\numberline {3.4}Validación aplicada y ampliación de escenarios}{89}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Yang y Jiang (2024): microvibraciones estructurales}{89}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Zang et al. (2026): adquisición con cámaras portátiles}{89}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Mattioli et al. (2023): monitoreo respiratorio}{90}{subsection.3.4.3}%
-\contentsline {section}{\numberline {3.5}Estudios comparativos y revisiones de la literatura}{90}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Análisis crítico y delimitación de la brecha de investigación}{91}{section.3.6}%
-\contentsline {section}{\numberline {3.7}Tabla comparativa del estado del arte}{92}{section.3.7}%
-\contentsline {chapter}{\numberline {4}Metodología}{96}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Diseño metodológico y alcance experimental}{96}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Preparación de las secuencias y registro de parámetros}{96}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Matriz de procesamiento y configuración temporal}{97}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Extracción de señales y estimación de las magnitudes}{98}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Adaptación del protocolo a videos reales}{100}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Criterios de comparación y enlace con la evaluación subjetiva}{101}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Metodología para la evaluación subjetiva de la magnificación de video}{101}{section.4.7}%
-\contentsline {subsection}{\numberline {4.7.1}Evaluación subjetiva de los resultados de magnificación}{101}{subsection.4.7.1}%
-\contentsline {subsection}{\numberline {4.7.2}Diseño experimental y selección de los estímulos}{102}{subsection.4.7.2}%
-\contentsline {subsection}{\numberline {4.7.3}Selección de los participantes}{103}{subsection.4.7.3}%
-\contentsline {subsection}{\numberline {4.7.4}Modalidad remota y condiciones de visualización}{104}{subsection.4.7.4}%
-\contentsline {subsection}{\numberline {4.7.5}Evaluación mediante el método ACR}{105}{subsection.4.7.5}%
-\contentsline {subsection}{\numberline {4.7.6}Evaluación mediante el método DSIS}{106}{subsection.4.7.6}%
-\contentsline {subsection}{\numberline {4.7.7}Evaluación mediante el método PC}{107}{subsection.4.7.7}%
-\contentsline {subsection}{\numberline {4.7.8}Procedimiento de aplicación de las encuestas}{108}{subsection.4.7.8}%
-\contentsline {subsection}{\numberline {4.7.9}Registro de las condiciones de visualización}{109}{subsection.4.7.9}%
-\contentsline {subsection}{\numberline {4.7.10}Distribución de las evaluaciones por participante}{110}{subsection.4.7.10}%
-\contentsline {subsection}{\numberline {4.7.11}Análisis de los resultados subjetivos}{111}{subsection.4.7.11}%
-\contentsline {chapter}{\numberline {5}Desarrollo}{113}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Organización de la implementación y evidencia disponible}{113}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Entradas sintéticas y variables de verificación}{114}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Correspondencia entre las ecuaciones y las funciones ejecutadas}{114}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Particularidades verificadas de la implementación}{115}{section.5.4}%
-\contentsline {subsection}{\numberline {5.4.1}Ganancias espaciales de EVM}{115}{subsection.5.4.1}%
-\contentsline {subsection}{\numberline {5.4.2}Normalización, alineación y respuesta de los filtros}{116}{subsection.5.4.2}%
-\contentsline {subsection}{\numberline {5.4.3}Suavizado, síntesis y almacenamiento}{116}{subsection.5.4.3}%
-\contentsline {section}{\numberline {5.5}Inspección por etapas de una banda PVM}{117}{section.5.5}%
-\contentsline {section}{\numberline {5.6}Verificación cuantitativa sobre las salidas almacenadas}{118}{section.5.6}%
-\contentsline {subsection}{\numberline {5.6.1}Traslaciones horizontal y vertical}{119}{subsection.5.6.1}%
-\contentsline {subsection}{\numberline {5.6.2}Variación de brillo sin desplazamiento geométrico}{121}{subsection.5.6.2}%
-\contentsline {subsection}{\numberline {5.6.3}Lectura de los controles y alcance de la validación}{123}{subsection.5.6.3}%
-\contentsline {chapter}{\numberline {6}Resultados}{124}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusiones y recomendaciones}{125}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Conclusiones}{125}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Recomendaciones}{125}{section.7.2}%
-\contentsline {chapter}{Referencias}{126}{chapter*.43}%
+\contentsline {subsection}{\numberline {3.3.3}Takeda et al. (2018): tratamiento de cambios rápidos}{89}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Takeda et al. (2019): selección de variaciones significativas}{91}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Takeda et al. (2022): selectividad frente a interferencias}{92}{subsection.3.3.5}%
+\contentsline {section}{\numberline {3.4}Validación aplicada y ampliación de escenarios}{93}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Yang y Jiang (2024): microvibraciones estructurales}{93}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Zang et al. (2026): adquisición con cámaras portátiles}{93}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Mattioli et al. (2023): monitoreo respiratorio}{93}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Estudios comparativos y revisiones de la literatura}{94}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Análisis crítico y delimitación de la brecha de investigación}{95}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Tabla comparativa del estado del arte}{96}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Metodología}{100}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Diseño metodológico y alcance experimental}{100}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Preparación de las secuencias y registro de parámetros}{100}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Matriz de procesamiento y configuración temporal}{101}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Extracción de señales y estimación de las magnitudes}{102}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Adaptación del protocolo a videos reales}{104}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Criterios de comparación y enlace con la evaluación subjetiva}{105}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Especificación de los filtros y variantes complementarias de Tesis3}{105}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Simbología y correspondencia con el marco teórico}{105}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Filtro ideal mediante transformada discreta de Fourier}{106}{subsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.7.3}Diferencia de filtros Butterworth e IIR de primer orden}{106}{subsection.4.7.3}%
+\contentsline {subsection}{\numberline {4.7.4}Butterworth pasa banda de Riesz}{107}{subsection.4.7.4}%
+\contentsline {subsection}{\numberline {4.7.5}FIR con ventana Hamming y suavizado de fase}{107}{subsection.4.7.5}%
+\contentsline {subsection}{\numberline {4.7.6}Filtro guiado por gradientes como complemento de PVM}{108}{subsection.4.7.6}%
+\contentsline {subsection}{\numberline {4.7.7}Bilateral, aceleración con jerk y separación guiada por ROI}{109}{subsection.4.7.7}%
+\contentsline {subsection}{\numberline {4.7.8}Trazabilidad de las correcciones de implementación}{110}{subsection.4.7.8}%
+\contentsline {section}{\numberline {4.8}Programa de evaluación objetiva y metodología de las gráficas}{110}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}Correspondencia de cuadros, región útil y señal medida}{111}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}Espectro, frecuencia, amplitud y desfase}{112}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}Métricas frente a la referencia y diagnósticos}{112}{subsection.4.8.3}%
+\contentsline {subsection}{\numberline {4.8.4}Finalidad e interpretación de las gráficas}{113}{subsection.4.8.4}%
+\contentsline {subsection}{\numberline {4.8.5}Protocolo de uso, exportación y verificación}{114}{subsection.4.8.5}%
+\contentsline {section}{\numberline {4.9}Metodología para la evaluación subjetiva de la magnificación de video}{115}{section.4.9}%
+\contentsline {subsection}{\numberline {4.9.1}Evaluación subjetiva de los resultados de magnificación}{115}{subsection.4.9.1}%
+\contentsline {subsection}{\numberline {4.9.2}Diseño experimental y selección de los estímulos}{116}{subsection.4.9.2}%
+\contentsline {subsection}{\numberline {4.9.3}Selección de los participantes}{117}{subsection.4.9.3}%
+\contentsline {subsection}{\numberline {4.9.4}Modalidad remota y condiciones de visualización}{118}{subsection.4.9.4}%
+\contentsline {subsection}{\numberline {4.9.5}Evaluación mediante el método ACR}{119}{subsection.4.9.5}%
+\contentsline {subsection}{\numberline {4.9.6}Evaluación mediante el método DSIS}{120}{subsection.4.9.6}%
+\contentsline {subsection}{\numberline {4.9.7}Evaluación mediante el método PC}{121}{subsection.4.9.7}%
+\contentsline {subsection}{\numberline {4.9.8}Procedimiento de aplicación de las encuestas}{122}{subsection.4.9.8}%
+\contentsline {subsection}{\numberline {4.9.9}Registro de las condiciones de visualización}{123}{subsection.4.9.9}%
+\contentsline {subsection}{\numberline {4.9.10}Distribución de las evaluaciones por participante}{124}{subsection.4.9.10}%
+\contentsline {subsection}{\numberline {4.9.11}Análisis de los resultados subjetivos}{125}{subsection.4.9.11}%
+\contentsline {chapter}{\numberline {5}Desarrollo}{127}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Organización de la implementación y evidencia disponible}{127}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Entradas sintéticas y variables de verificación}{128}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Correspondencia entre las ecuaciones y las funciones ejecutadas}{128}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Particularidades verificadas de la implementación}{129}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Ganancias espaciales de EVM}{129}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Normalización, alineación y respuesta de los filtros}{130}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Suavizado, síntesis y almacenamiento}{130}{subsection.5.4.3}%
+\contentsline {section}{\numberline {5.5}Inspección por etapas de una banda PVM}{131}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Verificación cuantitativa sobre las salidas almacenadas}{132}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Traslaciones horizontal y vertical}{133}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Variación de brillo sin desplazamiento geométrico}{135}{subsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.6.3}Lectura de los controles y alcance de la validación}{137}{subsection.5.6.3}%
+\contentsline {chapter}{\numberline {6}Resultados}{138}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusiones y recomendaciones}{139}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Conclusiones}{139}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Recomendaciones}{139}{section.7.2}%
+\contentsline {chapter}{Referencias}{140}{chapter*.49}%

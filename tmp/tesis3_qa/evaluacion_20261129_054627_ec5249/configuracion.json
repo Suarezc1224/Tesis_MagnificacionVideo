@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "Tesis3-evaluation-1.0",
+  "created": "20261129T054627",
+  "inputFile": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\tesis3_qa\\ensayo_sintetico_83db82\\original.avi",
+  "outputFiles": [
+    "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\tesis3_qa\\ensayo_sintetico_83db82\\ideal_ganancia5.avi"
+  ],
+  "options": {
+    "CaptureFs": 30,
+    "Mode": "X",
+    "BandHz": [
+      0.5,
+      6
+    ],
+    "TargetFrequencyHz": 2,
+    "TargetGain": 5,
+    "MaxShift": 6,
+    "ReferenceFile": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\tesis3_qa\\ensayo_sintetico_83db82\\ideal_ganancia5.avi",
+    "ROI": [
+      1,
+      1,
+      128,
+      96
+    ],
+    "StartSeconds": 0,
+    "EndSeconds": null,
+    "PixelScale": 1,
+    "FrameOffsets": 0,
+    "ProgressFcn": []
+  },
+  "units": "px",
+  "resolutionHz": 0.2,
+  "warnings": [
+    "Sin JSON de procesamiento para algunas salidas: no se inventan tiempos ni recursos."
+  ],
+  "matlabVersion": "24.1.0.2537033 (R2024a)",
+  "files": [
+    {
+      "path": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\tesis3_qa\\ensayo_sintetico_83db82\\original.avi",
+      "sha256": "0dbc6fbe4623bb74e06e0225acfdc2683bbf33541b762114a28551065d3774ac",
+      "decodedFrames": 150,
+      "playbackFs": 30
+    },
+    {
+      "path": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\tesis3_qa\\ensayo_sintetico_83db82\\ideal_ganancia5.avi",
+      "sha256": "6e2b7e5c1bf2f0892af0cb6c9f316102c75b388a861e68910cbbc7eec1d3fdeb",
+      "decodedFrames": 150,
+      "playbackFs": 30
+    },
+    {
+      "path": "C:\\Users\\joels\\OneDrive\\Escritorio\\Tesis_MagnificacionVideo\\tmp\\tesis3_qa\\ensayo_sintetico_83db82\\ideal_ganancia5.avi",
+      "sha256": "6e2b7e5c1bf2f0892af0cb6c9f316102c75b388a861e68910cbbc7eec1d3fdeb",
+      "decodedFrames": 150,
+      "playbackFs": 30
+    }
+  ]
+}

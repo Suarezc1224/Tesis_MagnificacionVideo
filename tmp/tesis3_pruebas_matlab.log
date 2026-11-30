@@ -1,0 +1,19 @@
+TESIS3_EVALUATION_TESTS_PASSED
+TESIS3_ALL_TESTS_PASSED
+[Warning: The following error was caught while executing 'onCleanup' class destructor:
+Error using rmdir
+C:\Users\joels\AppData\Local\Temp\tp28ac90de_4281_4685_af19_586d3476c7eb\ensayo_sintetico_5003f7\ideal_ganancia5.avi could not be removed.
+C:\Users\joels\AppData\Local\Temp\tp28ac90de_4281_4685_af19_586d3476c7eb\ensayo_sintetico_5003f7\ideal_ganancia5.avi could not be removed.
+C:\Users\joels\AppData\Local\Temp\tp28ac90de_4281_4685_af19_586d3476c7eb\etiquetado.avi could not be removed.
+C:\Users\joels\AppData\Local\Temp\tp28ac90de_4281_4685_af19_586d3476c7eb\ensayo_sintetico_5003f7\ideal_ganancia5.avi could not be removed.
+
+
+Error in probar_tesis3>@()rmdir(folder,'s') (line 29)
+    folder=tempname; mkdir(folder); cleanup=onCleanup(@()rmdir(folder,'s')); %#ok<NASGU>
+
+Error in onCleanup/delete (line 25)
+            obj.task();
+
+Error in probar_tesis3 (line 51)
+end] 
+[> In probar_tesis3 (line 51)] 

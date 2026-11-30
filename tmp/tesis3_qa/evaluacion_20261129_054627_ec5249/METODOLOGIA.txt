@@ -1,0 +1,29 @@
+METODOLOGIA DE ESTA EVALUACION
+La entrada y salidas se miden con la misma ROI y plantilla del primer cuadro original.
+Desplazamiento: registro axial con signo y ajuste de contraste/fondo; unidades px o escala calibrada.
+Intensidad: media de luminancia en la ROI; no se interpreta como desplazamiento.
+El tiempo usa Fs de captura declarada. El FPS de reproduccion solo se registra como metadato.
+Las salidas se comparan en la interseccion de cuadros y ventana declarada, sin alineacion automatica.
+FFT: se elimina media/tendencia, se aplica Hann y se normaliza la amplitud unilateral por sum(window).
+Amplitud y fase: minimos cuadrados con constante, tendencia, seno y coseno a una frecuencia comun.
+El pico necesita contraste espectral >=3; resolucion fs/N. La interpolacion no aumenta la resolucion fisica.
+RMSE/SNR de referencia y SSIM solo se calculan contra la salida IDEAL seleccionada.
+SNRFitDB es la relacion fundamental/residuo de un modelo sinusoidal; no es una medida de ruido fisico.
+THD usa armonicos 2 y 3 por debajo de Nyquist; no es una THD de banda completa.
+Los pixeles extremos incluyen zonas naturalmente negras/blancas: el porcentaje es diagnostico, no un error de calidad.
+El residuo y los limites del registro se revisan antes de interpretar ganancias como movimientos fiables.
+Las franjas de parametros se excluyen mediante contentHeight/contentWidth del JSON del video.
+Los tiempos y RAM provienen del JSON de procesamiento; el tiempo de evaluacion es distinto.
+Ninguna grafica de FPS promedio demuestra por si sola tiempo real ni latencia por cuadro.
+
+FINALIDAD DE LAS GRAFICAS
+Senal con signo: permite observar amplitud, continuidad y desfase sin rectificar el movimiento.
+Espectro unilateral con ventana Hann y amplitud normalizada: muestra selectividad y armonicos. Resolucion fs/N.
+Ganancia por ajuste sinusoidal a una frecuencia comun: compara amplificacion efectiva y desfase.
+Calidad frente a referencia IDEAL: RMSE de la senal, SNR de referencia y SSIM. NaN significa que falta referencia.
+Diagnostico del estimador: residuo espacial, saturacion y distorsion armonica. Ayuda a detectar amplificaciones poco fiables.
+Costo de procesamiento leido del JSON: tiempo, FPS y razon Tproceso/Tcaptura. No demuestra latencia de tiempo real.
+Cortes espacio-tiempo: perfil medio de la ROI en cada cuadro, con la misma escala de intensidad para entrada y salida.
+
+ADVERTENCIAS
+Sin JSON de procesamiento para algunas salidas: no se inventan tiempos ni recursos.

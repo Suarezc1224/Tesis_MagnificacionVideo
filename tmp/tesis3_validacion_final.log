@@ -1,0 +1,62 @@
+TESIS3_EVALUATION_TESTS_PASSED
+Computing spatial filters
+Using octave bandwidth pyramid
+Moving video to Fourier domain
+Processing level 2 of 18
+Bandpassing phases
+Applying magnification
+Processing level 3 of 18
+Bandpassing phases
+Applying magnification
+Processing level 4 of 18
+Bandpassing phases
+Applying magnification
+Processing level 5 of 18
+Bandpassing phases
+Applying magnification
+Processing level 6 of 18
+Bandpassing phases
+Applying magnification
+Processing level 7 of 18
+Bandpassing phases
+Applying magnification
+Processing level 8 of 18
+Bandpassing phases
+Applying magnification
+Processing level 9 of 18
+Bandpassing phases
+Applying magnification
+Processing level 10 of 18
+Bandpassing phases
+Applying magnification
+Processing level 11 of 18
+Bandpassing phases
+Applying magnification
+Processing level 12 of 18
+Bandpassing phases
+Applying magnification
+Processing level 13 of 18
+Bandpassing phases
+Applying magnification
+Processing level 14 of 18
+Bandpassing phases
+Applying magnification
+Processing level 15 of 18
+Bandpassing phases
+Applying magnification
+Processing level 16 of 18
+Bandpassing phases
+Applying magnification
+Processing level 17 of 18
+Bandpassing phases
+Applying magnification
+TESIS3_ALL_TESTS_PASSED
+GUI_Filtros_PASSED
+GUI_Evaluacion_PASSED
+GUI_EVALUATOR_PASSED
+    Amplitude    Gain     FrequencyHz    RMSEReference    FrameRMSE
+    _________    _____    ___________    _____________    _________
+
+     1.9989      4.979         2               0              0    
+
+FINAL_VALIDATION_COMPLETED
