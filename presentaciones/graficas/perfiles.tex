@@ -1,0 +1,7 @@
+\centering
+\begin{tikzpicture}
+\begin{axis}[avance,ybar,ymax=.024,ylabel={RMSE del perfil (intensidad)},scaled y ticks=false,ytick={0,.005,.010,.015,.020},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3},legend entries={Barra horizontal,Rectángulo vertical}]
+\addplot[fill=azul,draw=azul] table[x=pos,y=rmsebarra]{datos/ganancias.dat};
+\addplot[fill=naranja,draw=naranja] table[x=pos,y=rmsevertical]{datos/ganancias.dat};
+\end{axis}
+\end{tikzpicture}

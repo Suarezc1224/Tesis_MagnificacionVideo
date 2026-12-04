@@ -1,0 +1,621 @@
+% !TeX program = xelatex
+\input{rutas_beamer}
+\documentclass[aspectratio=169,17pt]{beamer}
+\input{estilo}
+\title{Diseño e Implementación de un Sistema de Magnificación de Movimientos y Vibraciones Sutiles en Video para el Análisis Comparativo de Algoritmos en Entornos Controlados}
+\author{Patricio Sebastián Chunchi Castillo \and Edgar Joel Suárez Jaigua}
+\institute{Universidad de Cuenca}
+\date{2 de diciembre de 2026}
+\hypersetup{pdftitle={Avance de tesis: magnificación de video},pdfauthor={Patricio Sebastián Chunchi Castillo y Edgar Joel Suárez Jaigua},colorlinks=true,urlcolor=turquesa,linkcolor=azul,citecolor=turquesa}
+\begin{document}
+
+\begin{frame}[plain,noframenumbering,label=portada]
+\par\vspace{2mm}
+\includegraphics[width=66mm]{figuras/logo_ucuenca.png}\par
+\par\vspace{3mm}
+{\color{naranja}\fontsize{17}{21}\selectfont Presentación de avance}\par
+\par\vspace{3mm}
+{\color{azul}\bfseries\fontsize{28}{34}\selectfont\inserttitle\par}
+\par\vspace{6mm}
+{\fontsize{17}{22}\selectfont Patricio Sebastián Chunchi Castillo\\Edgar Joel Suárez Jaigua\par}
+\par\vspace{4mm}
+{\fontsize{15}{19}\selectfont Director: Juan Manuel Andrade Rodas\\Carrera de Ingeniería en Telecomunicaciones\par}
+\vfill
+{\fontsize{15}{19}\selectfont\itshape Cuenca, Ecuador\hspace{7mm}2 de diciembre de 2026\par}
+\apunte{Abrir con la pregunta: cómo revelar movimiento subpíxel y comparar lo que realmente amplifica cada implementación. El título, los autores y el director proceden de la portada de la tesis. Esta presentación informa el avance disponible al 2 de diciembre de 2026.}
+\end{frame}
+
+\section{Problema y alcance}
+\begin{frame}[label=avance]{El avance combina teoría, software y pruebas}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\encabezado{Trabajo disponible}
+\begin{itemize}
+\item Marco teórico y revisión de 16 trabajos
+\item Implementaciones MATLAB y dos interfaces
+\item Ensayo inicial con 33 archivos medidos
+\item Evaluador y verificaciones sintéticas de Tesis3
+\end{itemize}
+\column{.47\textwidth}
+\encabezado{Validación pendiente}
+\begin{itemize}
+\item Videos reales con referencias independientes
+\item Comparación a igual ganancia observada
+\item Piloto y evaluación perceptual
+\item Repeticiones y rendimiento controlado
+\end{itemize}
+\end{columns}
+\destacado{La magnificación alcanzada debe medirse sobre la salida}
+\fuente{Fuente: capítulos de Marco teórico, Estado del arte, Metodología y Desarrollo, y registro de verificación de Tesis3.}
+\apunte{Fuentes: TT_Overleaft/sections/ y Tesis3/documentacion/VALIDACION.md. No presentar las capturas reales, la encuesta ni el tiempo real como resultados ya alcanzados.}
+\end{frame}
+
+\begin{frame}[label=recorrido]{Recorrido de la presentación}
+\par\vspace{6mm}
+\begin{enumerate}
+\item Problema, objetivo y alcance
+\item Fundamentos y métodos de magnificación
+\item Metodología y resultados del ensayo inicial
+\item Software actual y verificaciones de Tesis3
+\item Evaluación prevista y próximos experimentos
+\end{enumerate}
+\par\vspace{5mm}
+La exposición distingue el ensayo archivado de las pruebas posteriores del software.
+\apunte{Dedicar la mayor parte del tiempo a las decisiones experimentales y a la lectura de resultados. Las referencias y el anexo apoyan las preguntas técnicas.}
+\end{frame}
+
+\begin{frame}[label=problema]{El movimiento subpíxel exige una comparación medible}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\encabezado{Motivación}
+Los videos contienen variaciones de movimiento y brillo difíciles de observar directamente \cite{wu2012eulerian}.
+\par\vspace{4mm}
+La magnificación facilita su visualización sin instalar sensores sobre la superficie observada.
+\column{.45\textwidth}
+\encabezado{Problema de comparación}
+El resultado depende de la banda temporal, la escala espacial y la implementación.
+\par\vspace{4mm}
+Una amplitud mayor puede coexistir con deformación, ruido o saturación.
+\end{columns}
+\destacado{Pregunta de trabajo: ¿qué amplifica cada método y con qué alteraciones?}
+\fuente{Fuente: identificación del problema en la tesis y formulaciones de EVM y PVM \cite{wu2012eulerian,wadhwa2013phase}.}
+\apunte{Conectar con vibraciones estructurales y monitoreo visual. La presentación compara implementaciones existentes. No se afirma una técnica nueva de magnificación ni una medición física calibrada.}
+\end{frame}
+
+\begin{frame}[label=objetivo]{Objetivo y alcance de la investigación}
+\encabezado{Objetivo general}
+Diseñar y comparar métodos eulerianos, de fase y técnicas avanzadas en un sistema de procesamiento de video para identificar sus ventajas y limitaciones al detectar movimientos y vibraciones sutiles en entornos controlados.
+\par\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\encabezado{Alcance principal}
+EVM, PVM y pirámides de Riesz, implementadas en una arquitectura modular MATLAB.
+\column{.47\textwidth}
+\encabezado{Extensión experimental}
+Secuencias sintéticas y posterior aplicación a registros reales. Los complementos clásicos requieren evaluación específica.
+\end{columns}
+\fuente{Fuente: objetivo general y alcance del capítulo de Generalidades.}
+\apunte{El objetivo conserva el sentido del documento. La adquisición de alta velocidad, los conjuntos externos y el repositorio académico son partes del alcance previsto que aún requieren evidencia experimental.}
+\end{frame}
+
+\section{Fundamentos y métodos}
+\begin{frame}[label=enfoques]{Dos formas de representar el movimiento}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\encabezado{Lagrangiano}
+Sigue puntos o regiones y estima sus trayectorias~\cite{liu2005motion}.
+\[
+\mathbf{x}(t)=\mathbf{x}_0+\boldsymbol{\delta}(t)
+\]
+Permite una descripción geométrica explícita, condicionada por las correspondencias y las oclusiones.
+\column{.47\textwidth}
+\encabezado{Euleriano}
+Analiza la señal temporal en posiciones fijas \cite{wu2012eulerian}.
+\[
+s_{\mathbf{x}}(t)=I(\mathbf{x},t)
+\]
+Amplifica variaciones de intensidad o fase sin reconstruir necesariamente una trayectoria.
+\end{columns}
+\fuente{Fuente: sección Análisis del movimiento en video del Marco teórico.}
+\apunte{Aclarar que un método basado en fase puede pertenecer al enfoque euleriano. Euleriano y fase no son clasificaciones excluyentes.}
+\end{frame}
+
+\begin{frame}[label=modelo]{Notación común para interpretar la magnificación}
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+\[
+I(x,t)=I_0\bigl(x-\delta(t)\bigr)
+\]
+\[
+\widehat I(x,t)\approx I_0\bigl(x-(1+\alpha)\delta(t)\bigr)
+\]
+\par\vspace{2mm}
+\[
+\Omega=\frac{2\pi f}{f_s},\qquad t_n=\frac{n}{f_s}
+\]
+\column{.39\textwidth}
+\begin{itemize}
+\item $I_0$: perfil de referencia
+\item $\delta$: desplazamiento en píxeles
+\item $\alpha$: ganancia adicional
+\item $f$: frecuencia temporal en Hz
+\item $f_s$: frecuencia de captura
+\item $\omega$: frecuencia espacial
+\end{itemize}
+\end{columns}
+\destacado{El factor total ideal es $1+\alpha$, bajo los supuestos del modelo}
+\fuente{Fuente: convenciones de notación y deducción euleriana \cite{wu2012eulerian}.}
+\apunte{El desplazamiento seleccionado debe estar dentro de la banda temporal. La salida observada puede apartarse de la ganancia ideal por filtros, escalas, síntesis y codificación.}
+\end{frame}
+
+\begin{frame}[label=piramides]{Las pirámides separan estructuras por escala}
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+\figura{piramides_gaussiana_laplaciana.pdf}{10.4cm}
+\column{.4\textwidth}
+\encabezado{Gaussiana}
+Suaviza y reduce la resolución.
+\[
+G_{s+1}=\operatorname{REDUCE}\{G_s\}
+\]
+\encabezado{Laplaciana}
+Conserva el detalle que la escala gruesa no predice \cite{burt1983laplacian}.
+\[
+L_s=G_s-\operatorname{EXPAND}\{G_{s+1}\}
+\]
+\end{columns}
+\fuente{Figura propia de la tesis, basada en Burt y Adelson \cite{burt1983laplacian}. Cada panel se amplía para mostrarlo.}
+\apunte{En la síntesis se suman los detalles y el residuo final. La reducción de resolución no equivale a eliminar directamente píxeles. El ejemplo utiliza el emblema de la plantilla de la tesis.}
+\end{frame}
+
+\begin{frame}[label=orientaciones]{Orientación y cuadratura permiten analizar la fase}
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+\figura{orientable_riesz.pdf}{10.4cm}
+\column{.4\textwidth}
+\encabezado{Pirámide orientable compleja}
+Canales por escala y orientación \cite{simoncelli1995steerable}.
+\[
+S_{s,k}=A_{s,k}e^{\mathrm{i}\phi_{s,k}}
+\]
+\encabezado{Representación de Riesz}
+Una subbanda real y dos respuestas vectoriales de cuadratura \cite{wadhwa2014riesz}.
+\[
+\mathcal M_s=(D_s,R_{1,s},R_{2,s})
+\]
+\end{columns}
+\fuente{Figura propia con un banco ilustrativo. Sus filtros no reproducen las implementaciones originales.}
+\apunte{A representa contraste local y phi posición angular. La fase es inestable donde la amplitud es pequeña. El banco de la figura explica los conceptos, no compara calidad o velocidad de los algoritmos.}
+\end{frame}
+
+\begin{frame}[label=evm]{EVM amplifica variaciones temporales de intensidad}
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\figura{evm_original.pdf}{7.1cm}
+\column{.38\textwidth}
+\[
+B_s=\mathcal B\{L_s\}
+\]
+\[
+\widehat L_s=L_s+\alpha_s B_s
+\]
+El desplazamiento magnificado debe permanecer pequeño respecto de la longitud de onda espacial \cite{wu2012eulerian}.
+\par\vspace{3mm}
+Puede amplificar movimiento, color y ruido dentro de la banda seleccionada.
+\end{columns}
+\fuente{Figura 2 de Wu et al. \cite{wu2012eulerian}, versión de autor en DSpace@MIT, licencia CC BY-NC-SA 4.0.}
+\apunte{La etapa temporal actúa sobre coeficientes de la pirámide laplaciana. Las ganancias pueden variar por escala. El esquema conserva la notación original del artículo.}
+\end{frame}
+
+\begin{frame}[label=pvm]{PVM modifica la fase de coeficientes complejos}
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\figura{pvm_original.pdf}{8.1cm}
+\column{.38\textwidth}
+\[
+\Delta\phi=-\omega_0\delta
+\]
+\[
+\widehat\phi=\phi+\alpha\mathcal B\{\phi\}
+\]
+Mantiene la magnitud de cada coeficiente y modifica su fase \cite{wadhwa2013phase}.
+\par\vspace{3mm}
+Requiere continuidad angular y coherencia local de las estructuras.
+\end{columns}
+\fuente{Figura 2 de Wadhwa et al. \cite{wadhwa2013phase}, versión de autor en DSpace@MIT, licencia CC BY-NC-SA 4.0.}
+\apunte{La relación es exacta para una sinusoide trasladada y localmente aproximada para estructuras filtradas. Mantener las magnitudes de coeficientes no garantiza conservar exactamente la energía de la imagen sintetizada.}
+\end{frame}
+
+\begin{frame}[label=riesz]{Riesz representa una orientación local dominante}
+\begin{columns}[T,onlytextwidth]
+\column{.61\textwidth}
+\figura{riesz_original.pdf}{8.6cm}
+\column{.35\textwidth}
+\[
+A_s=\sqrt{D_s^2+R_{1,s}^2+R_{2,s}^2}
+\]
+Reduce los canales respecto de un banco con numerosas orientaciones \cite{wadhwa2014riesz}.
+\par\vspace{4mm}
+Las intersecciones de bordes y la baja amplitud complican la interpretación angular.
+\end{columns}
+\fuente{Figura 2 de Wadhwa et al. \cite{wadhwa2014riesz}, versión de autor, CC BY-NC-SA 4.0. Etiquetas originales.}
+\apunte{En la figura original I, sigma y rho corresponden aquí a D_s, A_s y phi_s. Las componentes de Riesz participan en la parametrización y se sintetizan las subbandas reales modificadas junto con sus residuos.}
+\end{frame}
+
+\begin{frame}[label=arte]{El estado del arte amplía las condiciones de análisis}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}XX@{}}
+\toprule
+Línea de trabajo & Aporte principal & Aspecto que debe controlarse \\
+\midrule
+EVM, PVM y Riesz & Intensidad, fase y eficiencia & Escala, banda, ruido y ganancia \\
+Movimiento dominante & Alineación de regiones & Registro y oclusiones \cite{elgharib2015video} \\
+Aceleración y jerk & Selección de variaciones dinámicas & Orden temporal y supuestos \cite{zhang2017acceleration,takeda2018jerk} \\
+Filtrado bilateral & Separación del movimiento de interés & Selectividad y parámetros \cite{takeda2022bilateral} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{5mm}
+\normalsize
+La tesis revisa 16 trabajos. Su aporte experimental busca una comparación trazable bajo condiciones documentadas.
+\fuente{Fuente: capítulo Estado del arte. La existencia de métodos complementarios no demuestra su superioridad en estas pruebas.}
+\apunte{Evitar decir que no existen comparaciones previas. El documento reconoce antecedentes comparativos. Las implementaciones complementarias de Tesis3 incluyen adaptaciones y deben identificarse como tales.}
+\end{frame}
+
+\section{Ensayo inicial y resultados}
+\begin{frame}[label=evidencia]{Dos conjuntos de evidencia con alcances diferentes}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\linewidth}{@{}p{4.6cm}XX@{}}
+\toprule
+ & Ensayo inicial archivado & Verificación de Tesis3 \\
+\midrule
+Propósito & Caracterizar siete variantes & Verificar rutas y estimadores \\
+Entradas & Tres videos de $400\times400$ & Clips analíticos y señales conocidas \\
+Evidencia & 33 archivos medidos, tablas y perfiles & Pruebas de consistencia y exportaciones \\
+Implementación & Funciones archivadas de Tesis2 & Versión \texttt{2026.11-classical} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{5mm}
+La comparación entre ambas versiones requiere nuevas corridas con parámetros equivalentes.
+\fuente{Fuente: Desarrollo y registro de validación de Tesis3, 29 de noviembre de 2026.}
+\apunte{Las tablas históricas no se han sustituido por resultados de la versión nueva. Esta separación evita atribuir a una modificación posterior las cifras obtenidas por otra implementación.}
+\end{frame}
+
+\begin{frame}[label=protocolo]{Protocolo común de procesamiento y medición}
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\begin{enumerate}
+\item Registrar entrada, parámetros y versión
+\item Procesar variantes y controles
+\item Alinear por tiempo de captura
+\item Extraer señales con ROI común
+\item Estimar ganancia, fase y artefactos
+\end{enumerate}
+\column{.42\textwidth}
+\encabezado{Trazabilidad}
+Huellas SHA256 de entradas y fuentes, configuración de cada corrida y conservación de las salidas.
+\par\vspace{4mm}
+\encabezado{Medición}
+Señales extraídas de los AVI decodificados, con el mismo estimador por escenario.
+\end{columns}
+\fuente{Fuente: metodología común y scripts del ensayo inicial.}
+\apunte{La base temporal tiene que respetar qué cuadro de entrada representa cada salida. El nombre del archivo o su posición no bastan cuando una función descarta cuadros.}
+\end{frame}
+
+\begin{frame}[label=entradas]{Tres escenarios separan movimiento y brillo}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\normalsize]
+\fill[grisclaro] (0,0) rectangle (8,5);
+\fill[azul] (3.4,.3) rectangle (4.6,4.7);
+\draw[-{Latex},naranja,line width=1.5pt] (2.6,2.5)--(5.4,2.5);
+\node[align=center,text width=8cm] at (4,-1.1) {Barra\\Traslación horizontal\\Amplitud de $0.20$ px};
+\begin{scope}[xshift=9.5cm]
+\fill[grisclaro] (0,0) rectangle (8,5);
+\fill[azul] (2,1.8) rectangle (6,3.2);
+\draw[-{Latex},naranja,line width=1.5pt] (4,1)--(4,4);
+\node[align=center,text width=8cm] at (4,-1.1) {Rectángulo\\Traslación vertical\\Amplitud de $0.20$ px};
+\end{scope}
+\begin{scope}[xshift=19cm]
+\fill[grisclaro] (0,0) rectangle (8,5);
+\fill[turquesa] (4,2.5) circle(1.2);
+\draw[naranja,line width=1.5pt] (4,2.5) circle(1.2);
+\node[align=center,text width=8cm] at (4,-1.1) {Círculo inmóvil\\Modulación de brillo de $0.02$};
+\end{scope}
+\end{tikzpicture}
+\par\vspace{8mm}
+\normalsize $400\times400$ píxeles, 300 cuadros a 30 fps, 10 s y excitación de 2 Hz
+\fuente{Esquemas propios, sin escala geométrica. Entradas con transiciones suaves y sin ruido aleatorio añadido.}
+\apunte{Las amplitudes son nominales del generador. La entrada medida difiere ligeramente por cuantización. El círculo cambia de contraste y mantiene su geometría. La barra se desplaza horizontalmente aunque el elemento dibujado es vertical.}
+\end{frame}
+
+\begin{frame}[label=matriz]{La matriz inicial contiene siete variantes}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}XX@{}}
+\toprule
+Familia & Variantes temporales & Configuración espacial \\
+\midrule
+EVM & Ideal, Butterworth e IIR & $\lambda_c=16$ px, croma cero \\
+PVM & FIR, diferencia de BW e IIR & Octava, cuatro orientaciones, $\sigma=3$ \\
+Riesz & Butterworth pasa banda & Niveles de detalle, $\sigma=2$ \\
+\bottomrule
+\end{tabularx}
+\par\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+$\alpha=15$ y banda indicada de 1--3 Hz.
+\par\vspace{2mm}
+EVM IIR utiliza $r_1=0.4$ y $r_2=0.05$.
+\column{.47\textwidth}
+21 salidas amplificadas y nueve controles, más tres entradas: \alert{33 archivos medidos}.
+\end{columns}
+\fuente{Fuente: matriz implementada del ensayo inicial. Los controles cubren EVM BW, PVM FIR y Riesz BW.}
+\apunte{r1 y r2 son coeficientes y no frecuencias en hercios. Hay un control por familia y por video, no uno para cada combinación de filtro y familia.}
+\end{frame}
+
+\begin{frame}[label=estimadores]{La amplitud se estima sobre una ventana común}
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+\[
+y_n=c_0+c_1(t_n-\bar t)+a\sin(2\pi f_0t_n)+b\cos(2\pi f_0t_n)+e_n
+\]
+\[
+\widehat a_y=\sqrt{a^2+b^2},\qquad
+G=\frac{\widehat a_{y,\mathrm{sal}}}{\widehat a_{y,\mathrm{ent}}}
+\]
+\par\vspace{3mm}
+$y_n$ se expresa en píxeles o intensidad según el escenario.\par
+Ventana de captura: 2--8 s. Ajuste a 2 Hz y búsqueda independiente entre 1.7 y 2.3 Hz.
+\column{.38\textwidth}
+\encabezado{Traslaciones}
+Ajuste del perfil analítico y su residuo espacial.
+\par\vspace{4mm}
+\encabezado{Brillo}
+Intensidad central menos fondo y análisis del perfil radial.
+\end{columns}
+\fuente{Fuente: metodología de estimación y mediciones archivadas. El RMSE del perfil se expresa en intensidad normalizada.}
+\apunte{En presencia de deformación, la posición ajustada representa desplazamiento equivalente. Las fases históricas están referidas a la excitación nominal. Evitar presentar el residuo de intensidad como error físico en píxeles.}
+\end{frame}
+
+\begin{frame}[label=ganancias]{La ganancia observada depende de la variante}
+\input{graficas/ganancias}
+\fuente{Fuente: 14 salidas de traslación del ensayo inicial. E = EVM, P = PVM, R = Riesz y BW = Butterworth.}
+\apunte{Los datos proceden de datos/metricas_historicas.csv. PVM FIR da ganancias 15.127 y 14.998, mientras que Riesz da 12.367 y 12.069. La línea 16 representa el factor total ideal asociado con alpha=15, no un objetivo demostrado para todas las implementaciones. No atribuir superioridad de calidad a la barra de mayor altura.}
+\end{frame}
+
+\begin{frame}[label=errores]{La magnificación modifica también el perfil espacial}
+\input{graficas/perfiles}
+\fuente{Fuente: 14 salidas de traslación. RMSE del ajuste espacial en intensidad normalizada, sin unidades de desplazamiento.}
+\apunte{La entrada tiene un RMSE próximo a 0.00031. La comparación de los residuos aporta información sobre el perfil y no constituye una evaluación perceptual ni una comparación a ganancia igualada. No establecer un ganador general con esta gráfica.}
+\end{frame}
+
+\begin{frame}[label=brillo]{El círculo separa amplificación de brillo y fase}
+\begin{columns}[T,onlytextwidth]
+\column{.66\textwidth}
+\input{graficas/brillo}
+\column{.30\textwidth}
+La intensidad central aumenta con EVM.
+\par\vspace{5mm}
+PVM conserva aproximadamente esa modulación en este caso.
+\par\vspace{5mm}
+El círculo mantiene su posición nominal.
+\end{columns}
+\fuente{Fuente: siete salidas del círculo fijo. Ganancia de intensidad, distinta de la ganancia de desplazamiento.}
+\apunte{Las ganancias EVM son 8.353, 6.629 y 11.160. Las tres PVM son aproximadamente uno y Riesz 0.956. La fracción media saturada de EVM IIR alcanza 0.133 por ciento. Conservar la intensidad central no implica conservar todo el perfil radial.}
+\end{frame}
+
+\begin{frame}[label=controles]{Los controles detectan efectos de implementación}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\encabezado{Ganancia con $\alpha=0$ en la barra}
+\par\vspace{3mm}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Control histórico & Ganancia medida \\
+\midrule
+EVM Butterworth & 0.818 \\
+PVM FIR & 0.934 \\
+Riesz Butterworth & 1.017 \\
+\bottomrule
+\end{tabularx}
+\column{.42\textwidth}
+\encabezado{Qué aporta el control}
+Permite observar efectos de síntesis, escritura de video y reglas de ganancia.
+\par\vspace{4mm}
+En EVM histórico, el parámetro nulo puede conservar ganancias interiores negativas.
+\end{columns}
+\destacado{Un control nulo debe verificarse antes de interpretar la amplificación}
+\fuente{Fuente: nueve controles archivados. La tabla muestra los tres correspondientes a la barra.}
+\apunte{Estos controles pertenecen a la implementación histórica. Tesis3 corrige la regla de ganancias y tiene una comprobación posterior sobre un clip distinto. No sustituir las cifras de esta tabla por el resultado esperado de la versión nueva.}
+\end{frame}
+
+\begin{frame}[label=limitaciones]{La banda indicada no iguala las implementaciones}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\encabezado{Diagnóstico temporal}
+\begin{itemize}
+\item BW histórico de EVM y PVM: cortes efectivos de 0.5 y 1.5 Hz
+\item Riesz: pasa banda de 1--3 Hz
+\item FIR e IIR presentan respuestas diferentes
+\end{itemize}
+\column{.45\textwidth}
+\encabezado{Alineación y almacenamiento}
+\begin{itemize}
+\item EVM Ideal: 289 cuadros de salida
+\item EVM BW/IIR: 290 cuadros
+\item PVM y Riesz: 300 cuadros
+\item Perfiles de codificación diferentes
+\end{itemize}
+\end{columns}
+\destacado{La siguiente comparación debe igualar la respuesta y la ganancia efectivas}
+\fuente{Fuente: diagnóstico de filtros, archivos decodificados y documentación de la implementación histórica.}
+\apunte{El diagnóstico del filtro aislado no equivale a una medición del video completo. Las frecuencias estimadas de las 33 mediciones permanecen entre 1.999656 y 2.000271 Hz. Los ajustes posteriores de Tesis3 no se aplican retrospectivamente a estas salidas.}
+\end{frame}
+
+\section{Software y verificación actual}
+\begin{frame}[label=gui]{Tesis3 integra procesamiento y registro de corridas}
+\begin{columns}[T,onlytextwidth]
+\column{.66\textwidth}
+\figura{interfaz_procesamiento.png}{10.6cm}
+\column{.30\textwidth}
+\encabezado{Dos interfaces}
+Filtros y Evaluación comparten el procesamiento.
+\par\vspace{4mm}
+La interfaz de Evaluación incorpora el registro de tiempo y recursos.
+\par\vspace{4mm}
+Permiten configurar familias, filtros, pirámides y región de interés.
+\end{columns}
+\fuente{Fuente: captura guardada de Tesis3. La interfaz se muestra sin video cargado.}
+\apunte{Ruta: Tesis3/documentacion/previews/Evaluacion_interfaz.png. El menú disponible no demuestra la eficacia de cada algoritmo. Iniciar ambas interfaces desde Tesis3/iniciar_tesis3.m.}
+\end{frame}
+
+\begin{frame}[label=complementos]{Los complementos amplían el catálogo experimental}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\linewidth}{@{}p{4.8cm}XX@{}}
+\toprule
+Opción de Tesis3 & Función buscada & Estado de la evidencia \\
+\midrule
+PVM + GDGIF & Suavizado guiado preservando estructura & Prueba separada con 150 cuadros \\
+BVMF & Separación bilateral de variaciones & Ruta de procesamiento verificada \\
+Jerk-Aware & Selección de variaciones temporales & Ruta de procesamiento verificada \\
+Handheld/RGOMP & Tratamiento del movimiento dominante & Ruta de procesamiento verificada \\
+\bottomrule
+\end{tabularx}
+\par\vspace{5mm}
+\normalsize Son implementaciones adaptadas, con decisiones discretas documentadas. Su eficacia requiere experimentos comparativos específicos.
+\fuente{Fuente: catálogo de métodos y registro de validación de Tesis3, versión 2026.11-classical.}
+\apunte{No denominarlas reproducciones exactas de los artículos. La prueba corta verifica ejecución y conservación de cuadros, no robustez frente a todos los escenarios de movimiento grande.}
+\end{frame}
+
+\begin{frame}[label=evaluador]{El evaluador analiza las salidas de forma independiente}
+\begin{columns}[T,onlytextwidth]
+\column{.66\textwidth}
+\figura{interfaz_evaluador.png}{10.6cm}
+\column{.30\textwidth}
+\begin{itemize}
+\item Registro axial con signo y ROI común
+\item FFT con ventana Hann y ajuste sinusoidal
+\item Ganancia, fase y diagnósticos
+\item Referencia ideal opcional
+\item CSV, MAT, JSON y siete familias de figuras
+\end{itemize}
+\end{columns}
+\fuente{Fuente: documentación y captura guardada del programa evaluar\_videos de Tesis3.}
+\apunte{El evaluador no aplica la magnificación: recibe la entrada y los videos ya procesados. Presupone traslación local en el registro axial. Las métricas frente a una referencia solo son interpretables si esa referencia es independiente y adecuada.}
+\end{frame}
+
+\begin{frame}[label=verificacion]{Una señal analítica verifica el evaluador}
+\begin{columns}[T,onlytextwidth]
+\column{.62\textwidth}
+\figura{evaluador_senales.png}{10.4cm}
+\column{.34\textwidth}
+\encabezado{Caso de referencia}
+Entrada: 0.4 px y 2 Hz.\par
+Salida ideal: 2 px, ganancia 5.
+\par\vspace{4mm}
+\encabezado{Estimación obtenida}
+Amplitud: 1.9989 px\par
+Ganancia: 4.9790\par
+Frecuencia: 2.000005 Hz
+\end{columns}
+\fuente{Fuente: CSV y gráfica de verificación de Tesis3. Salida generada analíticamente, ajena a un algoritmo de magnificación.}
+\apunte{La prueba utiliza 150 cuadros a 30 Hz y resolución espectral de 0.2 Hz. Los errores nulos y SSIM=1 del CSV surgen al comparar la salida ideal consigo misma. Tiempo, FPS y RAM no están medidos en este ejemplo.}
+\end{frame}
+
+\begin{frame}[label=tests]{Las pruebas actuales verifican consistencia numérica}
+\begin{columns}[T,onlytextwidth]
+\column{.51\textwidth}
+\encabezado{Registro documentado el 29/11/2026}
+\begin{itemize}
+\item Ocho rutas conservan 30 cuadros de $64\times64$
+\item EVM incluye un control con $\alpha=0$
+\item Registro de $\pm0.35$ px con error menor de 0.05 px en la prueba
+\item Rechazo de ROI plana y ajuste ambiguo
+\end{itemize}
+\column{.44\textwidth}
+\encabezado{Comprobaciones adicionales}
+\begin{itemize}
+\item Máscara FFT, FIR e IIR
+\item Cuatro tipos de pirámide
+\item Metadatos y exportación de figuras
+\item Construcción de interfaces
+\end{itemize}
+\end{columns}
+\fuente{Fuente: registro VALIDACION de Tesis3 y scripts de prueba, MATLAB R2024a. Pruebas documentadas, sin reejecución para esta presentación.}
+\apunte{El clip corto comprueba funcionamiento y conservación de cuadros. No constituye un barrido de ganancia ni una validación perceptual o con videos reales. La prueba GDGIF larga tiene 150 cuadros de 128 por 96.}
+\end{frame}
+
+\section{Evaluación prevista y cierre}
+\begin{frame}[label=percepcion]{La evaluación subjetiva está diseñada y pendiente}
+\begin{columns}[T,onlytextwidth]
+\column{.51\textwidth}
+\encabezado{Estímulos previstos}
+Seis contenidos originales: tres sintéticos y tres reales.
+\par\vspace{3mm}
+Una variante calibrada por familia produce 18 videos procesados.
+\par\vspace{3mm}
+Objetivo: 35 evaluaciones válidas, después de un piloto de 8--12 participantes.
+\column{.44\textwidth}
+\encabezado{Métodos propuestos}
+\begin{itemize}
+\item ACR: claridad, naturalidad y estabilidad
+\item DSIS: alteraciones frente al original
+\item Comparación por parejas entre familias
+\end{itemize}
+\par\vspace{3mm}
+Análisis de medias, dispersión e intervalos de confianza.
+\end{columns}
+\fuente{Fuente: protocolo subjetivo de la tesis, orientado por UIT-R BT.500-13 y UIT-T P.913 \cite{BT50013,P9132021}.}
+\apunte{Aún no hay observadores ni respuestas recogidas acreditadas. Explicar que el aumento intencional del movimiento no debe calificarse automáticamente como degradación. La evaluación remota incorpora variabilidad de pantalla y entorno.}
+\end{frame}
+
+\begin{frame}[label=siguientes]{Próximos experimentos y criterios de comparación}
+\begin{enumerate}
+\item Adquirir videos reales con parámetros y referencia de movimiento documentados
+\item Calibrar banda efectiva y ganancia observada por familia
+\item Evaluar ruido, amplitudes y movimientos de cámara con controles
+\item Repetir corridas para comparar tiempo, recursos y variabilidad
+\item Ejecutar el piloto y la evaluación perceptual
+\end{enumerate}
+\par\vspace{4mm}
+Las mediciones en milímetros requieren una referencia métrica válida. El desempeño en tiempo real necesita comprobar causalidad y latencia.
+\fuente{Fuente: alcance de la tesis y limitaciones del protocolo actual.}
+\apunte{Proponer una calibración separada del segmento utilizado para la comparación final. La memoria, la lectura y la escritura deben delimitarse antes de comparar tiempos. No extrapolar el ensayo de 2 Hz a vibraciones de cualquier frecuencia.}
+\end{frame}
+
+\begin{frame}[label=cierre]{Qué demuestra el trabajo disponible}
+\begin{itemize}
+\item La cadena temporal y espacial condiciona la ganancia medida, incluso con un mismo $\alpha$
+\item Los controles y el análisis del perfil revelan efectos que la inspección visual aislada puede ocultar
+\item Tesis3 dispone de procesamiento, evaluación independiente y pruebas de consistencia documentadas
+\item La comparación calibrada con videos reales y la evaluación subjetiva siguen pendientes
+\end{itemize}
+\par\vspace{6mm}
+\destacado{La siguiente etapa debe comparar calidad a magnificación efectiva equivalente}
+\fuente{Síntesis de los resultados iniciales y del estado de validación actual.}
+\apunte{Cerrar con el resultado metodológico y los próximos experimentos. La evidencia no permite establecer un ganador universal ni atribuir precisión física absoluta al video magnificado.}
+\end{frame}
+
+\appendix
+\section{Anexo técnico}
+\begin{frame}[label=anexo_valores]{Anexo: ganancias medidas del ensayo inicial}
+\input{graficas/tabla_ganancias}
+\par\vspace{3mm}
+En las traslaciones se mide desplazamiento equivalente. En el círculo se mide modulación de intensidad central.
+\fuente{Fuente: 21 salidas amplificadas del ensayo inicial. Ganancias adimensionales respecto a cada entrada decodificada.}
+\apunte{Tabla de consulta durante preguntas. Los valores no deben mezclarse con resultados de 2026.11-classical sin repetir la configuración.}
+\end{frame}
+
+\begin{frame}[label=anexo_pvm]{Anexo: inspección de una subbanda PVM}
+\figura{etapas_pvm.pdf}{11.1cm}
+\fuente{Fuente: inspección archivada de la barra, banda 6 y $t\approx2.133$ s. El último mapa representa una banda modificada, no el cuadro reconstruido.}
+\apunte{Usar esta figura para explicar amplitud, fase de referencia, filtro temporal y suavizado ponderado. No identificar el cambio de intensidad de un mapa de fase con movimiento real en píxeles.}
+\end{frame}
+
+\begin{frame}[allowframebreaks,label=referencias]{Referencias científicas}
+\fontsize{12}{15}\selectfont
+\bibliographystyle{unsrt}
+\bibliography{bibliografia}
+\end{frame}
+\end{document}

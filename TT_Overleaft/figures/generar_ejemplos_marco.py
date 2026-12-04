@@ -115,8 +115,8 @@ fig, axs = plt.subplots(2, 3, figsize=(7.0, 6.7), layout='constrained')
 for ax, data, title in zip(axs.flat,
                          [realband, response(filters[0]), response(quad0),
                           response(filters[2]), R1, R2],
-                         ['Banda real $B_1$', 'Orientable: $C_{1,0°}$', 'Cuadratura: $Q_{1,0°}$',
-                          'Orientable: $C_{1,90°}$', 'Riesz ideal: $R_{1,1}$', 'Riesz ideal: $R_{2,1}$']):
+                         ['Banda real $D_1$', 'Orientable $C_{1,1}$ (0°)', 'Cuadratura $Q_{1,1}$ (0°)',
+                          'Orientable $C_{1,3}$ (90°)', 'Riesz ideal: $R_{1,1}$', 'Riesz ideal: $R_{2,1}$']):
     limit=show(ax, data, title)
     ax.set_xlabel(f'Contraste: ±{limit:.3f}')
 save(fig, 'ejemplo_orientable_riesz')
@@ -156,7 +156,7 @@ ax.plot(x, ref, color='.6', lw=1, label='Referencia sin movimiento')
 ax.plot(x, input_signal, color='#1665a3', lw=1.5, label='Entrada: desplazamiento 0.2 px')
 ax.plot(x, target, color='#b3261e', lw=1.5, label='Objetivo: desplazamiento 1.0 px')
 ax.plot(x, linear, '--', color='#167a49', lw=1.2, label='Aproximación euleriana lineal')
-ax.set(xlabel='Posición x (píxeles)', ylabel='Señal f(x)', xlim=(0, 32), ylim=(-1.2, 1.2))
+ax.set(xlabel='Posición x (píxeles)', ylabel='Intensidad relativa', xlim=(0, 32), ylim=(-1.2, 1.2))
 ax.legend(loc='lower center', bbox_to_anchor=(.5, 1.02), fontsize=8, ncols=2)
 ax.grid(alpha=.15)
 ax=axs[1]

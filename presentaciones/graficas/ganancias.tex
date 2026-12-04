@@ -1,0 +1,9 @@
+\centering
+\begin{tikzpicture}
+\begin{axis}[avance,ybar,ymax=18.5,ylabel={Ganancia de desplazamiento},legend entries={Barra horizontal,Rectángulo vertical}]
+\addplot[fill=azul,draw=azul] table[x=pos,y=barra]{datos/ganancias.dat};
+\addplot[fill=naranja,draw=naranja] table[x=pos,y=rectangulo]{datos/ganancias.dat};
+\draw[densely dashed,gris,thick] (axis cs:.5,16)--(axis cs:7.5,16);
+\node[anchor=south east,font=\fontsize{12}{15}\selectfont,text=gris] at (axis cs:7.35,16.2) {$1+\alpha=16$ ideal};
+\end{axis}
+\end{tikzpicture}

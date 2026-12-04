@@ -1,0 +1,91 @@
+{
+  "fecha_corte": "2026-12-02",
+  "evidencia": [
+    {
+      "origen": "TT_Overleaft/logos/Logo UCUENCA.png",
+      "copia": "figuras/logo_ucuenca.png",
+      "sha256": "40c449f7cb99021be6ba30b85ccdb4557424194bae8c9713eff9d09e42280ca0"
+    },
+    {
+      "origen": "TT_Overleaft/figures/ejemplo_gaussiana_laplaciana.pdf",
+      "copia": "figuras/piramides_gaussiana_laplaciana.pdf",
+      "sha256": "4ff9b36d0a5061d675c52f578f34ba08e1a60f0e59c39659d462bf6b1e2300ef"
+    },
+    {
+      "origen": "TT_Overleaft/figures/ejemplo_orientable_riesz.pdf",
+      "copia": "figuras/orientable_riesz.pdf",
+      "sha256": "bef55e0a303f8985290acaf7969127cd2da3e973ce748882df32cf79de52ecfa"
+    },
+    {
+      "origen": "TT_Overleaft/figures/articulos/evm_wu2012_fig2.pdf",
+      "copia": "figuras/evm_original.pdf",
+      "sha256": "611a23617765382db01040e0dbb3f4462463063383548ae1b52db70e168d191a"
+    },
+    {
+      "origen": "TT_Overleaft/figures/articulos/pvm_wadhwa2013_fig2.pdf",
+      "copia": "figuras/pvm_original.pdf",
+      "sha256": "6dc0b23b6ac9c13561086413de4c952b6410008b597109a68b8e5edcad60faa1"
+    },
+    {
+      "origen": "TT_Overleaft/figures/articulos/riesz_wadhwa2014_fig2.pdf",
+      "copia": "figuras/riesz_original.pdf",
+      "sha256": "04e6e8afeafd2142eadecbaffbd5587eeeecde6206486fac42f46f86c0ba833c"
+    },
+    {
+      "origen": "Tesis3/documentacion/previews/Evaluacion_interfaz.png",
+      "copia": "figuras/interfaz_procesamiento.png",
+      "sha256": "118b2c5737a6387a612dff053c699500066e423eccd9d241d9e7c90410f32569"
+    },
+    {
+      "origen": "Tesis3/documentacion/previews/evaluador_interfaz.png",
+      "copia": "figuras/interfaz_evaluador.png",
+      "sha256": "edd9263949baac35b61c76eb22ce9de87e1b62692b78eb2066d3e1971e1fa986"
+    },
+    {
+      "origen": "Tesis3/documentacion/previews/ejemplo_senales.png",
+      "copia": "figuras/evaluador_senales.png",
+      "sha256": "7bb5027dc143125ede9e1d2eb67d0f6b3279601a90d68e07b9597b9c37a6c2a2"
+    },
+    {
+      "origen": "Tesis3/documentacion/previews/ejemplo_espectros.png",
+      "copia": "figuras/evaluador_espectros.png",
+      "sha256": "6fc9032a51f6b8f0a5773396cc352ad99bde8933f3bf2968c94a568d53f7c2e4"
+    },
+    {
+      "origen": "Desarrollo/figuras/etapas_pvm_video1.pdf",
+      "copia": "figuras/etapas_pvm.pdf",
+      "sha256": "188458bbff60d468ce3e617f25595b55fe2780aba26bc625cf9bcd35c5678175"
+    },
+    {
+      "origen": "Desarrollo/datos/metricas.csv",
+      "copia": "datos/metricas_historicas.csv",
+      "sha256": "32a778bbc6c4ec1979c57dfb096054c34e3d451002dbf89909ae7ab0a6b8f30f"
+    },
+    {
+      "origen": "Desarrollo/datos/respuesta_filtros.csv",
+      "copia": "datos/respuesta_filtros_historica.csv",
+      "sha256": "f4e73cb56a432129f9dfc2885839dd7f715151b381553b110b11196959021d42"
+    },
+    {
+      "origen": "Tesis3/documentacion/previews/verificacion_sintetica.csv",
+      "copia": "datos/verificacion_evaluador.csv",
+      "sha256": "cdf52e0f8343ebe189d07cea34437e51b6f4f8d46c614796ee4654223d77eb8f"
+    }
+  ],
+  "bib_origen": "TT_Overleaft/Bibliografia.bib",
+  "claves_bibliograficas": [
+    "BT50013",
+    "P9132021",
+    "burt1983laplacian",
+    "elgharib2015video",
+    "liu2005motion",
+    "simoncelli1995steerable",
+    "takeda2018jerk",
+    "takeda2022bilateral",
+    "wadhwa2013phase",
+    "wadhwa2014riesz",
+    "wu2012eulerian",
+    "zhang2017acceleration"
+  ],
+  "ensayos_matlab_repetidos_para_presentacion": false
+}

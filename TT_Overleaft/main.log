@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.10.20)  30 NOV 2026 14:00
+This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.10.20)  1 DEC 2026 23:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1875,6 +1875,8 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [46]
+File: figures/ejemplo_gaussiana_laplaciana.pdf Graphic file (type pdf)
+<use figures/ejemplo_gaussiana_laplaciana.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [47]
@@ -1884,8 +1886,6 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [49]
-File: figures/ejemplo_gaussiana_laplaciana.pdf Graphic file (type pdf)
-<use figures/ejemplo_gaussiana_laplaciana.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
 
@@ -1902,6 +1902,8 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [54]
+File: figures/articulos/riesz_wadhwa2014_fig2.pdf Graphic file (type pdf)
+<use figures/articulos/riesz_wadhwa2014_fig2.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [55]
@@ -1911,8 +1913,6 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [57]
-File: figures/articulos/riesz_wadhwa2014_fig2.pdf Graphic file (type pdf)
-<use figures/articulos/riesz_wadhwa2014_fig2.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [58]
@@ -1922,19 +1922,19 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [60]
+File: figures/ejemplo_orientable_riesz.pdf Graphic file (type pdf)
+<use figures/ejemplo_orientable_riesz.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [61]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [62]
+File: figures/ejemplo_nucleos_piramides.pdf Graphic file (type pdf)
+<use figures/ejemplo_nucleos_piramides.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [63]
-File: figures/ejemplo_orientable_riesz.pdf Graphic file (type pdf)
-<use figures/ejemplo_orientable_riesz.pdf>
-File: figures/ejemplo_nucleos_piramides.pdf Graphic file (type pdf)
-<use figures/ejemplo_nucleos_piramides.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [64]
@@ -1945,22 +1945,22 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [66]
+File: figures/articulos/evm_wu2012_fig2.pdf Graphic file (type pdf)
+<use figures/articulos/evm_wu2012_fig2.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [67]
+File: figures/ejemplo_magnificacion_1d.pdf Graphic file (type pdf)
+<use figures/ejemplo_magnificacion_1d.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [68]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [69]
-File: figures/articulos/evm_wu2012_fig2.pdf Graphic file (type pdf)
-<use figures/articulos/evm_wu2012_fig2.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [70]
-File: figures/ejemplo_magnificacion_1d.pdf Graphic file (type pdf)
-<use figures/ejemplo_magnificacion_1d.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [71]
@@ -1979,72 +1979,72 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [76]
+File: figures/articulos/pvm_wadhwa2013_fig2.pdf Graphic file (type pdf)
+<use figures/articulos/pvm_wadhwa2013_fig2.pdf>
+)
+(sections/03_EstadoDelArte.tex
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [77]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [78]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [79]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
-
-[80]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [81]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [82]
-File: figures/articulos/pvm_wadhwa2013_fig2.pdf Graphic file (type pdf)
-<use figures/articulos/pvm_wadhwa2013_fig2.pdf>
-) (sections/03_EstadoDelArte.tex
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [83]
 Capítulo 3.
 File: logos/dspace.png Graphic file (type bmp)
 <logos/dspace.png>
-[84
+[79
 
 ]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
+ [80]
+File: logos/Logo UCUENCA.png Graphic file (type bmp)
+<logos/Logo UCUENCA.png>
+ [81]
+File: figures/articulos/dvmag_concepto_propio.pdf Graphic file (type pdf)
+<use figures/articulos/dvmag_concepto_propio.pdf>
+File: logos/Logo UCUENCA.png Graphic file (type bmp)
+<logos/Logo UCUENCA.png>
+ [82]
+File: logos/Logo UCUENCA.png Graphic file (type bmp)
+<logos/Logo UCUENCA.png>
+ [83]
+File: figures/articulos/aceleracion_concepto_propio.pdf Graphic file (type pdf)
+
+<use figures/articulos/aceleracion_concepto_propio.pdf>
+File: logos/Logo UCUENCA.png Graphic file (type bmp)
+<logos/Logo UCUENCA.png>
+ [84]
+File: figures/articulos/takeda2018_jerk_ilustracion_propia.pdf Graphic file (ty
+pe pdf)
+<use figures/articulos/takeda2018_jerk_ilustracion_propia.pdf>
+File: logos/Logo UCUENCA.png Graphic file (type bmp)
+<logos/Logo UCUENCA.png>
  [85]
+File: figures/articulos/takeda2019_fa_ilustracion_propia.pdf Graphic file (type
+ pdf)
+<use figures/articulos/takeda2019_fa_ilustracion_propia.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [86]
-File: figures/articulos/dvmag_concepto_propio.pdf Graphic file (type pdf)
-<use figures/articulos/dvmag_concepto_propio.pdf>
+File: figures/articulos/takeda2022_bvmf_esquema_propio.pdf Graphic file (type p
+df)
+<use figures/articulos/takeda2022_bvmf_esquema_propio.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [87]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [88]
-File: figures/articulos/aceleracion_concepto_propio.pdf Graphic file (type pdf)
-
-<use figures/articulos/aceleracion_concepto_propio.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [89]
-File: figures/articulos/takeda2018_jerk_ilustracion_propia.pdf Graphic file (ty
-pe pdf)
-<use figures/articulos/takeda2018_jerk_ilustracion_propia.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [90]
-File: figures/articulos/takeda2019_fa_ilustracion_propia.pdf Graphic file (type
- pdf)
-<use figures/articulos/takeda2019_fa_ilustracion_propia.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [91]
-File: figures/articulos/takeda2022_bvmf_esquema_propio.pdf Graphic file (type p
-df)
-<use figures/articulos/takeda2022_bvmf_esquema_propio.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [92]
@@ -2053,10 +2053,19 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
  [93]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [94]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [95]
+
+[94]) (sections/03_Capitulo3_Metodologia.tex
+Capítulo 4.
+(sections/Metodologia/borrador_metodologia.tex
+File: logos/dspace.png Graphic file (type bmp)
+<logos/dspace.png>
+ [95
+
+
+
+
+
+]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [96]
@@ -2066,21 +2075,15 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [98]
+LaTeX Font Info:    Font shape `TU/LatinModernMono(1)/m/n' will be
+(Font)              scaled to size 9.85492pt on input line 93.
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
-
-[99]) (sections/03_Capitulo3_Metodologia.tex
-Capítulo 4.
-(sections/Metodologia/borrador_metodologia.tex
-File: logos/dspace.png Graphic file (type bmp)
-<logos/dspace.png>
- [100
-
-
-
-
-
-]
+ [99])
+(sections/Metodologia/filtros_complementarios_tesis3.tex
+File: logos/Logo UCUENCA.png Graphic file (type bmp)
+<logos/Logo UCUENCA.png>
+ [100]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [101]
@@ -2089,42 +2092,39 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
  [102]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [103]
-LaTeX Font Info:    Font shape `TU/LatinModernMono(1)/m/n' will be
-(Font)              scaled to size 9.85492pt on input line 93.
+
+[103]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [104])
-(sections/Metodologia/filtros_complementarios_tesis3.tex
+ [104]) (sections/Metodologia/programa_evaluacion_graficas.tex
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [105]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [106]
+
+[106]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [107]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
-
-[108]
+ [108])
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [109]) (sections/Metodologia/programa_evaluacion_graficas.tex
+ [109]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [110]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
-
-[111]
+ [111]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [112]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [113])
+ [113]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [114]
@@ -2139,54 +2139,39 @@ File: logos/Logo UCUENCA.png Graphic file (type bmp)
  [117]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [118]
+
+[118]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [119]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [120]
+ [120]) (sections/04_Desarrollo.tex
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
  [121]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [122]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
-
-[123]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [124]
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [125]) (sections/04_Desarrollo.tex
-File: logos/Logo UCUENCA.png Graphic file (type bmp)
-<logos/Logo UCUENCA.png>
- [126]
 Capítulo 5.
 (sections/Desarrollo/borrador_desarrollo.tex
 File: logos/dspace.png Graphic file (type bmp)
 <logos/dspace.png>
- [127
+ [122
 
 ]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [128]
+ [123]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [129]
+ [124]
 (sections/Desarrollo/tabla_respuesta_temporal.tex)
 File: figures/desarrollo/respuesta_temporal.pdf Graphic file (type pdf)
 <use figures/desarrollo/respuesta_temporal.pdf>
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [130]
+ [125]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [131]
+ [126]
 File: figures/desarrollo/etapas_pvm_video1.pdf Graphic file (type pdf)
 <use figures/desarrollo/etapas_pvm_video1.pdf>
 File: figures/desarrollo/series_etapas_pvm_video1.pdf Graphic file (type pdf)
@@ -2195,13 +2180,13 @@ File: figures/desarrollo/series_etapas_pvm_video1.pdf Graphic file (type pdf)
 (sections/Desarrollo/tablas_mediciones.tex
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [132])
+ [127])
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [133]
+ [128]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [134]
+ [129]
 File: figures/desarrollo/comparacion_video1.pdf Graphic file (type pdf)
 <use figures/desarrollo/comparacion_video1.pdf>
 File: figures/desarrollo/comparacion_video2.pdf Graphic file (type pdf)
@@ -2212,46 +2197,46 @@ File: figures/desarrollo/comparacion_video3.pdf Graphic file (type pdf)
 (sections/Desarrollo/tabla_controles.tex
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [135]
+ [130]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [136])))
+ [131])))
 (sections/04_Capitulo4_Resultados.tex
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [137]
+ [132]
 Capítulo 6.
 ) (sections/05_Capitulo5_Conclusiones.tex
 File: logos/dspace.png Graphic file (type bmp)
 <logos/dspace.png>
- [138
+ [133
 
 ]
 Capítulo 7.
 Excluding 'comment' comment.)
 File: logos/dspace.png Graphic file (type bmp)
 <logos/dspace.png>
- [139
+ [134
 
 ] (main.bbl
 File: logos/dspace.png Graphic file (type bmp)
 <logos/dspace.png>
- [140
+ [135
 
 
 ]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [141]
+ [136]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [142]
+ [137]
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [143])
+ [138])
 File: logos/Logo UCUENCA.png Graphic file (type bmp)
 <logos/Logo UCUENCA.png>
- [144]
+ [139]
 (main.aux
 LaTeX Info: Redefining \. on input line 11.
 LaTeX Info: Redefining \% on input line 11.
@@ -2261,15 +2246,15 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: F6782E0E239A27448EAFD7C21893F8A9;33055.
+(rerunfilecheck)             Checksum: 26F224458460C79640C4F03B2DB01B83;32732.
  ) 
 Here is how much of TeX's memory you used:
- 46812 strings out of 402987
- 937130 string characters out of 5448523
- 1551897 words of memory out of 5000000
- 74808 multiletter control sequences out of 15000+600000
- 639103 words of font info for 127 fonts, out of 8000000 for 9000
+ 46826 strings out of 402987
+ 937256 string characters out of 5448523
+ 1552480 words of memory out of 5000000
+ 74816 multiletter control sequences out of 15000+600000
+ 641860 words of font info for 136 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  88i,19n,120p,2495b,966s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (144 pages).
+Output written on main.pdf (139 pages).

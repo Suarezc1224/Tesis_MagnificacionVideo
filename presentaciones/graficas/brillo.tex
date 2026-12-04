@@ -1,0 +1,7 @@
+\centering
+\begin{tikzpicture}
+\begin{axis}[avance,ybar,ymax=13,ylabel={Ganancia de intensidad central},bar width=19pt,xticklabel style={rotate=25,anchor=east},nodes near coords,nodes near coords style={font=\fontsize{12}{14}\selectfont,/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[fill=turquesa,draw=turquesa] table[x=pos,y=brillo]{datos/ganancias.dat};
+\draw[densely dashed,gris] (axis cs:.5,1)--(axis cs:7.5,1);
+\end{axis}
+\end{tikzpicture}

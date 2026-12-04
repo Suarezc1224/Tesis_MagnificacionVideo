@@ -1,0 +1,2 @@
+Video,Amplitude,Gain,TargetGain,FrequencyHz,PhaseDegrees,RMSEReference,SNRReferenceDB,AmplitudeErrorPercent,FrequencyErrorHz,FrameRMSE,SSIM,SNRFitDB,THDPercent,ClippedPercent,RegistrationRMSE,AtLimitPercent,FramesCompared,ProcessingSeconds,FPSProcessing,RAMPeakMB,ProcessingRatio
+ideal_ganancia5,1.99888047660417,4.97900398200326,5,2.00000504874033,0.000646853572999946,0,Inf,0,0,0,1,58.0619529522092,0.0458418539831185,0,0.00135776185239181,0,150,NaN,NaN,NaN,NaN
