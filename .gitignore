@@ -1,5 +1,50 @@
+# Solo estas cuatro carpetas y este archivo se versionan desde la raiz.
+/*
+!/.gitignore
+!/AlgorritmoVM/
+!/Referencias/
+!/TT_Overleaft/
+!/Reportes/
 
+# Colecciones de videos y carpetas de salida
 Data/
-/output/
-Evaluacion_Videos
+Evaluacion_Videos/
 FOLDERS/
+[Vv]ideos/
+EVM_results/
+Phase_results/
+Riesz_results/
+
+# Videos sueltos en carpetas que tambien contienen codigo o documentacion
+*.[aA][vV][iI]
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[wW][mM][vV]
+*.[mM][kK][vV]
+*.[mM][pP][gG]
+*.[mM][pP][eE][gG]
+*.[wW][eE][bB][mM]
+*.[mM][tT][sS]
+*.[mM]2[tT][sS]
+
+# Temporales de Python y de compilacion de la tesis
+__pycache__/
+*.pyc
+/TT_Overleaft/**/*.tmp
+/TT_Overleaft/**/*.synctex*
+/TT_Overleaft/**/*.aux
+/TT_Overleaft/**/*.blg
+/TT_Overleaft/**/*.glo
+/TT_Overleaft/**/*.lof
+/TT_Overleaft/**/*.log
+/TT_Overleaft/**/*.lot
+/TT_Overleaft/**/*.out
+/TT_Overleaft/**/*.toc
+
+# Contexto, habilidades y configuracion local de Codex
+Codex/
+.codex/
+.agents/
+AGENTS.md
+AGENTS.override.md

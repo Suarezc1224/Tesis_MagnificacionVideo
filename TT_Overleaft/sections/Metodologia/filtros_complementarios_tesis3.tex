@@ -1,156 +1,122 @@
-\section{Especificación de los filtros y variantes complementarias de Tesis3}
+\section{Configuración de los filtros y algoritmos complementarios}
 \label{sec:met_filtros_extras_tesis3}
 
-Esta sección documenta la ampliación instrumental del programa \texttt{Tesis3}; las corridas de la caracterización inicial, descritas en la Tabla~\ref{tab:met_matriz_variantes}, conservan su configuración archivada. La disponibilidad de una opción en la interfaz no demuestra su eficacia experimental: las variantes complementarias se contrastarán con su control original, sin sustituir la comparación principal entre EVM, PVM y Riesz. Todas las operaciones descritas emplean procesamiento clásico de imágenes y señales, sin modelos entrenados.
+Esta sección explica cómo se seleccionan los filtros y cómo se evaluarán los algoritmos complementarios. La comparación principal comprende EVM, PVM y Riesz; las opciones adicionales se analizarán por separado y con un algoritmo de referencia. Su disponibilidad permite utilizarlas, pero no demuestra que mejoren los resultados en todas las escenas.
 
-\subsection{Simbología y correspondencia con el marco teórico}
+\subsection{Criterios comunes de configuración}
 
-Se mantienen $\mathbf{x}=(x,y)$, el nivel espacial $s$, la orientación $\theta$, la intensidad $I$, la banda laplaciana $L_s$, el coeficiente complejo $S_{s,\theta}=A_{s,\theta}\exp(j\phi_{s,\theta})$ y la ganancia adicional $\alpha$, definidos en el capítulo~\ref{cap:MarcoTeorico}. El índice discreto $n$ corresponde al cuadro original y $t_n=n/f_s$, donde $f_s$ es la frecuencia real de captura. La frecuencia temporal angular normalizada es $\Omega=2\pi f/f_s$, en radianes por cuadro, de acuerdo con la ecuación~\eqref{eq:filtrado_frecuencia_euleriano}; $\Omega$ se distingue de las frecuencias espaciales utilizadas en la relación fase--desplazamiento de la ecuación~\eqref{eq:piramides_fase_proyeccion}.
+Antes de procesar un video se indicarán la frecuencia real de captura, la banda temporal y la ganancia adicional. El Marco teórico describe el significado de estos parámetros; aquí interesa aplicarlos de forma consistente y registrar los valores utilizados en cada algoritmo.
 
-Para expresar los filtros con una misma notación se utiliza $q[n]$: en EVM representa $L_s(\mathbf{x},n)$ y, en fase, una trayectoria de fase desenvuelta respecto del primer cuadro, $\psi_{s,\theta}(\mathbf{x},n)=\operatorname{unwrap}_n\phi_{s,\theta}(\mathbf{x},n)-\phi_{s,\theta}(\mathbf{x},0)$. Su salida filtrada se incorpora como $\alpha B_s$ o $\alpha\Delta\phi_{s,\theta}$, según las ecuaciones~\eqref{eq:banda_euleriana_amplificada} y~\eqref{eq:fase_steerable_magnificada}. Por tanto, $1+\alpha$ expresa la ganancia geométrica ideal en banda; la ganancia observada también depende de la respuesta temporal, la escala y la reconstrucción.
+La banda selecciona qué oscilaciones se conservarán. Por ejemplo, un intervalo de 1 a 3~Hz permite analizar una vibración de 2~Hz, aunque también puede incluir otras variaciones presentes en ese rango. Su límite superior debe ser menor que la mitad de la frecuencia de captura; además, se comprobará la respuesta efectiva, puesto que dos filtros con los mismos límites declarados pueden producir distinta atenuación y desfase.
 
-Las frecuencias de diseño cumplen $0<f_1<f_2<f_s/2$. En \texttt{butter} y \texttt{fir1} el argumento digital se normaliza respecto de Nyquist, $W_i=2f_i/f_s$, mientras que las funciones internas de fase reciben $f_i/f_s$ y realizan dicha conversión dentro del filtro \cite{mathworksButter,mathworksFir1}. Esta convención se registra junto con la versión del código.
+Las frecuencias se introducirán en hercios y se convertirán al formato que requiere cada filtro. Las funciones de diseño de MATLAB utilizan frecuencias normalizadas respecto al límite de Nyquist \cite{mathworksButter,mathworksFir1}; por ello, esa conversión se verificará antes de comparar algoritmos. En EVM, los parámetros IIR $r_1$ y $r_2$ son coeficientes del filtro y no frecuencias en hercios.
 
-\subsection{Filtro ideal mediante transformada discreta de Fourier}
+\subsection{Selección e interpretación de los filtros temporales}
 
-Para un bloque de $N$ cuadros, se define $\widetilde f_k=(f_s/N)\min(k,N-k)$, con $k=0,\ldots,N-1$. La máscara y la salida son
+La Tabla~\ref{tab:met_filtros_interpretacion} resume la operación de cada opción y la comprobación que requiere. La selección dependerá de la banda de interés, del retraso admisible y de si se procesa el video completo o cuadro por cuadro.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Interpretación de los filtros temporales utilizados en la comparación.}
+\label{tab:met_filtros_interpretacion}
+\begin{tabularx}{\linewidth}{@{}p{0.21\linewidth}XX@{}}
+\toprule
+Filtro & Qué realiza & Qué se comprobará \\
+\midrule
+Ideal por Fourier & Conserva las frecuencias de la banda y reconstruye la señal. & Amplitud, alineación y alteraciones en los extremos del video. \\
+Diferencia de Butterworth & Resta dos señales suavizadas con distintos cortes. & Banda efectiva, desfase y comportamiento al inicio. \\
+IIR exponencial & Actualiza suavizados utilizando cuadros anteriores y calcula su diferencia. & Relación entre coeficientes, banda seleccionada y respuesta obtenida. \\
+Butterworth de Riesz & Aplica un pasa banda a las variaciones de fase acumuladas. & Ganancia y desfase, sin asumir equivalencia con la diferencia de Butterworth. \\
+FIR con ventana Hamming & Combina un conjunto finito de muestras mediante pesos simétricos. & Simetría, respuesta en banda y tratamiento de los extremos. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En el filtro ideal se conservarán las componentes positivas y negativas correspondientes a la banda para mantener correctamente una señal real. El procesamiento considera el bloque como periódico, por lo que una discontinuidad entre su inicio y final puede introducir oscilaciones artificiales \cite{wu2012eulerian}; así pues, los extremos se inspeccionarán antes de fijar la ventana de medición.
+
+Las diferencias de Butterworth e IIR utilizan estados anteriores y pueden introducir retraso; tampoco garantizan una ganancia igual a uno dentro de toda la banda \cite{wu2012eulerian,wadhwa2013phase,mathworksButter}. Se revisarán primero con una señal conocida y después sobre el video completo. El Butterworth de Riesz es un pasa banda diferente \cite{wadhwa2014riesz}; por tanto, compartir el nombre del filtro no basta para considerar equivalentes los resultados.
+
+El FIR utiliza pesos centrados y extensión circular sobre un bloque completo. Esta realización evita el desfase asociado al centrado del núcleo, pero utiliza cuadros posteriores y corresponde a procesamiento por lotes \cite{wadhwa2013phase,mathworksFir1}; una realización causal requiere estudiar su retardo por separado.
+
+\subsection{Suavizado espacial de la fase}
+
+En PVM y Riesz se suavizan espacialmente las variaciones de fase antes de reconstruir el cuadro. Los vecinos con mayor amplitud local reciben más peso, puesto que las fases de regiones con muy poca señal son menos fiables \cite{wadhwa2013phase,wadhwa2014riesz}; además, se evita dividir por valores prácticamente nulos durante el cálculo.
+
+El tamaño del suavizado se registrará en píxeles de cada subbanda. Se comprobará si reduce fluctuaciones sin borrar detalles ni disminuir excesivamente la magnificación; por ello, su efecto se examinará junto con el desplazamiento medido y el perfil espacial.
+
+\subsection{Filtro guiado del incremento de luminancia en EVM, PVM y Riesz}
+\label{sec:met_guided_filter}
+
+El filtro guiado de He, Sun y Tang estima una señal a partir de su relación lineal local con una imagen guía \cite{he2010guided,he2013guided}. En esta tesis se adopta como complemento espacial de la magnificación. Siguiendo la Tabla~\ref{tab:notacion_marco}, $I(\mathbf{x},t)$ representa la luminancia original, normalizada al intervalo $[0,1]$, en el píxel $\mathbf{x}=(x,y)^{\mathrm T}$ y en el instante de captura $t=t_n=n/f_s$. Para cada método $m\in\{\mathrm{EVM},\mathrm{PVM},\mathrm{Riesz}\}$, $\widehat I_m$ denota la luminancia que produce el algoritmo base antes de la conversión a RGB. La guía es $I$ y la señal que se filtra es el incremento con signo
 \begin{equation}
- H_{\mathrm{id}}[k]=\begin{cases}1,&f_1\leq\widetilde f_k\leq f_2,\\0,&\text{en otro caso},\end{cases}
- \qquad B[n]=\operatorname{Re}\!\left\{\operatorname{IDFT}\left(H_{\mathrm{id}}[k]\operatorname{DFT}\{q[n]\}\right)\right\}.
- \label{eq:met_extra_ideal}
+    p_m(\mathbf{x},t)=\widehat I_m(\mathbf{x},t)-I(\mathbf{x},t).
+    \label{eq:met_gf_incremento}
 \end{equation}
-La máscara incluye ambas mitades conjugadas del espectro para conservar la amplitud de una señal real. La implementación supone extensión periódica del bloque, por lo que se inspeccionarán los extremos y se declarará la ventana temporal de evaluación. Una máscara abrupta puede producir oscilaciones temporales; su selectividad espectral no implica ausencia de artefactos \cite{wu2012eulerian}.
+Así se conserva el signo de los cambios de luminancia, incluidos los oscurecimientos. El origen de $p_m$ depende de la representación utilizada por cada algoritmo.
 
-\subsection{Diferencia de filtros Butterworth e IIR de primer orden}
+\begin{description}
+\item[EVM.] En cada nivel $s$ de la pirámide laplaciana se filtra la banda de luminancia $L_s$ en el tiempo y se obtiene $B_s=\mathcal{B}\{L_s\}$. La contribución que se añade en esa escala es $\alpha_s B_s$, según la ecuación~\eqref{eq:banda_euleriana_amplificada}. Por linealidad de la síntesis, el código obtiene directamente $p_{\mathrm{EVM}}=\mathcal{P}_{L}^{-1}\{\alpha_s B_s\}_{s=0}^{S}$ y lo filtra antes de sumarlo a $I$. Esta operación se aplica a las opciones temporales ideal, Butterworth e IIR. La atenuación de crominancia configurada en EVM se mantiene en sus dos canales de color.
+\item[PVM.] La síntesis de la pirámide orientable produce $\widehat I_{\mathrm{PVM}}=\mathcal{P}_{S}^{-1}\{\widehat S_{s,k}\}$ a partir de los coeficientes de fase modificados de la ecuación~\eqref{eq:reconstruction} y los residuos originales. Una vez combinadas las escalas $s$ y las orientaciones $k$, se resta la luminancia del cuadro original según la ecuación~\eqref{eq:met_gf_incremento}. El filtro opera sobre ese incremento a la resolución de reconstrucción.
+\item[Riesz.] Se filtran temporalmente las componentes orientadas de fase acumulada y se suavizan por escala con pesos dependientes de la amplitud. Las subbandas reales modificadas se interpretan mediante $\widehat D_s=A_s\cos\widehat{\phi}_s$, conforme a la ecuación~\eqref{eq:reconstruccion_subbanda_riesz}. Su síntesis con el residuo produce $\widehat I_{\mathrm{Riesz}}$. En ese punto se calcula $p_{\mathrm{Riesz}}$ y se aplica el filtro guiado. El parámetro $\sigma$ del suavizado de fase se mide en píxeles de la subbanda y el radio $r$ del filtro guiado en píxeles del cuadro reconstruido.
+\end{description}
 
-Para un pasa bajos Butterworth de primer orden con corte $f_c$, la transformación bilineal proporciona
+Para calcular el filtro se fija el instante $t$ y se omite en las expresiones locales. Sea $W_{\mathbf{u}}$ la ventana cuadrada de radio entero $r$ centrada en el píxel $\mathbf{u}$. En los bordes se emplea la intersección de la ventana con el cuadro. La media local de una magnitud $z$ es
 \begin{equation}
- \begin{aligned}
- \kappa_c&=\tan(\pi f_c/f_s),&
- P_c(z)&=\frac{b_{0,c}+b_{1,c}z^{-1}}{1+a_{1,c}z^{-1}},\\
- b_{0,c}=b_{1,c}&=\frac{\kappa_c}{1+\kappa_c},&
- a_{1,c}&=\frac{\kappa_c-1}{\kappa_c+1}.
- \end{aligned}
- \label{eq:met_extra_butter_lp}
+    \langle z\rangle_{\mathbf{u}}=
+    \frac{1}{|W_{\mathbf{u}}|}\sum_{\mathbf{v}\in W_{\mathbf{u}}}z(\mathbf{v}).
 \end{equation}
-En las opciones EVM y PVM de diferencia de Butterworth se calcula
+En cada ventana se aproxima $p_m$ por $a_m I+b_m$. Al minimizar el error cuadrático medio local con la penalización $\varepsilon a_m^2$ se obtienen los coeficientes \cite{he2010guided,he2013guided}
 \begin{equation}
- H_{\mathrm{difB}}(z)=P_{f_2}(z)-P_{f_1}(z),\qquad
- p_c[n]=-a_{1,c}p_c[n-1]+b_{0,c}q[n]+b_{1,c}q[n-1].
- \label{eq:met_extra_butter_diferencia}
+\begin{aligned}
+    a_m(\mathbf{u}) &=
+    \frac{\langle I p_m\rangle_{\mathbf{u}}-
+          \langle I\rangle_{\mathbf{u}}\langle p_m\rangle_{\mathbf{u}}}
+         {\langle I^2\rangle_{\mathbf{u}}-\langle I\rangle_{\mathbf{u}}^2+\varepsilon},\\
+    b_m(\mathbf{u}) &= \langle p_m\rangle_{\mathbf{u}}-
+                       a_m(\mathbf{u})\langle I\rangle_{\mathbf{u}}.
+\end{aligned}
+\label{eq:met_gf_coeficientes}
 \end{equation}
-Este filtro es causal, tiene desfase y no posee necesariamente ganancia unitaria entre los cortes. Los estados se inicializan con el primer cuadro y sus transitorios se distinguirán del comportamiento estacionario \cite{wu2012eulerian,wadhwa2013phase,mathworksButter}.
+El numerador de $a_m$ mide la covarianza local entre la guía y el incremento. Si ambos cambian juntos cerca de un borde, el ajuste puede conservar esa transición. En una ventana de luminancia constante, $a_m=0$ y la predicción es el incremento medio de la ventana. La regularización $\varepsilon>0$ se expresa en unidades de luminancia al cuadrado.
 
-La alternativa IIR exponencial utiliza
+Al promediar los coeficientes de las ventanas que contienen a $\mathbf{x}$ se obtiene el incremento filtrado $q_m$. La luminancia de salida con el complemento activo es
 \begin{equation}
- \begin{aligned}
- p_r[n]&=(1-r)p_r[n-1]+r q[n],&
- P_r(z)&=\frac{r}{1-(1-r)z^{-1}},\\
- B[n]&=p_{r_h}[n]-p_{r_l}[n],& 0&<r_l<r_h<1.
- \end{aligned}
- \label{eq:met_extra_iir}
+\begin{aligned}
+    q_m(\mathbf{x},t) &= \langle a_m\rangle_{\mathbf{x}} I(\mathbf{x},t)
+                       +\langle b_m\rangle_{\mathbf{x}},\\
+    \widehat I_{m,\mathrm{GF}}(\mathbf{x},t) &= I(\mathbf{x},t)+q_m(\mathbf{x},t).
+\end{aligned}
+\label{eq:met_gf_salida}
 \end{equation}
-En EVM, los controles originales $r_1$ y $r_2$ corresponden respectivamente a $r_h$ y $r_l$; son coeficientes adimensionales y no frecuencias en hercios. En la variante PVM de Tesis3, los cortes declarados se convierten al coeficiente cuyo pasa bajos presenta magnitud $1/\sqrt{2}$ en $f_c$:
-\begin{equation}
- d_c=1-\cos(2\pi f_c/f_s),\qquad r_c=\sqrt{d_c^2+2d_c}-d_c.
- \label{eq:met_extra_iir_corte}
-\end{equation}
-La expresión se obtiene al imponer $|P_{r_c}(e^{j2\pi f_c/f_s})|^2=1/2$; la diferencia de dos pasa bajos sigue requiriendo verificar la banda efectiva y la ganancia resultante.
+Todas las medias corresponden al mismo cuadro. PVM y Riesz combinan la luminancia resultante con la crominancia original. EVM la combina con la crominancia que entrega su propia etapa de amplificación y atenuación. Con el complemento desactivado se utiliza directamente $\widehat I_m$.
 
-\subsection{Butterworth pasa banda de Riesz}
+En la interfaz, EVM y Riesz disponen de una casilla independiente y en PVM se selecciona la variante con filtro guiado. Al activarlo, los valores iniciales son $r=4$ píxeles y $\varepsilon=0{,}01$, con una ventana interior de $9\times9$ píxeles. Para evaluar su efecto se comparará cada método consigo mismo, con el complemento activado y desactivado sobre los mismos cuadros. Se mantendrán la ganancia, el filtro temporal, sus parámetros y los ajustes espaciales del método base. En la misma \gls{ROI} y ventana temporal se medirá la ganancia de desplazamiento y se examinarán los perfiles de luminancia en los bordes. Se registrarán el estado del complemento y, cuando esté activo, $r$ y $\varepsilon$.
 
-Riesz emplea un pasa banda de segundo orden digital, construido con \texttt{butter(1,[2*f1/fs,2*f2/fs])}; el orden indicado corresponde al prototipo y se duplica para el pasa banda \cite{wadhwa2014riesz,mathworksButter}. Para hacer explícitos sus coeficientes, sean $\kappa_i=\tan(\pi f_i/f_s)$, $D=\kappa_2-\kappa_1$, $P=\kappa_1\kappa_2$ y $C=1+D+P$:
-\begin{equation}
- H_{\mathrm{R}}(z)=\frac{(D/C)(1-z^{-2})}
- {1+[2(P-1)/C]z^{-1}+[(1-D+P)/C]z^{-2}}.
- \label{eq:met_extra_riesz_bp}
-\end{equation}
-El filtro actúa sobre los incrementos de fase acumulados de las subbandas Riesz. Esta transferencia no es idéntica a la diferencia de pasa bajos de la ecuación~\eqref{eq:met_extra_butter_diferencia}; por ello, las comparaciones registrarán las respuestas efectivas y no únicamente la etiqueta Butterworth.
-
-\subsection{FIR con ventana Hamming y suavizado de fase}
-
-La opción FIR utiliza un núcleo simétrico de $2M+1$ coeficientes, con $M=\lfloor(N-1)/2\rfloor$:
-\begin{equation}
- \begin{aligned}
- h[k]&=\gamma_h w[k]\begin{cases}
- (\Omega_2-\Omega_1)/\pi,&k=0,\\
- [\sin(\Omega_2k)-\sin(\Omega_1k)]/(\pi k),&k\neq0,
- \end{cases}\\
- w[k]&=0.54+0.46\cos(\pi k/M),\qquad -M\leq k\leq M.
- \end{aligned}
- \label{eq:met_extra_fir}
-\end{equation}
-El factor $\gamma_h$ normaliza la magnitud en el centro de la banda, conforme a \texttt{fir1}. El núcleo se dispone centrado en un bloque circular de $N$ muestras y se aplica mediante FFT, sin descartar un coeficiente. La simetría produce una respuesta de fase cero en esta realización por bloques; una realización causal del mismo FIR introduce un retardo de $M$ cuadros. El procesamiento circular utiliza información futura y se clasifica como procesamiento por lotes \cite{wadhwa2013phase,mathworksFir1}.
-
-El suavizado espacial de fase conserva la ponderación por amplitud local:
-\begin{equation}
- \overline{\Delta\phi}_{s,\theta}(\mathbf{x},n)=
- \frac{g_\sigma*_{\mathbf{x}}[A_{s,\theta}\Delta\phi_{s,\theta}]}
- {g_\sigma*_{\mathbf{x}} A_{s,\theta}+\epsilon_A},
- \label{eq:met_extra_suavizado_fase}
-\end{equation}
-donde $g_\sigma$ es un núcleo gaussiano espacial, $\sigma$ se expresa en píxeles de la subbanda y $\epsilon_A>0$ evita divisiones por cero. Esta operación atenúa la contribución de fases poco fiables sin modificar la definición de $\phi$ del marco teórico \cite{wadhwa2013phase,wadhwa2014riesz}.
-
-\subsection{Filtro guiado por gradientes como complemento de PVM}
+\subsection{PVM con filtrado guiado por gradientes}
 \label{sec:met_gdgif_extra}
 
-La opción \texttt{Phase-Based + GDGIF} conserva el procesamiento temporal de fase y añade el filtrado por filas propuesto por Yang y Jiang. Primero se suman las orientaciones de una escala y se reconstruye su imagen real de detalle $u_s$; el filtro se aplica a esa imagen antes de sumar escalas y residuo pasa bajos \cite{yang2024phase}.
+PVM con GDGIF mantiene el procesamiento temporal de fase y añade un filtrado guiado por filas a la imagen de detalle de cada escala, antes de combinarla con las demás escalas y el residuo de baja frecuencia \cite{yang2024phase}. El filtro utiliza estadísticas locales de intensidad para ajustar el suavizado y conservar las transiciones de la imagen.
 
-Para una ventana de fila $\mathcal W_r(\mathbf{x})$ de $2r+1$ píxeles se definen la media $\mu_r(u)$ y la varianza $v_r(u)=\mu_r(u^2)-\mu_r(u)^2$. Los descriptores y pesos son
-\begin{equation}
- \begin{aligned}
- \chi(\mathbf{x})&=\sqrt{v_1(u_s)\,v_r(u_s)},\\
- \Gamma(\mathbf{x})&=[\chi(\mathbf{x})+\epsilon_G]
- \left\langle[\chi+\epsilon_G]^{-1}\right\rangle_{\mathbf{x}},\\
- \gamma_G(\mathbf{x})&=\frac{1}{1+\exp\{-\eta_G[\chi(\mathbf{x})-\langle\chi\rangle_{\mathbf{x}}]\}},\qquad
- \eta_G=\frac{4}{\max(\langle\chi\rangle_{\mathbf{x}}-\min\chi,\epsilon_G)}.
- \end{aligned}
- \label{eq:met_extra_gdgif_pesos}
-\end{equation}
-El modelo local es $a_r u_s+b_r$. Al minimizar su discrepancia con la propia imagen y regularizar $a_r$ hacia $\gamma_G$, se obtiene
-\begin{equation}
- a_r=\frac{v_r(u_s)+\mu_G\Gamma\gamma_G}{v_r(u_s)+\mu_G\Gamma},\qquad
- b_r=(1-a_r)\mu_r(u_s),\qquad
- \widetilde u_s=\mu_r(a_r)u_s+\mu_r(b_r).
- \label{eq:met_extra_gdgif_salida}
-\end{equation}
-El parámetro $\mu_G>0$ controla la regularización; $\gamma_G$ y $\Gamma$ se distinguen de la ganancia $\alpha$ y de los parámetros de los filtros temporales. La implementación usa una ventana impar, extensión de bordes por repetición y un estabilizador dependiente de la escala numérica; son decisiones discretas declaradas, no una reproducción sin cambios de la ventana de 16 muestras descrita en el artículo. Se verificará primero la conservación de una imagen constante y después el compromiso entre reducción de artefactos y atenuación de la magnificación, mediante un control PVM con idéntica configuración y sin GDGIF.
+Se registrarán el tamaño de la ventana y la intensidad de la regularización. La implementación utiliza ventanas impares, repetición de valores en los bordes y estabilización numérica; estas elecciones se declararán como adaptaciones discretas, sin atribuirles equivalencia exacta con todas las condiciones del artículo.
 
-\subsection{Bilateral, aceleración con jerk y separación guiada por ROI}
+Primero se comprobará que una imagen constante permanezca constante. Después se comparará PVM con y sin GDGIF sobre la misma entrada y con idénticos parámetros temporales y espaciales; así se podrá determinar si disminuyen los artefactos y cuánto cambia la magnificación alcanzada.
 
-Las tres opciones ya disponibles se mantienen como variantes complementarias. En BVMF se filtra $\psi_{s,\theta}$ con un núcleo temporal LoG y un peso de magnitud. Para $\tau_k=k/f_s$, $\sigma_t=\sqrt{2}/(2\pi f_t)$ y una frecuencia objetivo $f_t=(f_1+f_2)/2$, se utiliza
-\begin{equation}
- h_2[k]\propto-\frac{\tau_k^2-\sigma_t^2}{\sigma_t^4}
- \exp\!\left(-\frac{\tau_k^2}{2\sigma_t^2}\right),\qquad
- w[n]=\exp\!\left[-\frac{(\psi[n]-\mu_t\psi[n])^2}{2\sigma_\varepsilon^2}\right],\quad
- \sigma_\varepsilon=\frac{\nu_s\varepsilon_{\mathrm{px}}}{\sqrt{2\ln2}}.
- \label{eq:met_extra_bilateral}
-\end{equation}
-Aquí $\mu_t$ es una media temporal local, $\nu_s$ una frecuencia espacial angular representativa y $\varepsilon_{\mathrm{px}}$ el umbral de desplazamiento. La realización equilibra la componente continua del núcleo finito, normaliza su ganancia en $f_t$ y obtiene $\Delta\phi[n]=\sum_k h_2[k]w[n-k]\psi[n-k]$, con extensión temporal por repetición \cite{takeda2022bilateral}. Se registrará la estimación de $\nu_s$, dado que no es una frecuencia temporal.
+\subsection{BVMF, Jerk-Aware y Handheld}
 
-En Jerk-Aware se emplean la segunda y tercera derivadas de una gaussiana temporal, con $\sigma_t=1/(4\sqrt{2}f_t)$:
-\begin{equation}
- a_\phi=h_2*\psi,\qquad j_\phi=|h_3*\psi|,\qquad
- w_J=\left[1-\frac{j_\phi-\min j_\phi}{\max j_\phi-\min j_\phi}\right]^\beta.
- \label{eq:met_extra_jerk}
-\end{equation}
-El caso de rango nulo se define como $w_J=1$. Las derivadas discretas se equilibran en continua y la de segundo orden se normaliza en $f_t$. La corrección se expresa como $\alpha a_\phi\widetilde w_J$, donde $\widetilde w_J$ incorpora pesos de escalas más gruesas conservando la orientación. Si hay $P_s$ escalas por octava, el factor geométrico empleado es $d_s=2^{-s/P_s}$; la implementación distingue $P_s=1,2,4$ para octave, half-octave y quarter-octave, respectivamente \cite{takeda2018jerk}. La normalización utiliza el bloque de la subbanda completa, por lo que esta variante no se considera causal.
+Los algoritmos complementarios se evaluarán según la operación que añaden al procesamiento de fase:
+\begin{description}
+\item[BVMF.] Combina un filtro temporal sensible a la aceleración con pesos que dependen de la variación del movimiento \cite{takeda2022bilateral}. Se registrarán la frecuencia objetivo y el umbral de desplazamiento, distinguiendo este último de una frecuencia temporal.
+\item[Jerk-Aware.] Utiliza la aceleración y su variación temporal, denominada \textit{jerk}, para ponderar qué componentes se amplifican \cite{takeda2018jerk}. Se mantendrán la orientación y la relación de tamaño entre escalas; como los pesos se calculan sobre el bloque completo, esta realización no se considerará causal.
+\item[Handheld.] Selecciona una \gls{ROI} y aproxima su señal mediante una combinación de oscilaciones sinusoidales para separar el movimiento de interés del movimiento dominante \cite{zang2026phase}. Se registrarán la región, el intervalo de frecuencias y el criterio de ajuste. La implementación utiliza una región rectangular y bases prefijadas, sin un diccionario aprendido; su evaluación se reservará para videos con movimiento de cámara documentado.
+\end{description}
 
-Handheld aplica esa separación inicial y aproxima la señal de la ROI mediante un diccionario sinusoidal fijo $\mathbf D$:
-\begin{equation}
- \begin{aligned}
- \mathbf D&=\left[\sin(2\pi f_jt_n)\ \cos(2\pi f_jt_n)\right]_{n,j},\\
- \widehat{\mathbf c}&=\operatorname{OMP}(\mathbf D,\mathbf a_\phi\odot\widetilde{\mathbf w}_J),\\
- \Delta\phi&=\begin{cases}\mathbf D\widehat{\mathbf c},&\mathbf{x}\in\mathrm{ROI},\\
- \eta_{\mathrm{bg}}a_\phi\widetilde w_J,&\mathbf{x}\notin\mathrm{ROI}.
- \end{cases}
- \end{aligned}
- \label{eq:met_extra_rgomp}
-\end{equation}
-El código limita el número de átomos y el error relativo del residuo. Se trata de una aproximación OMP con ROI rectangular y bases analíticas prefijadas, no de un diccionario aprendido; esas elecciones y el paso frecuencial se conservarán en los metadatos \cite{zang2026phase}. Su evaluación se reservará para registros con movimiento de cámara documentado.
+Estas descripciones identifican la función de cada algoritmo. Su eficacia se determinará mediante resultados medidos y controles comparables, sin deducir una mejora únicamente de su nombre o de su fundamento teórico.
 
-\subsection{Trazabilidad de las correcciones de implementación}
+\subsection{Control de los ajustes de implementación}
 
-En Tesis3 se corrigen la simetría conjugada de la máscara ideal, la normalización de los cortes Butterworth, la conversión de cortes IIR de fase y la simetría del FIR; también se conserva el número completo de cuadros de entrada en las rutinas EVM. La salida ideal empareja cada banda filtrada con el mismo cuadro de entrada, incluyendo el primero; las ganancias adicionales por escala se limitan inferiormente a cero para evitar una atenuación involuntaria en los controles con $\alpha=0$. Las rutinas expuestas emplean Motion JPEG AVI con calidad 95 para reducir diferencias de codificación entre familias. Por ello, las salidas nuevas se identificarán con la versión \texttt{2026.11-classical} y no se mezclarán con las tablas históricas sin repetir su calibración. La propagación Jerk-Aware conserva la orientación y el factor de escala de la pirámide elegida; la ROI Handheld se interpreta en píxeles del video fuente aun cuando se reduzca la resolución de procesamiento.
+Los algoritmos ajustados incluyen comprobaciones de la simetría del filtro ideal y del FIR, la conversión de frecuencias de Butterworth e IIR y la conservación de todos los cuadros de entrada. En EVM también se evita añadir ganancias negativas cuando se solicita un control sin amplificación. Las salidas se almacenan con una configuración común de Motion JPEG y calidad 95 para reducir diferencias de codificación.
 
-Los ensayos complementarios conservarán una corrida original con la misma entrada, banda, pirámide, ventana temporal y configuración de captura. La selección de una mejora se sustentará en la ganancia medida, el residuo espacial, la fidelidad frente a una referencia ideal cuando exista y su costo computacional; estas magnitudes no se supondrán a partir del nombre del filtro.
+Los resultados del ensayo inicial conservarán su identificación y sus parámetros. No se combinarán con nuevas salidas sin repetir la calibración, puesto que los ajustes del filtro o de la reconstrucción pueden modificar la ganancia observada. Esta distinción se conservará en los registros mediante la versión y configuración de cada algoritmo.
+
+Cada complemento se comparará con el algoritmo de referencia utilizando la misma entrada, banda, pirámide y ventana temporal. La decisión de conservarlo se sustentará en la magnificación medida, los artefactos, el error frente a una referencia válida cuando exista y el tiempo de procesamiento.

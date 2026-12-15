@@ -133,14 +133,6 @@ M.~A. Sutton, J.-J. Orteu, y H.~W. Schreier, \emph{Image Correlation for Shape,
 R.~Szeliski, \emph{Computer Vision: Algorithms and Applications}, 2da~ed.\hskip
   1em plus 0.5em minus 0.4em\relax Springer, 2022.
 
-\bibitem{hartley2004multiple}
-\BIBentryALTinterwordspacing
-R.~Hartley y A.~Zisserman, \emph{Multiple View Geometry in Computer Vision},
-  2da~ed.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge University Press,
-  2004. [En l\'inea]. Disponible:
-  \url{https://www.robots.ox.ac.uk/~vgg/hzbook/}
-\BIBentrySTDinterwordspacing
-
 \bibitem{mattioli2023breathing}
 \BIBentryALTinterwordspacing
 V.~Mattioli, D.~Alinovi, G.~Ferrari, F.~Pisani, y R.~Raheli, ``Motion
@@ -177,6 +169,14 @@ B.~K.~P. Horn y B.~G. Schunck, ``Determining optical flow,'' \emph{Artificial
 E.~Cai, D.~Li, J.~Lin, y H.~Li, ``Bayesian-inference embedded spline-kerneled
   chirplet transform for spectrum-aware motion magnification,'' \emph{Sensors},
   vol.~22, num.~7, p. 2794, 2022.
+
+\bibitem{hartley2004multiple}
+\BIBentryALTinterwordspacing
+R.~Hartley y A.~Zisserman, \emph{Multiple View Geometry in Computer Vision},
+  2da~ed.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge University Press,
+  2004. [En l\'inea]. Disponible:
+  \url{https://www.robots.ox.ac.uk/~vgg/hzbook/}
+\BIBentrySTDinterwordspacing
 
 \bibitem{lindeberg1994scalespace}
 \BIBentryALTinterwordspacing
@@ -280,6 +280,16 @@ Z.~Zang, X.~Yang, G.~Zhang, y Q.~Xu, ``Phase-based video motion magnification
   [En l\'inea]. Disponible:
   \url{https://www.mathworks.com/help/signal/ref/fir1.html}
 \BIBentrySTDinterwordspacing
+
+\bibitem{he2010guided}
+K.~He, J.~Sun, y X.~Tang, ``Guided image filtering,'' in \emph{Computer Vision
+  -- ECCV 2010}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2010, pp.
+  1--14.
+
+\bibitem{he2013guided}
+K.~He, J.~Sun, y X.~Tang, ``Guided image filtering,'' \emph{IEEE Transactions
+  on Pattern Analysis and Machine Intelligence}, vol.~35, num.~6, pp.
+  1397--1409, 2013.
 
 \bibitem{mathworksSSIM}
 \BIBentryALTinterwordspacing

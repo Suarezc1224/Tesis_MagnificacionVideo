@@ -127,7 +127,7 @@ En el círculo se comparó además la fase del AVI con la de un modelo analític
 \section{Verificación cuantitativa sobre las salidas almacenadas}
 \label{sec:des_verificacion}
 
-Las tablas siguientes se obtienen de \texttt{Desarrollo/datos/metricas.csv}, utilizando el intervalo común de captura entre 2 y 8~s y los estimadores de las ecuaciones~\eqref{eq:met_ajuste_periodico}--\eqref{eq:met_error_perfil}. La amplitud $A$ se expresa en píxeles para las traslaciones y en intensidad normalizada para el brillo, mientras que $E_p$ representa el promedio temporal del error espacial en intensidad; la frecuencia se estima de forma independiente del ajuste de amplitud a $2$~Hz.
+Las tablas siguientes se obtienen de \texttt{Desarrollo/datos/metricas.csv}, utilizando el intervalo común de captura entre 2 y 8~s y los procedimientos de estimación descritos en la sección~\ref{sec:met_medicion}. La amplitud $A$ se expresa en píxeles para las traslaciones y en intensidad normalizada para el brillo, mientras que $E_p$ representa el promedio temporal del error espacial en intensidad; la frecuencia se estima de forma independiente del ajuste de amplitud a $2$~Hz.
 
 \input{sections/Desarrollo/tablas_mediciones}
 
@@ -140,7 +140,7 @@ Las Figuras~\ref{fig:des_comparacion_barra} y~\ref{fig:des_comparacion_rectangul
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/desarrollo/comparacion_video1.pdf}
-\caption[Verificación sobre la barra]{Verificación de la barra mediante señales, perfiles y controles medidos en los AVI decodificados. Elaboración propia mediante \texttt{medir\_comparacion.m}; la ganancia se obtiene respecto a la entrada medida y el desplazamiento se interpreta junto con el error del perfil, según las ecuaciones~\eqref{eq:met_amplitud_ganancia} y~\eqref{eq:met_error_perfil}.}
+\caption[Verificación sobre la barra]{Verificación de la barra mediante señales, perfiles y controles medidos en los AVI decodificados. Elaboración propia mediante \texttt{medir\_comparacion.m}; la ganancia se obtiene respecto a la entrada medida y el desplazamiento se interpreta junto con el error del perfil, según la definición de ganancia de la ecuación~\eqref{eq:met_amplitud_ganancia} y los criterios de ajuste de la sección~\ref{sec:met_medicion}.}
 \label{fig:des_comparacion_barra}
 \end{figure}
 
