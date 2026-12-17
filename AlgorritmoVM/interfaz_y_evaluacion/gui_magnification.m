@@ -80,11 +80,14 @@ function fig = gui_magnification(visibility, resultsRoot)
             params = findall(data.parameterPanel, 'Type', 'uigridlayout');
             params.Scrollable = 'on';
             parameterHeight = 126;
+            hasToggle = isfield(data,'guidedEnabled');
             if narrow
-                data.filterGrid.ColumnWidth = {120, '1x'};
+                widths = {120, '1x'};
+                if hasToggle, widths{end+1} = 160; end
+                data.filterGrid.ColumnWidth = widths;
                 data.filterGrid.RowHeight = {28, 34};
                 data.filterHint.Layout.Row = 2;
-                data.filterHint.Layout.Column = [1 2];
+                data.filterHint.Layout.Column = [1 numel(widths)];
                 filterHeight = 72;
                 data.actionGrid.ColumnWidth = {'1x', '1x', 18, 100, '1x'};
                 data.previewGrid.ColumnWidth = {'1x'};
@@ -99,10 +102,12 @@ function fig = gui_magnification(visibility, resultsRoot)
                     params.ColumnWidth = {105, 140, 92, 100, 92, 100, 100, 100};
                 end
             else
-                data.filterGrid.ColumnWidth = {120, 240, '1x'};
+                widths = {120, 240, '1x'};
+                if hasToggle, widths = {120, 165, 160, '1x'}; end
+                data.filterGrid.ColumnWidth = widths;
                 data.filterGrid.RowHeight = {'1x'};
                 data.filterHint.Layout.Row = 1;
-                data.filterHint.Layout.Column = 3;
+                data.filterHint.Layout.Column = numel(widths);
                 filterHeight = 48;
                 data.actionGrid.ColumnWidth = {145, 165, 18, 100, 135};
                 data.previewGrid.RowHeight = {'1x'};
@@ -229,6 +234,10 @@ function fig = gui_magnification(visibility, resultsRoot)
             'playbackLamp', playbackLamp, 'playbackLabel', playbackLabel, ...
             'tabGrid', tabGrid, 'actionGrid', actionGrid, 'previewGrid', previewGrid, ...
             'inputPanel', inputPanel, 'outputPanel', outputPanel);
+        fileGrid.ColumnWidth = {150,'1x',50,155};
+        data.mode = addDropDown(fileGrid,1,4,'Modo',{'Movimiento','Color'},'Movimiento');
+        data.mode.Tag = 'ModoMagnificacion';
+        data.mode.UserData.FontWeight = 'bold';
     end
 
     function data = buildEvmTab(tab)
@@ -252,10 +261,23 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.r1 = addNumberField(pGrid, 2, 2, 'r1 (IIR)', 0.4);
         data.r2 = addNumberField(pGrid, 2, 4, 'r2 (IIR)', 0.05);
         data = addGuidedControls(data, pGrid);
+        data = addColorControls(data,pGrid,true);
         data.filter.ValueChangedFcn = @updateEvmControls;
+        data.mode.ValueChangedFcn = @updateEvmControls;
+        data.colorMethod.ValueChangedFcn = @updateEvmControls;
         updateEvmControls();
 
         function updateEvmControls(~, ~)
+            color = strcmp(data.mode.Value,'Color');
+            data.filter.Visible = visibilityText(~color);
+            data.guidedEnabled.Visible = visibilityText(~color);
+            setVisible(data.lambda,~color);
+            setVisible(data.chroma,~color);
+            setVisible(data.r1,false);
+            setVisible(data.r2,false);
+            updateColorControls(data,color);
+            if color, return; end
+            data.runButton.Text = 'Ejecutar EVM';
             isIir = strcmp(data.filter.Value, 'IIR');
             switch data.filter.Value
                 case 'IIR'
@@ -325,11 +347,28 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.gdgifMu = addNumberField(pGrid, 3, 4, 'μ GDGIF', 1e-4);
         data.guidedRadius = addNumberField(pGrid, 3, 2, 'Radio GF (px)', 4);
         data.guidedEpsilon = addNumberField(pGrid, 3, 4, 'ε GF', 0.01);
+        data = addColorControls(data,pGrid,false);
+        data.colorMethod.ValueChangedFcn = @updatePhaseMethodControls;
         data.method.ValueChangedFcn = @updatePhaseMethodControls;
+        data.mode.ValueChangedFcn = @updatePhaseMethodControls;
         updatePhaseMethodControls();
 
         function updatePhaseMethodControls(~, ~)
             method = data.method.Value;
+            color = strcmp(data.mode.Value,'Color');
+            data.method.Visible = visibilityText(~color);
+            data.colorMethod.Visible = visibilityText(color);
+            setVisible(data.pyramid,~color);
+            if color
+                for field = {'filter','sigma','guidedRadius','guidedEpsilon','gdgifRadius', ...
+                        'gdgifMu','methodParameter','maxAtoms'}
+                    setVisible(data.(field{1}),false);
+                end
+                data.roiLabel.Visible = 'off';
+                data.roiButton.Visible = 'off';
+                updateColorControls(data,true);
+                return
+            end
             isGdgif = strcmp(method, 'Phase-Based + GDGIF');
             isGuided = strcmp(method, 'Phase-Based + Guided Filter');
             isOriginal = strcmp(method, 'Phase-Based (original)') || isGdgif || isGuided;
@@ -397,8 +436,24 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.sigma.Limits = [0 Inf];
         data.sigma.LowerLimitInclusive = 'off';
         data = addGuidedControls(data, pGrid);
+        data = addColorControls(data,pGrid,false);
+        data.colorMethod.ValueChangedFcn = @updateRieszMode;
+        motionHint = data.filterHint.Text;
+        data.mode.ValueChangedFcn = @updateRieszMode;
         data.fs.Tooltip = ...
             'Se carga el FPS del archivo. Edite F_s si conoce la tasa de captura de los fotogramas.';
+
+        function updateRieszMode(~,~)
+            color = strcmp(data.mode.Value,'Color');
+            setVisible(data.sigma,~color);
+            data.guidedEnabled.Visible = visibilityText(~color);
+            fixedFilter.Visible = visibilityText(~color);
+            updateColorControls(data,color);
+            if ~color
+                data.filterHint.Text = motionHint;
+                data.runButton.Text = 'Ejecutar Riesz';
+            end
+        end
     end
 
     function selectInputVideo(algorithmName)
@@ -437,6 +492,10 @@ function fig = gui_magnification(visibility, resultsRoot)
             captureFs = fieldValue(data.fs, 'fs de captura');
             if captureFs<=0, error('GUI:Fs', 'fs de captura debe ser positiva.'); end
             alpha = fieldValue(data.alpha, 'Alpha');
+            if strcmp(data.mode.Value,'Color')
+                runColor(1,'EVM',data);
+                return
+            end
             lambda = fieldValue(data.lambda, 'Lambda_c');
             chroma = fieldValue(data.chroma, 'Croma');
             if alpha < 0 || lambda <= 0
@@ -578,6 +637,10 @@ function fig = gui_magnification(visibility, resultsRoot)
             fs = fieldValue(data.fs, 'F_s');
             if alpha < 0
                 error('GUI:InvalidAlpha', 'Alpha debe ser mayor o igual que cero.');
+            end
+            if strcmp(data.mode.Value,'Color')
+                runColor(2,'PVM',data);
+                return
             end
             validateBand(lowHz, highHz, fs);
             method = data.method.Value;
@@ -747,6 +810,10 @@ function fig = gui_magnification(visibility, resultsRoot)
                     fs, fs/2);
             end
 
+            if strcmp(data.mode.Value,'Color')
+                runColor(3,'Riesz',data);
+                return
+            end
             tag = resultTag(data, 'Riesz');
             [guidedRadius,guidedEpsilon] = activeGuidedOptions(data);
             [~, stem] = fileparts(data.inputPath);
@@ -784,6 +851,79 @@ function fig = gui_magnification(visibility, resultsRoot)
         catch exception
             reportFailure('Error al ejecutar Riesz Pyramid', exception);
         end
+    end
+
+    function runColor(index,family,data)
+        variant = data.colorMethod.Value;
+        channels = 'IQ';
+        if endsWith(variant,'Y'), channels = 'Y'; end
+        method = [family ' Color · ' data.colorMethod.Items{strcmp(data.colorMethod.ItemsData,variant)}];
+        parameters = struct('method',method,'mode','Color','channels',channels, ...
+            'filter','Ideal','spatialReduction',4,'alpha',fieldValue(data.alpha,'Alpha'), ...
+            'fs',fieldValue(data.fs,'Frecuencia de captura'),'implementation','AlgorritmoVM-1', ...
+            'guidedEnabled',startsWith(variant,'Guided'));
+        assert(parameters.alpha>=0,'La ganancia debe ser no negativa.');
+        if strcmp(family,'EVM'), parameters.gaussianLevel = 3; end
+        low = []; high = [];
+        if ismember(variant,{'BVMFY','JerkAwareY'})
+            parameters.targetHz = fieldValue(data.colorTarget,'Frecuencia objetivo');
+            assert(parameters.targetHz>0 && parameters.targetHz<parameters.fs/2, ...
+                'La frecuencia objetivo debe estar entre 0 y la mitad de fs.');
+            if strcmp(variant,'BVMFY')
+                parameters.filter = 'BVMF';
+                parameters.epsilonY = fieldValue(data.epsilonY,'Umbral de luminancia');
+                suffix = sprintf('BVMF_epsY%.12g',parameters.epsilonY);
+            else
+                parameters.filter = 'JerkAware';
+                parameters.beta = fieldValue(data.colorBeta,'Beta');
+                suffix = sprintf('JerkAware_beta%.12g',parameters.beta);
+            end
+            suffix = sprintf('%s_ft%.12g',suffix,parameters.targetHz);
+        else
+            low = fieldValue(data.low,'Corte inferior');
+            high = fieldValue(data.high,'Corte superior');
+            validateBand(low,high,parameters.fs);
+            parameters.low = low;
+            parameters.high = high;
+            suffix = sprintf('Ideal_flow%.12g_fhigh%.12g',low,high);
+            if parameters.guidedEnabled
+                parameters.guidedRadius = fieldValue(data.guidedRadius,'Radio GF');
+                parameters.guidedEpsilon = fieldValue(data.guidedEpsilon,'Epsilon GF');
+                assert(parameters.guidedRadius>=1 && fix(parameters.guidedRadius)==parameters.guidedRadius ...
+                    && parameters.guidedEpsilon>0,'El radio debe ser entero positivo y ε debe ser positivo.');
+                parameters.guide = 'originalChannel';
+                parameters.filteredSignal = 'channelIncrement';
+                suffix = sprintf('GF2D_r%d_eps%.12g_%s',parameters.guidedRadius,parameters.guidedEpsilon,suffix);
+            end
+        end
+        tag = sprintf('%s_Color%s_%s_alpha%.12g_fs%.12g',family,channels,suffix,parameters.alpha,parameters.fs);
+        [~,stem] = fileparts(data.inputPath);
+        clearProcessedPreview(index);
+        progress = uiprogressdlg(fig,'Title',['Color · ' family], ...
+            'Message',['Preparando canales ' channels],'Value',0);
+        closeProgress = onCleanup(@() close(progress)); %#ok<NASGU>
+        tempFolder = createTemporaryOutputFolder(previewRoot);
+        outputPath = fullfile(tempFolder,'preview.avi');
+        try
+            registro = struct('Metodo',method,'Alpha',parameters.alpha,'Fs_Hz',parameters.fs, ...
+                'FiltroTemporal',parameters.filter,'Canales',channels,'ReduccionEspacial',4);
+            if strcmp(parameters.filter,'Ideal')
+                registro.f_low_Hz = low;
+                registro.f_high_Hz = high;
+            end
+            for name = {'guidedRadius','guidedEpsilon','targetHz','epsilonY','beta','gaussianLevel'}
+                if isfield(parameters,name{1}), registro.(name{1}) = parameters.(name{1}); end
+            end
+            beginProcessingEvaluation(index,parameters.method,data.inputPath,jsonencode(registro));
+            magnificarColorPiramide(family,data.inputPath,outputPath,parameters.alpha, ...
+                low,high,parameters.fs, ...
+                @(fraction,message) reportProcessingProgress(index,progress,fraction,message),parameters);
+            elapsed = completeProcessingEvaluation(index,outputPath);
+        catch exception
+            removeTemporaryOutputFolder(tempFolder);
+            rethrow(exception);
+        end
+        preparePreview(index,data.inputPath,outputPath,tempFolder,stem,tag,elapsed,parameters);
     end
 
     function exportProcessedVideo(index)
@@ -881,14 +1021,16 @@ function fig = gui_magnification(visibility, resultsRoot)
         end
     end
 
-    function preparePreview(index, inputPath, outputPath, tempFolder, stem, tag, elapsed)
+    function preparePreview(index, inputPath, outputPath, tempFolder, stem, tag, elapsed, parameters)
         stopPreview(index);
         data = tabData{index};
         data.outputPath = outputPath;
         data.tempFolder = tempFolder;
         data.resultStem = stem;
         data.resultTag = tag;
-        data.resultParameters = snapshotParameters(data);
+        if nargin < 8, parameters = snapshotParameters(data); end
+        data.resultParameters = parameters;
+        data.outputPanel.Title = ['Video procesado · ' data.evaluation.algorithm];
         data.processingSeconds = elapsed;
         e = data.evaluation;
         data.statusLabel.Text = sprintf('%.2f s | %.1f FPS | R=%.2f | %s | Guardar para registrar.', ...
@@ -910,6 +1052,7 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.resultStem = '';
         data.resultTag = '';
         data.outputPath = '';
+        data.outputPanel.Title = 'Video procesado';
         data.statusLabel.Text = 'Sin resultado procesado para esta entrada.';
         data.evaluation = [];
         data.playButton.Enable = 'off';
@@ -1511,15 +1654,75 @@ function index = algorithmIndex(algorithmName)
     end
 end
 
+function data = addColorControls(data,grid,evm)
+    names = {'Ideal · I/Q','Guided Filter · I/Q','Ideal · Y','Guided Filter · Y'};
+    ids = {'IdealIQ','GuidedIQ','IdealY','GuidedY'};
+    if evm
+        names = [names,{'BVMF · Y','Jerk-Aware · Y'}];
+        ids = [ids,{'BVMFY','JerkAwareY'}];
+        data.colorTarget = addNumberField(grid,2,2,'Objetivo (Hz)',1.2);
+        data.epsilonY = addNumberField(grid,2,4,'ε de Y',0.05);
+        data.epsilonY.Tooltip = 'Cambio de luminancia normalizada que reduce el peso a la mitad.';
+        data.colorBeta = addNumberField(grid,2,4,'β Jerk-Aware',0.1);
+        for field = {data.colorTarget,data.colorBeta,data.epsilonY}
+            field{1}.Limits = [0 Inf];
+            field{1}.LowerLimitInclusive = 'off';
+        end
+    end
+    data.colorMethod = uidropdown(data.filterGrid,'Items',names,'ItemsData',ids, ...
+        'Value','IdealIQ','Visible','off','Tag','MetodoColor');
+    data.colorMethod.Layout.Row = 1;
+    data.colorMethod.Layout.Column = 2;
+end
+
+function updateColorControls(data,color)
+    variant = data.colorMethod.Value;
+    data.colorMethod.Visible = visibilityText(color);
+    if isfield(data,'colorTarget')
+        bilateral = color && strcmp(variant,'BVMFY');
+        jerk = color && strcmp(variant,'JerkAwareY');
+        setVisible(data.colorTarget,bilateral || jerk);
+        setVisible(data.epsilonY,bilateral);
+        setVisible(data.colorBeta,jerk);
+        setVisible(data.low,~(bilateral || jerk));
+        setVisible(data.high,~(bilateral || jerk));
+    end
+    if color
+        guided = startsWith(variant,'Guided');
+        data.runButton.Text = 'Procesar color';
+        switch variant
+            case 'BVMFY'
+                data.filterHint.Text = 'Brillo en el nivel gaussiano 3. El umbral ε de Y atenúa las variaciones grandes.';
+            case 'JerkAwareY'
+                data.filterHint.Text = 'Brillo en el nivel gaussiano 3. β regula la atenuación de cambios bruscos.';
+            case 'GuidedIQ'
+                data.filterHint.Text = 'Cada canal original de crominancia guía su propio incremento tras el filtro ideal.';
+            case 'GuidedY'
+                data.filterHint.Text = 'La luminancia original guía el incremento de brillo tras el filtro ideal.';
+            case 'IdealY'
+                data.filterHint.Text = 'Filtrado ideal del brillo en la pirámide de la familia seleccionada. Se conserva la crominancia.';
+            otherwise
+                data.filterHint.Text = 'Filtrado ideal de crominancia I y Q. Se conserva la luminancia original.';
+        end
+    else
+        guided = data.guidedEnabled.Value;
+    end
+    setVisible(data.guidedRadius,guided);
+    setVisible(data.guidedEpsilon,guided);
+end
+
 function data = addGuidedControls(data, grid)
-    toggle = uicheckbox(grid, 'Text','Guided Filter 2D', 'Value',false, ...
+    data.filterGrid.ColumnWidth = {120,165,160,'1x'};
+    data.filterHint.Layout.Column = 4;
+    toggle = uicheckbox(data.filterGrid, 'Text','Guided Filter 2D', 'Value',false, ...
+        'FontWeight','bold','FontColor',[0.04 0.28 0.39], ...
         'Tooltip','Filtra el incremento de luminancia usando el cuadro original como guía.');
-    toggle.Layout.Row = 3;
-    toggle.Layout.Column = [1 2];
-    radius = addNumberField(grid,3,4,'Radio GF (px)',4);
+    toggle.Layout.Row = 1;
+    toggle.Layout.Column = 3;
+    radius = addNumberField(grid,3,2,'Radio GF (px)',4);
     radius.Limits = [1 Inf];
     radius.RoundFractionalValues = 'on';
-    epsilon = addNumberField(grid,3,6,'ε GF',0.01);
+    epsilon = addNumberField(grid,3,4,'ε GF',0.01);
     epsilon.Limits = [0 Inf];
     epsilon.LowerLimitInclusive = 'off';
     toggle.ValueChangedFcn = @(~,~) updateVisibility();

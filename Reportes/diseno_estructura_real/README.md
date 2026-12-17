@@ -1,8 +1,8 @@
 # Diseño preliminar de estructura para comparar EVM PVM y Riesz
 
-Actualizado: 2026-12-10, America/Guayaquil.
+Actualizado: 2026-12-16, America/Guayaquil.
 
-Se propone un montaje de tres pisos con base, plataformas y marcas visuales reutilizables. Cuatro columnas intercambiables permiten ensayar PVC de agua de ½ pulgada, tubería galvanizada de ½ pulgada y madera sin incorporar acelerómetros ni sensores de desplazamiento. El usuario aún no ha comprado materiales. La cámara será el único sistema de adquisición. Las medidas siguientes son un punto de partida de construcción; la cámara disponible y el comportamiento del primer montaje determinarán los ajustes.
+Se propone un montaje de tres pisos con base, plataformas y marcas reutilizables. Los productos indicados ahora por el usuario son conduit pesado de PVC Pacífico ¾ × 3 m y conduit EMT metálico Kubiec ¾ × 3 m; además dispone de palos de escoba para madera. Las mordazas aún no tienen agujeros según el usuario. Se mantiene la adquisición sólo con cámara, sin sensores adicionales. Las cotas son de prototipo y requieren comprobar muestras y respuesta del montaje; no consta medición de los tubos ni compra confirmada.
 
 ![Esquema del montaje con columnas intercambiables](esquema.png)
 
@@ -43,13 +43,13 @@ La base se fija a la mesa y la cámara se coloca en un trípode independiente. E
 
 | Configuración | Sección inicial orientativa | Detalle que debe registrarse |
 | --- | --- | --- |
-| PVC de agua | Tubería nominal ½; referencia ASTM D1785 cédula 40: diámetro exterior aproximado 21.34 mm | Confirmar norma, diámetro y pared del producto local; en la mordaza manda la medida exterior, no la conversión ½=12.7 mm |
-| Tubo metálico galvanizado | Tubería de acero nominal NPS ½; referencia cédula 40: diámetro exterior aproximado 21.3 mm | Confirmar norma, pared y acabado. Sustituye al aluminio delgado del primer boceto y requiere revisar masa, rigidez y cámara |
-| Madera | Listón de aproximadamente 15 × 4 mm, recto y con fibra longitudinal | Especie, sección real, orientación y estado de la madera; colocar los 4 mm en la dirección del movimiento lateral |
+| PVC conduit pesado | Pacífico ¾; ficha de referencia 23.37 mm y pared 1.25 | Contrastar la muestra blanca Kywi SKU 830755 con la ficha de línea gris/crema y medir el producto |
+| Conduit EMT metálico | Kubiec ¾; referencia Fuji: exterior 23.42 ±0.13 mm | Confirmar variante del SKU 302112, diámetro, pared y masa reales; el peso 0.51 kg del anuncio no queda validado |
+| Madera | Palos de escoba existentes, de sección circular | Medir diámetro, rectitud y longitud útil; canal circular a medida y comprobación del paso Ø26 |
 
 Los materiales y secciones no son mecánicamente equivalentes ni garantizan una frecuencia determinada. Las dimensiones de catálogo y sus fuentes figuran en [el detalle de uniones](uniones_mordazas.md). Conviene comenzar por un conjunto de muestra antes de adquirir el juego completo; la madera permite ajustar fácilmente sección y longitud.
 
-El galvanizado de ½ cambia considerablemente el montaje respecto al tubo de aluminio de 6–8 mm propuesto inicialmente. La banda deseada de 2–15 Hz del primer boceto no queda asegurada. Revisar longitud libre, sección, masa y frecuencia de captura antes de cerrar la adquisición de los tres juegos. Las frecuencias reales se estimarán en el piloto y no se asignarán por el nombre del material.
+El EMT de ¾ sustituye a la tubería galvanizada de agua de ½ del boceto anterior. Se actualiza el canal circular de referencia a Ø23.6, sujeto a muestras y cupón; los pasos Ø26 se mantienen para los dos conduit de exterior próximo a 23.4. Revisar aparte el diámetro de los palos de escoba. La banda de vibración y los FPS siguen pendientes de caracterización; no se asignan por el nombre comercial.
 
 ## Uniones y montaje
 

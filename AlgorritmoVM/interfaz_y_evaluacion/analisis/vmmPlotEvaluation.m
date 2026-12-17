@@ -30,10 +30,18 @@ function [figures, descriptions, titles] = vmmPlotEvaluation(report, visibility)
         set(figures(k),'DefaultAxesFontName','Arial','DefaultAxesFontSize',11, ...
             'DefaultAxesColorOrder',palette);
     end
+    limits=[0 1];
     if strcmp(report.options.Mode,'Intensity')
         measured='Intensidad';
-    else
+    elseif ismember(report.options.Mode,{'X','Y'})
         measured=['Desplazamiento ' report.options.Mode];
+    else
+        measured=['Color · ' report.units];
+        if strcmp(report.options.Mode,'GreenMinusRed'), limits=[-1 1]; end
+        descriptions{1}=['Media por cuadro de ' report.units ' en la ROI seleccionada.'];
+        descriptions{4}='RMSE y SNR de la señal de color frente a la referencia ideal. SSIM se calcula sobre luminancia.';
+        descriptions{5}='Los extremos se miden en la luminancia del cuadro y la distorsión en la señal de color. El registro espacial no se aplica.';
+        descriptions{7}=['Perfil medio de ' report.units ' dentro de la ROI en cada cuadro.'];
     end
     ax=axes(figures(1));
     plot(ax,report.time,report.signals,'LineWidth',1.2); grid(ax,'on');
@@ -77,7 +85,7 @@ function [figures, descriptions, titles] = vmmPlotEvaluation(report, visibility)
         ax=nexttile(layout);
         indices=round(report.time*report.options.CaptureFs)-report.offsets(k)+1;
         strip=report.series{k}.strip(:,indices);
-        imagesc(ax,report.time,1:size(strip,1),strip,[0 1]);
+        imagesc(ax,report.time,1:size(strip,1),strip,limits);
         axis(ax,'xy'); colormap(ax,gray(256)); colorbar(ax);
         xlabel(ax,'Tiempo de captura (s)'); ylabel(ax,'Posicion en ROI (px)');
         title(ax,labels{k},'Interpreter','none');

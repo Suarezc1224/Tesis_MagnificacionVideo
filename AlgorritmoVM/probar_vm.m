@@ -7,6 +7,7 @@ function probar_vm()
     testFiltrosInterfaz();
     testGuidedFilter2D();
     testGuidedEvmRiesz();
+    testComplementosColor();
     runEvaluationTests();
     runProcessingSmokeTests();
     fs=30; count=300; t=(0:count-1)/fs;

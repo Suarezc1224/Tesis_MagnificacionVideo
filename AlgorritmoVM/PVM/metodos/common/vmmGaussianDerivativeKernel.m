@@ -1,6 +1,6 @@
 function kernel = vmmGaussianDerivativeKernel(targetHz, samplingRate, order)
 %VMMGAUSSIANDERIVATIVEKERNEL Sample a Gaussian temporal derivative kernel.
-% The second-order kernel is normalized to unit gain at targetHz.
+% Order two returns an in-phase correction for additive phase magnification.
     validateattributes(targetHz, {'numeric'}, ...
         {'scalar', 'real', 'finite', 'positive'});
     validateattributes(samplingRate, {'numeric'}, ...
@@ -24,8 +24,10 @@ function kernel = vmmGaussianDerivativeKernel(targetHz, samplingRate, order)
     end
     kernel = kernel - mean(kernel);
     if order == 2
-        response = abs(sum(kernel .* exp(-1i*2*pi*targetHz*timeSeconds)));
-        if response <= eps
+        % The even second derivative has a negative real response. Its
+        % magnitude alone would leave a pi shift in exp(+1i*correction).
+        response = sum(kernel .* cos(2*pi*targetHz*timeSeconds));
+        if abs(response) <= eps
             error('VMM:DegenerateAccelerationKernel', ...
                 'Acceleration kernel has negligible gain at targetHz.');
         end

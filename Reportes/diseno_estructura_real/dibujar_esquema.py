@@ -64,7 +64,7 @@ txt(65, 170, "Dos pares de columnas se superponen en esta vista", 17, "#617488")
 cx, y0, sc = 320, 835, 0.55
 colxs = [cx - 100 * sc, cx + 100 * sc]
 for x in colxs:
-    rect((x - 21.3 * sc / 2, y0 - 1050 * sc, x + 21.3 * sc / 2, y0), "#8297aa")
+    rect((x - 23.4 * sc / 2, y0 - 1050 * sc, x + 23.4 * sc / 2, y0), "#8297aa")
 for z, name in [(330, "Piso 1"), (660, "Piso 2"), (990, "Piso 3")]:
     y = y0 - z * sc
     rect((cx - 150 * sc, y, cx + 150 * sc, y + 15 * sc), "#d1b28b", "#9d7b53", 1)
@@ -105,7 +105,7 @@ px, py, ps = 790, 230, 0.85
 rect((px, py, px + 300 * ps, py + 200 * ps), "#f3e5d5", "#ab8b66", 2)
 for xx, yy in [(50, 50), (250, 50), (50, 150), (250, 150)]:
     xc, yc = px + xx * ps, py + yy * ps
-    r = 21.3 * ps / 2
+    r = 23.4 * ps / 2
     d.ellipse(((xc - r) * SCALE, (yc - r) * SCALE, (xc + r) * SCALE, (yc + r) * SCALE), fill="#dd7854")
 hdim(px, px + 300 * ps, 204, "300 mm")
 txt(px + 90, py + 70, "200 mm", 17)
@@ -121,9 +121,9 @@ txt(1120, 375, "Dos marcas frontales por piso", 18)
 
 txt(744, 543, "TRES JUEGOS DE COLUMNAS", 20, bold=True)
 cards = [
-    (590, "PVC de agua", "Nominal ½″ · Ø exterior ≈ 21.3 mm", "Confirmar norma y pared del tubo", "#168a9c"),
-    (694, "Galvanizado", "Nominal ½″ · Ø exterior ≈ 21.3 mm", "Confirmar norma y pared del tubo", "#6b7f95"),
-    (798, "Madera", "Listón aproximado de 15 × 4 mm", "4 mm en la dirección del movimiento", "#ad7543"),
+    (590, "PVC Pacífico", "Conduit ¾″ · Ø referencia ≈ 23.4 mm", "Medir diámetro y pared de la muestra", "#168a9c"),
+    (694, "EMT Kubiec", "Conduit ¾″ · Ø referencia ≈ 23.4 mm", "Medir diámetro y pared de la muestra", "#6b7f95"),
+    (798, "Madera", "Palos de escoba · Sección circular", "Diámetro pendiente de medir", "#ad7543"),
 ]
 for y, title, a, b, color in cards:
     rect((746, y, 1452, y + 90), "#f2f5f8", radius=10)

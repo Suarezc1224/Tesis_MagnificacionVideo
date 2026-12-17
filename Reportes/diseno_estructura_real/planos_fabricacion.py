@@ -108,7 +108,7 @@ class Sheet:
 
     def footer(self,num):
         self.line([(12,287),(408,287)],'#bdcad5')
-        self.text(12,289,'2026-12-10 | Diseño propio para EVM / PVM / Riesz | Sin capacidad de carga ni respuesta dinámica verificadas.',2.5,color=MUTED)
+        self.text(12,289,'2026-12-16 | Diseño propio para EVM / PVM / Riesz | Sin capacidad de carga ni respuesta dinámica verificadas.',2.5,color=MUTED)
         self.text(392,289,f'{num} / 2',2.5,color=MUTED)
 
 
@@ -154,8 +154,8 @@ def floor_sheet(s):
 
     s.panel(230,34,178,110,'CORTE DEL PISO POR LOS DOS M5 (y=0 local)')
     xc,yt,sc=315,98,.9
-    s.rect(xc-21.3/2*sc,59,21.3*sc,68,'#92a5b6',INK)
-    for a,b in [(-35,-10.75),(10.75,35)]:
+    s.rect(xc-23.4/2*sc,59,23.4*sc,68,'#92a5b6',INK)
+    for a,b in [(-35,-11.8),(11.8,35)]:
         s.rect(xc+a*sc,yt-30*sc,(b-a)*sc,30*sc,ORANGE,'#aa8258')
     for a,b in [(-73,-13),(13,73)]:
         s.rect(xc+a*sc,yt,(b-a)*sc,15*sc,WOOD,'#aa8258')
@@ -205,7 +205,7 @@ def clamp_sheet(s):
     ox,oy,k=79,108,1.08
     s.rect(ox-35*k,oy-35*k,34.5*k,70*k,ORANGE,'#aa8258')
     s.rect(ox+.5*k,oy-35*k,34.5*k,70*k,ORANGE,'#aa8258')
-    s.circle(ox,oy,21.5/2*k)
+    s.circle(ox,oy,23.6/2*k)
     for x in (-25,25): s.circle(ox+x*k,oy,2.75*k,PAPER,TEAL)
     for y in (-25,25):
         s.line([(ox-35*k,oy-y*k),(ox+35*k,oy-y*k)],TEAL,.45,True)
@@ -241,9 +241,11 @@ def clamp_sheet(s):
         'Cada mitad: 34.5 × 70 × 30, antes de huecos.',
         'M5: Ø5.5 pasantes en z; centros (x,y)=(-25,0) y (+25,0).',
         'M6: Ø6.5 pasantes en x; ejes (y,z)=(-25,15) y (+25,15).',
-        'Canal circular de ejemplo: Ø21.5; ajustar al tubo real.',
-        'Canal para madera: 4.2 en x × 15.2 en y; ajustar al listón.',
+        'Canal circular de referencia: Ø23.6; ajustar al tubo real.',
+        'Palos de escoba: canal circular según diámetro medido.',
         'No sumar el milímetro de separación al diámetro del canal.',
+        'Referencias: Pacífico PVC ¾ y Kubiec EMT ¾, ambos ≈23.4.',
+        'Confirmar diámetro y pared de las muestras antes del juego.',
     ]
     yy=46
     for t in items:
@@ -299,7 +301,7 @@ def check_geometry():
     for x,y in COLS:
         assert 35<x<300-35 and 35<y<200-35
         for dx in (-25,25):
-            assert abs(dx)-2.75>21.5/2
+            assert abs(dx)-2.75>23.6/2
             assert abs(dx)-4>13
     # Perpendicular M5/M6 channels have 19 mm web between their nearest surfaces.
     assert 25-2.75-3.25==19

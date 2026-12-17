@@ -43,17 +43,19 @@ function app = gui_evaluacion_videos(visibility)
     fs.Tooltip='Tasa real de adquisicion; puede diferir del FPS de un AVI a camara lenta.';
     modeLabel=uilabel(controls,'Text','Magnitud medida');
     modeLabel.Layout.Row=11; modeLabel.Layout.Column=1;
-    mode=uidropdown(controls,'Items',{'Movimiento X','Movimiento Y','Intensidad'}, ...
-        'ItemsData',{'X','Y','Intensity'},'Value','X','ValueChangedFcn',@invalidate);
+    mode=uidropdown(controls,'Items',{'Movimiento X','Movimiento Y','Intensidad', ...
+        'Color · Rojo','Color · Verde','Color · Azul','Color · G − R'}, ...
+        'ItemsData',{'X','Y','Intensity','Red','Green','Blue','GreenMinusRed'}, ...
+        'Value','X','ValueChangedFcn',@changeMode,'Tag','MagnitudMedida');
     mode.Layout.Row=11; mode.Layout.Column=2;
     low=number(12,'Busqueda f1 (Hz)',0.5); high=number(13,'Busqueda f2 (Hz)',5);
     target=number(14,'f0 de ajuste (0 = auto)',0);
     target.Tooltip='Frecuencia comun de ajuste. Auto usa el pico de la entrada, sin elegir uno por cada salida.';
     gain=number(15,'Ganancia (0 = libre)',0);
-    gain.Tooltip='Factor total de movimiento deseado; en el modelo ideal es 1 + alpha.';
+    gain.Tooltip='Cociente deseado entre amplitud de salida y de entrada en la señal seleccionada.';
     shift=number(16,'Busqueda maxima (px)',6);
     scale=number(17,'Unidades por pixel',1);
-    scale.Tooltip='1 reporta pixeles; use una calibracion externa para unidades fisicas. No afecta al modo intensidad.';
+    scale.Tooltip='Escala física por píxel, aplicable al desplazamiento en X o Y.';
     start=number(18,'Inicio captura (s)',0);
     finish=number(19,'Final (0 = comun)',0);
     button(20,'Generar ensayo sintetico',@makeDemo);
@@ -136,6 +138,16 @@ function app = gui_evaluacion_videos(visibility)
         rectangle=drawrectangle(ax,'Color',[0 0.7 0.9]); wait(rectangle);
         if ~isvalid(rectangle), return; end
         roi=round(rectangle.Position); roiLabel.Text=sprintf('ROI: [%d %d %d %d]',roi);
+        invalidate();
+    end
+    function changeMode(~,~)
+        if ismember(mode.Value,{'X','Y'})
+            enabled='on';
+        else
+            enabled='off';
+        end
+        shift.Enable=enabled;
+        scale.Enable=enabled;
         invalidate();
     end
     function invalidate(~,~)

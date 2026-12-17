@@ -2,8 +2,9 @@
 // Sin capacidad de carga ni rigidez verificadas. No es un modelo estructural.
 $fn = 128;
 pieza = "pareja"; // "izquierda", "derecha", "ensamblada", "pareja"
-columna = "tubo"; // "tubo" o "madera"
-d_canal = 21.5; // Ejemplo: diámetro exterior medido + 0.2, sujeto a cupón FDM
+columna = "tubo"; // "tubo", "madera" (escoba), "madera_rectangular" (boceto anterior)
+d_canal = 23.6; // Referencia para conduit Pacífico/Kubiec de Ø≈23.4; comprobar muestras
+d_madera = 0; // Definir canal según palo medido antes de seleccionar "madera"
 madera_x = 4.2; // Hueco inicial para listón 4 en dirección de movimiento x
 madera_y = 15.2;
 separacion = 1;
@@ -14,7 +15,8 @@ paso_m6 = 6.5;
 eps = 0.05;
 assert(separacion>0 && separacion<4);
 assert(d_canal>0 && d_canal<35);
-assert(columna=="tubo" || columna=="madera");
+assert(columna=="tubo" || columna=="madera" || columna=="madera_rectangular");
+if(columna=="madera") assert(d_madera>0 && d_madera<35,"Medir palo y definir d_madera; revisar paso del piso");
 
 module cuerpo() {
     difference() {
@@ -24,6 +26,8 @@ module cuerpo() {
         }
         if (columna=="tubo")
             translate([0,0,-eps]) cylinder(d=d_canal,h=alto+2*eps);
+        else if (columna=="madera")
+            translate([0,0,-eps]) cylinder(d=d_madera,h=alto+2*eps);
         else
             translate([-madera_x/2,-madera_y/2,-eps]) cube([madera_x,madera_y,alto+2*eps]);
         for (x=[-25,25])

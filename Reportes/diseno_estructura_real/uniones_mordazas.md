@@ -1,16 +1,16 @@
-# Pisos y mordazas para PVC de agua galvanizado y madera
+# Pisos y mordazas para conduit PVC, EMT metálico y madera
 
-Detalle de prototipo actualizado el 2026-12-10. El usuario especificó PVC para agua y tubería galvanizada de ½ pulgada; aún no ha comprado materiales. Este detalle sustituye las secciones pequeñas del primer boceto y define un montaje por columnas continuas, con mordazas por fricción sobre cada piso.
+Detalle de prototipo actualizado el 2026-12-16. El usuario identificó conduit pesado PVC Pacífico ¾ × 3 m y EMT metálico Kubiec ¾ × 3 m; dispone de palos de escoba para madera y señala que las mordazas aún no tienen agujeros. Las cotas se actualizan como referencias de prototipo, pendientes de medir las unidades; no consta compra confirmada de los tubos.
 
 **Propuesta actual para concretar el primer prototipo:** tres pisos de MDF de 300 × 200 × aproximadamente 15 mm, cada uno con cinco láminas de 3 mm pegadas; mordazas impresas en PETG de 70 × 70 × 30 mm. Se conservan ejes, pasos, luces libres, columnas de 1050 mm y base de contrachapado de 450 × 350 × 36 mm. Las figuras se actualizan a esta propuesta, todavía sin validación mecánica. Se añaden planos acotados, un SVG nominal del piso y un modelo SCAD paramétrico; el canal requiere ajuste a muestras y no se ha exportado STL.
 
 ## Medida de los tubos antes de mecanizar
 
-½ pulgada es la designación nominal de la tubería. En PVC de presión ASTM D1785 cédula 40, el diámetro exterior publicado es 0.840 pulgadas, equivalente a 21.336 mm; la pared mínima del ejemplo es 2.77 mm. [Ficha de Charlotte Pipe](https://hub.charlottepipe.com/cpf_PriceSheets/ProductsView.aspx?level=Current&lng=spanish&select1=690).
+La [ficha de Tubos Pacífico para conduit rígido tipo II pesado](https://www.portaldisensa.com/imagens_cr/disensa/91011651_REVIEW.pdf) indica ¾ = 23.37 × 1.25 mm, longitud 3 m más campana de 18 mm y superficies lisas. La ficha describe color gris/crema; el usuario indica el [producto blanco de Kywi, SKU 830755](https://www.kywitiendaenlinea.com/tubo-conduit-pesada-3-4-x3m-blanco-pacifico/p). Contrastar identificación y medidas de la muestra antes de trasladar las cotas de línea a la unidad comercial.
 
-La tubería de acero NPS ½ cédula 40 del catálogo de Wheatland también tiene diámetro exterior nominal de 21.3 mm y pared de 2.77 mm. El catálogo contempla acabado galvanizado y tolerancias del diámetro exterior; sus cotas no acreditan las medidas de un producto local todavía no adquirido. [Catálogo de Wheatland, tabla de la página 5](https://www.wheatland.com/wp-content/uploads/2017/12/Standard-Pipe-Brochure-2.pdf#page=5).
+El [anexo de línea Fuji de Kubiec](https://storage.googleapis.com/media-service-documents/soco/CP25_AA00192%20-%20EMT%20vto%2014.07.2030.pdf) da para EMT de ¾ exterior 23.42 ±0.13 mm y masa mínima 0.647 kg/m. La [unidad de Kywi SKU 302112](https://www.kywitiendaenlinea.com/tubo-conduit-emt-metal-3-4-x3m-nacional/p) se anuncia de 3 m y 0.51 kg; confirmar variante y pesar la unidad, ya que esa masa no coincide con la referencia de línea. Las dimensiones del empaque están redondeadas y no sirven para mecanizar. No se atribuye al lote una conformidad o capacidad estructural por consultar el anexo.
 
-Para comprar, pedir PVC de presión para agua de ½ y tubo de acero galvanizado NPS ½, indicando norma, espesor y diámetro exterior. Comprobar una muestra de cada uno con un calibrador, en varias posiciones y dos direcciones. Un PVC comercial identificado como 20 mm debe tratarse según su diámetro real. El alojamiento de la mordaza se termina con las muestras; los orificios de los pisos serán mayores y comunes.
+Para ambos conduit, usar **Ø23.6 como canal inicial de referencia**, sujeto a muestras y cupón. Medir el exterior en varias posiciones y dos direcciones; inicio orientativo: exterior medido + aproximadamente 0.2. Verificar margen de cierre y contacto sin aplastar el PVC. Los pasos Ø26 dejan holgura para exteriores próximos a 23.4. El diámetro de los palos de escoba debe medirse antes de confirmar su compatibilidad con esos pasos. Dos barras de 3 m por material permiten cortar cuatro columnas de 1050, dos por barra, tomando zonas lisas fuera de campanas o extremos deformados. Los datos anteriores NPS ½ y canal Ø21.5 corresponden al boceto previo.
 
 ## Cómo queda cada piso
 
@@ -27,7 +27,7 @@ Tomar como origen la esquina frontal izquierda, con x hacia la derecha e y hacia
 | Posterior izquierda | 50 | 150 |
 | Posterior derecha | 250 | 150 |
 
-En cada eje hacer un **orificio de paso Ø26 mm**. Así queda holgura alrededor de un tubo exterior de unos 21.3 mm. Este agujero permite atravesar el tablero y **no sujeta la columna**; la mordaza transmite el movimiento y sostiene el piso por fricción. Los cuatro orificios sirven también para el listón de madera propuesto de 15 × 4 mm.
+En cada eje hacer un **orificio de paso Ø26 mm**. Así queda holgura alrededor de los conduit de exterior de referencia próximo a 23.4. Este agujero permite atravesar el tablero y **no sujeta la columna**; la mordaza transmite el movimiento y sostiene el piso por fricción. La compatibilidad con los palos de escoba queda pendiente de medirlos; si requieren un paso mayor, revisar el patrón común antes de cortar los pisos.
 
 Cada mordaza ocupa un cuadrado nominal de 70 × 70 mm, centrado en el orificio. Con los ejes a 50 mm del borde quedan 15 mm entre el bloque y los bordes exteriores del tablero; entre los bloques frontal y posterior quedan 30 mm.
 
@@ -89,12 +89,12 @@ Los **3 mm corresponden a las columnas de aluminio, no al espesor de los pisos n
 
 ## Mordaza partida para los dos tubos
 
-![Cotas de mordaza circular y alojamiento rectangular para madera](detalle_mordaza.png)
+![Cotas de mordaza circular para conduit y palos de escoba](detalle_mordaza.png)
 
 | Elemento | Dimensión o disposición propuesta |
 | --- | --- |
 | Cuerpo ensamblado | Dos mitades impresas en PETG, envolvente nominal de 70 × 70 × 30 mm; alternativa artesanal en madera dura |
-| Canal vertical | Diámetro exterior medido del tubo + aproximadamente 0.1–0.3 mm; ejemplo: Ø21.5 mm para un tubo de Ø21.34 mm |
+| Canal vertical | Referencia provisional Ø23.6 para ambos conduit; ajustar a muestras, con inicio orientativo de exterior medido + aproximadamente 0.2 |
 | Plano de separación | Plano vertical x=0 que pasa por el eje del canal; las mitades se acercan en x |
 | Taladros horizontales de apriete | Dos Ø6.5, paralelos a x, en y=−25 y y=+25, a z=15 mm desde el fondo del bloque |
 | Pernos de apriete | Dos M6 × 90 mm, con arandelas y tuercas; atraviesan sólo el bloque |
@@ -104,7 +104,7 @@ Los **3 mm corresponden a las columnas de aluminio, no al espesor de los pisos n
 
 Las coordenadas de esta tabla son locales, respecto al centro del bloque. Los taladros M6 están desplazados en y y los M5 en x; sus trayectorias no se cruzan.
 
-Fabricar primero una mordaza para ajustar el alojamiento. Un agujero Ø22 mm puede ser una alternativa de taller si la muestra entra y el corte permite cerrar hasta obtener contacto estable, pero no garantiza buen agarre sólo por su diámetro. Se debe comprobar el contacto y que las caras no se encuentren antes de sujetar el tubo. El canal se adapta a la muestra; un diámetro universal de 12.7 mm no corresponde a estas tuberías nominales.
+Fabricar primero una mordaza para ajustar el alojamiento a los dos tubos. Ø23.6 es una referencia inicial para el modelo, pendiente de comprobar físicamente. Para taladrado, medir muestras y acordar con el taller la herramienta y el margen de cierre; para impresión, usar un cupón del mismo proceso. Debe quedar separación entre caras al sujetar, sin deformar el PVC. No usar la medida del empaque ni la conversión directa de ¾ para elegir la broca.
 
 ### Alternativa artesanal: fabricación a partir de madera dura
 
@@ -121,6 +121,8 @@ En PVC, el contacto debe repartirse sobre los 30 mm de altura sin deformar aprec
 El diseño utiliza contacto directo del alojamiento ajustado. Añadir goma, espuma o cinta cambiaría la deformación y el amortiguamiento de la unión y tendría que definirse como otra condición experimental. Las marcas testigo entre columna, mordaza y piso permiten detectar deslizamiento.
 
 ## Fabricación o compra de las mordazas
+
+Los ejemplos comerciales Ø21.3 del apartado siguiente sólo ilustran la familia de abrazadera del boceto previo. No corresponden a los conduit actuales de aproximadamente Ø23.4; seleccionar según muestra y plano del fabricante.
 
 La mordaza de 70 × 70 × 30 es un diseño propio para este montaje. La propuesta actual es imprimirla en PETG. Como alternativa puede fabricarse en carpintería o mecanizarse en aluminio, conservando las dos mitades y ajustando el alojamiento a muestras reales. Cambiar el material del cuerpo modifica la unión y debe registrarse.
 
@@ -140,17 +142,17 @@ El modelo debe incorporar una separación entre caras de cierre, por ejemplo 1 m
 
 Comprobar una primera mordaza con su muestra antes de multiplicar piezas, en particular conservación del apriete, deformación y deslizamiento con el tiempo. Las paredes y el relleno altos no eliminan la fluencia del polímero ni hacen equivalente la unión a un empotramiento rígido. Para comparar los tres materiales de columna, mantener constantes filamento, laminado, orientación, geometría exterior y procedimiento de apriete, variando el alojamiento según cada sección. Se ha generado un modelo SCAD paramétrico en esta tarea, sin exportación STL ni verificación con OpenSCAD. No se han impreso o ensayado piezas.
 
-## Alojamiento para madera
+## Alojamiento para los palos de escoba
 
-Se conserva el exterior 70 × 70 × 30 mm y la misma tornillería. Para el listón preliminar de **15 × 4 mm**, colocar los 4 mm en x, dirección de movimiento, y los 15 mm en y. Modelar un canal inicial de aproximadamente **4.2 × 15.2 mm**, ajustado después al listón medido. La separación x=0 deja que las mitades presionen sus caras anchas de 15 mm.
+Se conserva el exterior 70 × 70 × 30 y la misma tornillería. Los palos de escoba indicados por el usuario tienen sección circular: medir cada palo, verificar la rectitud y definir su canal circular, con longitud de agarre de 30. No se supone que su diámetro coincida con el de los conduit. Comprobar además la holgura en los pasos Ø26; si los palos requieren otro diámetro, revisar el patrón común antes de cortar los pisos.
 
-En impresión, definir el hueco en la posición ensamblada con la separación de montaje prevista. En la alternativa artesanal puede abrirse antes del corte central o mecanizarse un rebaje por mitad. Incluir la separación al definir los rebajes: el hueco ensamblado debe corresponder al listón. Sujetar sobre 30 mm de longitud, con fibra longitudinal. Un listón más ancho exige revisar el paso por el tablero.
+En el SCAD, `columna="madera"` exige definir `d_madera` según la muestra y cupón. Este parámetro parte de cero y detiene esa variante mientras no se introduzca una medida. El canal de listón de 4.2 × 15.2 del boceto previo queda sólo como alternativa histórica `madera_rectangular`.
 
-La madera requiere un juego de mordazas con canal rectangular. Los dos tubos pueden compartir el juego circular si las muestras y el ajuste de cierre son compatibles. Si no lo son, se necesitan alojamientos circulares distintos, manteniendo las posiciones de montaje.
+Los dos conduit pueden compartir un juego circular si las muestras y el cierre son compatibles. Los palos de escoba pueden requerir otro juego, también circular. Si se usan canales distintos, conservar el exterior y las posiciones de montaje y registrar qué juego corresponde a cada material.
 
 ## Colocación de pisos y base
 
-La mordaza se apoya **encima** del piso. El tubo continuo pasa por el canal y por el agujero Ø26 del tablero; el listón sigue la misma trayectoria. Los dos M5 se introducen desde arriba del bloque y se cierran con arandela y tuerca bajo el tablero. El apriete M6 fija la columna al bloque; el M5 fija cada mitad al piso.
+La mordaza se apoya **encima** del piso. El tubo continuo pasa por el canal y por el agujero Ø26 del tablero; el palo sigue esa trayectoria si cabe con holgura. Los dos M5 se introducen desde arriba del bloque y se cierran con arandela y tuerca bajo el tablero. El apriete M6 fija la columna al bloque; el M5 fija cada mitad al piso.
 
 Para la geometría de 300 mm de luz libre y 30 mm de agarre, medir todas las alturas desde la cara superior de la base:
 
@@ -201,7 +203,7 @@ Todas las ranuras son oblongas de **8 × 6, R3**, con su eje largo en x: centros
 
 Para la mordaza, el origen local está en el centro del canal sobre la cara inferior. El cuerpo ensamblado ocupa x=-35 a +35, y=-35 a +35 y z=0 a 30. En posición inicial hay 1 mm entre caras, x=-0.5 y +0.5; cada mitad tiene envolvente **34.5 × 70 × 30**. Los taladros M5 son Ø5.5, verticales, con centros (x,y)=(-25,0) y (+25,0). Los taladros M6 son Ø6.5, paralelos a x, en (y,z)=(-25,15) y (+25,15): entran por x=-35 y salen por x=+35. Quedan a 10 mm de los bordes laterales y 15 de las caras inferior/superior. Los M5 están a 10 de su borde exterior y 35 de los bordes delantero/trasero.
 
-El canal circular del modelo usa **Ø21.5 sólo como ejemplo**. Antes de imprimir el juego, medir el tubo y ajustar `d_canal` con un cupón del mismo material y proceso; inicio orientativo: diámetro medido +0.2. Para madera, `columna="madera"` da hueco inicial de 4.2 en x × 15.2 en y, sujeto a muestra. Cambiar `pieza` a `izquierda` o `derecha` para exportar cada mitad en OpenSCAD; `pareja` las separa en la cama manteniendo z=0 abajo. No hay roscas ni tuercas impresas. Los diámetros de taladro del plano son medidas terminadas; comprobarlos o terminarlos con broca tras la impresión.
+El canal circular del modelo usa **Ø23.6 como referencia provisional para los conduit indicados**. Antes del juego completo, medir ambos tubos y ajustar `d_canal` con un cupón del mismo material y proceso; inicio orientativo: exterior medido +0.2. Para palos de escoba, `columna="madera"` requiere introducir `d_madera`; el hueco es circular. Cambiar `pieza` a `izquierda` o `derecha` para exportar cada mitad en OpenSCAD; `pareja` las separa en la cama manteniendo z=0 abajo. No hay roscas ni tuercas impresas. Los diámetros de taladro del plano son medidas terminadas; comprobarlos o terminarlos con broca tras la impresión.
 
 | Tornillería por montaje | Cantidad | Medida nominal seleccionada |
 | --- | ---: | --- |
@@ -231,10 +233,10 @@ Se comprobaron aritméticamente las posiciones y separación de taladros, los m�
 | M5 × 65 de la base con cajeados Ø22 × 15 | 8, más arandelas y tuercas |
 | Columnas de 1050 mm | 4 por material |
 
-La tornillería puede reutilizarse al cambiar de material. Como punto de partida, prever 16 mordazas circulares y 16 rectangulares; el número definitivo de juegos circulares depende de las muestras de PVC y galvanizado.
+La tornillería puede reutilizarse al cambiar de material. Se necesitan 16 mordazas por montaje; la posibilidad de reutilizar el mismo juego circular entre PVC y EMT depende de las muestras y el cierre. Los palos de escoba también requieren canal circular, con diámetro aún pendiente.
 
-## Consecuencia de elegir galvanizado de media pulgada
+## Revisión de la configuración metálica actual
 
-El tubo galvanizado de ½ sustituye al aluminio delgado de 6–8 mm del primer boceto. Cambian mucho la sección, la masa y la rigidez. El ejemplo de catálogo cédula 40 pesa 1.27 kg/m: cuatro columnas de 1.05 m suman aproximadamente **5.33 kg sólo en tubos**, antes de pisos y mordazas. Esta multiplicación usa el dato nominal de catálogo y no es un pesaje del montaje. [Wheatland](https://www.wheatland.com/wp-content/uploads/2017/12/Standard-Pipe-Brochure-2.pdf#page=5).
+El producto considerado ahora es EMT Kubiec de ¾, en lugar de la tubería galvanizada de agua de ½ del boceto anterior. El cálculo antiguo de 5.33 kg para cuatro columnas correspondía a otra sección y no se aplica al producto actual. La tienda declara 0.51 kg por unidad de 3 m, mientras la referencia de línea Fuji aporta 0.647 kg/m como mínimo, equivalente a 1.941 kg en 3 m. Confirmar la variante comercial y pesar la unidad; ninguno de esos valores es una medición propia del producto del usuario.
 
-Las cotas anteriores resuelven la disposición de la unión, pero no aseguran que las vibraciones del montaje galvanizado estén entre 2 y 15 Hz ni que 120/240 FPS resulten suficientes. Antes de adquirir y cortar los tres juegos completos, conviene concretar cámara y rango medible y revisar la flexibilidad de un primer conjunto. Si se conserva el galvanizado, sus frecuencias deberán tratarse como desconocidas hasta caracterizarlas; una unión que resbale no debe utilizarse como sustituto de una columna flexible. No se han ejecutado simulaciones, pruebas físicas ni mediciones en esta tarea.
+Las cotas definen la disposición del prototipo, sin asegurar banda de vibración, capacidad de carga ni FPS suficientes. Concretar la cámara y caracterizar la respuesta antes del protocolo experimental. La flexibilidad debe proceder de una respuesta mecánica definida, sin deslizamiento dominante de las uniones. No se han ejecutado simulaciones, pruebas físicas ni mediciones en esta tarea.

@@ -1,6 +1,7 @@
 function report = vmmAnalyzeVideos(inputFile, outputFiles, options)
 %VMMANALYZEVIDEOS Classical, reproducible evaluation of magnified videos.
-% Options: CaptureFs, ROI [x y width height], Mode ('X','Y','Intensity'),
+% Options: CaptureFs, ROI [x y width height], Mode ('X','Y','Intensity',
+% 'Red','Green','Blue','GreenMinusRed'),
 % BandHz, TargetFrequencyHz, TargetGain, MaxShift, StartSeconds, EndSeconds,
 % PixelScale (physical units/pixel), ReferenceFile (IDEAL output, optional),
 % FrameOffsets (first output frame's zero-based index in the original), ProgressFcn.
@@ -17,8 +18,9 @@ function report = vmmAnalyzeVideos(inputFile, outputFiles, options)
     if isempty(outputFiles), error('VMM:Outputs','Seleccione al menos una salida.'); end
     validateattributes(options.CaptureFs,{'numeric'},{'scalar','finite','positive'});
     validateattributes(options.PixelScale,{'numeric'},{'scalar','finite','positive'});
-    options.Mode=validatestring(options.Mode,{'X','Y','Intensity'});
-    if strcmp(options.Mode,'Intensity'), options.PixelScale=1; end
+    colorModes={'Red','Green','Blue','GreenMinusRed'};
+    options.Mode=validatestring(options.Mode,[{'X','Y','Intensity'},colorModes]);
+    if ~ismember(options.Mode,{'X','Y'}), options.PixelScale=1; end
     validateattributes(options.StartSeconds,{'numeric'},{'scalar','finite','nonnegative'});
     if ~(isscalar(options.EndSeconds) && options.EndSeconds>options.StartSeconds)
         error('VMM:Window','El final debe ser posterior al inicio.');
@@ -169,7 +171,10 @@ function report = vmmAnalyzeVideos(inputFile, outputFiles, options)
     if any(~isfinite(summary.ProcessingSeconds))
         warnings{end+1}='Sin JSON de procesamiento para algunas salidas: no se inventan tiempos ni recursos.';
     end
-    if strcmp(options.Mode,'Intensity'), units='intensidad normalizada';
+    if ismember(options.Mode,colorModes)
+        channelNames={'R','G','B','G − R'};
+        units=[channelNames{strcmp(options.Mode,colorModes)} ' (RGB normalizado)'];
+    elseif strcmp(options.Mode,'Intensity'), units='intensidad normalizada';
     elseif options.PixelScale==1, units='px'; else, units='unidad calibrada'; end
     options.ProgressFcn=[];
     report=struct('schemaVersion','Tesis3-evaluation-1.0','inputFile',char(inputFile), ...
@@ -203,20 +208,31 @@ function s=readSeries(file,template,roi,imageSize,options,referenceFile,frameOff
     end
     values=[]; residuals=[]; limits=[]; clipped=[]; frameErrors=[]; similarities=[];
     strips=[]; firstFrame=[]; previous=0; count=0;
+    motion=ismember(options.Mode,{'X','Y'});
+    color=~motion && ~strcmp(options.Mode,'Intensity');
     rows=roi(2):roi(2)+roi(4)-1; columns=roi(1):roi(1)+roi(3)-1;
     while hasFrame(reader)
-        frame=gray(readFrame(reader)); frame=frame(1:imageSize(1),1:imageSize(2));
+        rgb=readFrame(reader);
+        rgb=rgb(1:imageSize(1),1:imageSize(2),:);
+        frame=gray(rgb);
         if isempty(firstFrame), firstFrame=frame; end
         count=count+1;
-        patch=frame(rows,columns);
-        if strcmp(options.Mode,'Intensity')
-            displacement=mean(patch(:)); residual=NaN; atLimit=false;
+        if color
+            if size(rgb,3)~=3
+                error('VMM:Color','El modo de color requiere video RGB en %s.',file);
+            end
+            patch=colorPatch(im2double(rgb(rows,columns,:)),options.Mode);
         else
-            [displacement,residual,atLimit]=vmmRegisterTranslation( ...
-                template,patch,options.Mode,options.MaxShift,previous);
-            previous=displacement;
+            patch=frame(rows,columns);
         end
-        values(count,1)=displacement; residuals(count,1)=residual; %#ok<AGROW>
+        if ~motion
+            measurement=mean(patch(:)); residual=NaN; atLimit=false;
+        else
+            [measurement,residual,atLimit]=vmmRegisterTranslation( ...
+                template,patch,options.Mode,options.MaxShift,previous);
+            previous=measurement;
+        end
+        values(count,1)=measurement; residuals(count,1)=residual; %#ok<AGROW>
         limits(count,1)=atLimit; %#ok<AGROW>
         clipped(count,1)=mean(frame(:)<=1/255 | frame(:)>=254/255); %#ok<AGROW>
         if strcmp(options.Mode,'Y'), profile=mean(patch,2);
@@ -242,6 +258,19 @@ function s=readSeries(file,template,roi,imageSize,options,referenceFile,frameOff
         'clipped',clipped,'frameRMSE',frameErrors,'ssim',similarities, ...
         'strip',strips,'firstFrame',firstFrame,'frameCount',count, ...
         'playbackFs',reader.FrameRate,'metadata',metadata);
+end
+
+function patch=colorPatch(rgb,mode)
+    switch mode
+        case 'Red'
+            patch=rgb(:,:,1);
+        case 'Green'
+            patch=rgb(:,:,2);
+        case 'Blue'
+            patch=rgb(:,:,3);
+        case 'GreenMinusRed'
+            patch=rgb(:,:,2)-rgb(:,:,1);
+    end
 end
 
 function image=gray(frame)
