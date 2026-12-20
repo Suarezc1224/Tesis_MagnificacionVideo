@@ -5,6 +5,7 @@ function probar_vm()
     addpath(code,fullfile(code,'analisis','tests'),fullfile(root,'PVM','metodos','tests'));
     configurar_vm();
     testFiltrosInterfaz();
+    testReducirVideo();
     testGuidedFilter2D();
     testGuidedEvmRiesz();
     testComplementosColor();

@@ -2,8 +2,8 @@ function resumen = resumir_rendimiento(csvPath)
 % Resume las ejecuciones guardadas de la misma configuración y equipo.
     if nargin==0
         carpeta = fileparts(fileparts(mfilename('fullpath')));
-        csvPath = fullfile(carpeta,'resultados','Resultados_Evaluacion', ...
-            'Rendimiento_por_ejecucion_v2.csv');
+        destino = fullfile(carpeta,'resultados','Resultados_Evaluacion');
+        csvPath = vmmRutaRendimiento(destino);
     end
     if ~isfile(csvPath)
         error('VMM:SinRegistros','Aún no hay ejecuciones guardadas en %s.',csvPath);
@@ -11,6 +11,9 @@ function resumen = resumir_rendimiento(csvPath)
     tbl = readtable(csvPath,'TextType','string');
     claves = {'Algoritmo','Video','Tipo_Video','Parametros','Resolucion', ...
         'FPS_Entrada','Equipo','Plataforma','Version_MATLAB'};
+    campos = intersect({'Complemento','Nombre_Complemento','Filtro_Temporal', ...
+        'Tipo_Magnificacion'},tbl.Properties.VariableNames,'stable');
+    claves = [claves(1),campos,claves(2:end)];
     metricas = {'Tiempo_Procesamiento_s','FPS_Procesamiento','RAM_Inicial_MiB', ...
         'RAM_Maxima_MiB','RAM_Incremental_MiB','CPU_Promedio_pct','Factor_R'};
     % Un dato de agrupación ausente debe conservar la fila en el informe.

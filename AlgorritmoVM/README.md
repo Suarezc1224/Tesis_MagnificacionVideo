@@ -7,6 +7,21 @@ iniciar_vm                 % Procesar un video
 iniciar_vm('evaluar')      % Comparar videos y generar gráficas
 ```
 
+### Reducir un video antes de magnificar
+
+Al abrir la ventana o elegir un video, se proponen **los primeros 15 s**, un **ancho máximo de 480 px**, **calidad 95** y **MP4/H.264**. Si el video es más corto o estrecho, se respetan sus límites. **Restablecer valores** recupera estos ajustes sin cambiar el archivo elegido ni la carpeta de destino.
+
+1. Abra la pestaña EVM, PVM o Riesz y pulse **Reducir video** en la cabecera. Puede usar la entrada actual o elegir otro archivo dentro de la ventana.
+2. Indique **Inicio (s)** y **Fin (s)** en el reloj de reproducción. Para conservar los primeros 5 segundos, escriba 0 y 5. Para extraer del segundo 12 al 17, escriba 12 y 17. **Hasta el final** incluye el resto del video.
+3. Ajuste **Ancho máx. (px)**. Se conserva la proporción con redondeo a dimensiones pares. Use **Ancho original** para hacer solo el recorte temporal.
+4. Pulse **Guardar y usar** para cargar el clip en la pestaña activa o **Solo guardar** para conservar la entrada actual. La carpeta inicial es `resultados/Videos_reducidos/`. Puede cambiarla. Los nombres terminan en `_reducido` y se numeran si ya existen.
+
+Para ahorrar RAM, acorte el tramo o reduzca el ancho. La estimación compara los cuadros RGB de 8 bits por canal sin comprimir. Cada algoritmo necesita memoria adicional. La calidad (95 inicialmente) afecta al archivo en disco. MP4/H.264 y AVI/MJPEG aplican compresión con pérdida y omiten el audio. Conserve el original para validar los resultados.
+
+El [reductor](interfaz_y_evaluacion/vmmReducirVideo.m) lee y escribe un cuadro a la vez. Avanza secuencialmente hasta el inicio y conserva cuadros completos consecutivos a los fps nominales del archivo. En videos con tasa variable, los tiempos son aproximados. Compruebe **F_s** antes de magnificar, especialmente en cámara lenta. Si reduce la entrada actual, se mantiene su frecuencia de captura configurada. Al cambiar de entrada, vuelva a seleccionar la ROI de Handheld.
+
+### Magnificar el video
+
 En cualquiera de las tres pestañas, elija **Modo → Color** junto al archivo de entrada. Seleccione una variante, ajuste la frecuencia de captura y la ganancia y pulse **Procesar color**. Revise la vista previa y pulse **Guardar resultado** para conservarla.
 
 | Señal que desea amplificar | Algoritmo | Opciones de Color | Medida sugerida en el evaluador |
@@ -69,7 +84,15 @@ En **Movimiento** de **EVM** y **Riesz**, la casilla **Guided Filter 2D** está 
 
 **Depuración por separado.** En una sesión nueva, abra la carpeta de la familia elegida como directorio actual y ejecute `addpath(genpath(pwd))`. Puede llamar directamente a sus funciones. En la interfaz unificada, al pulsar Ejecutar se activa la copia de matlabPyrTools de la familia seleccionada. Las ediciones que haga en una copia afectan sólo a esa familia.
 
-**Procesamiento.** Abra un video propio, confirme la frecuencia de captura, seleccione algoritmo y parámetros y ejecute la vista previa. **Guardar resultado** conserva el AVI etiquetado, los parámetros en JSON y el registro de rendimiento en `resultados/`, dentro de esta carpeta. El Excel es opcional. Tras guardar, `resumir_rendimiento()` agrupa las ejecuciones del CSV v2 de este proyecto.
+**Procesamiento.** Abra un video propio, confirme la frecuencia de captura, seleccione algoritmo y parámetros y ejecute la vista previa. **Guardar resultado** conserva el AVI etiquetado, los parámetros en JSON y el registro de rendimiento en `resultados/`, dentro de esta carpeta. El Excel es opcional.
+
+El CSV tiene 36 columnas. Junto a **Algoritmo**, los campos **Complemento** y **Nombre_Complemento** registran **No** y **Ninguno** para la configuración base, incluso si se elige un filtro temporal convencional. Con un complemento se registra **Sí** y el nombre correspondiente (Guided Filter 2D, GDGIF, BVMF, Jerk-Aware o Handheld). Los campos proceden de los parámetros de la ejecución, aunque se cambien los controles después de procesar.
+
+**Filtro_Temporal** identifica el filtro aplicado. El registro distingue la diferencia de dos Butterworth pasabajos de EVM y PVM del Butterworth pasabanda de Riesz. Guided Filter 2D y GDGIF conservan el filtro temporal seleccionado. Handheld usa Jerk-Aware antes de la reconstrucción RGOMP.
+
+**Tipo_Magnificacion** indica **Movimiento** o **Color**. El modo Color incluye luminancia Y y crominancia I/Q. El campo **Tipo_Video** sigue identificando si la entrada es sintética o real.
+
+El registro inicial es `resultados/Resultados_Evaluacion/Rendimiento_por_ejecucion_v2.csv`. Si el archivo activo tiene 32, 33 o 34 columnas, el programa lo conserva e inicia la siguiente versión para las nuevas ejecuciones. La función `resumir_rendimiento()` utiliza el archivo activo y agrupa por complemento, filtro temporal y tipo de magnificación cuando están disponibles. Para consultar un registro anterior, indique su ruta como argumento.
 
 **Evaluación.** Seleccione el original, una o más salidas y la misma región de interés. Para medir desplazamiento elija el eje X o Y. Para estudiar brillo elija intensidad. Una referencia ideal permite calcular métricas de error. Use **Exportar** para conservar tablas, gráficas y configuración en el destino elegido.
 
@@ -90,6 +113,8 @@ Welch y los espectrogramas utilizan las señales ya medidas en la misma ventana 
 Al exportar se guardan diez figuras PNG/PDF, `resumen.csv`, `senales.csv`, **`espectros_amplitud.csv`**, **`psd_welch.csv`**, el informe `evaluacion.mat`, `configuracion.json` y la metodología. La matriz de PSD por segmento está en `report.spectra.power` del MAT, junto con sus ejes. Los nuevos campos del resumen son `OriginalFrequencyHz`, `FrequencyShiftHz` y `FrequencyVariationPercent`. El esquema del evaluador de esta carpeta es `AlgorritmoVM-evaluation-1.1`; las carpetas Tesis3 conservan su implementación propia.
 
 **Pruebas.** Desde esta carpeta, `probar_vm` comprueba funciones de pirámides y filtros, genera clips breves en directorios temporales y verifica procesamiento, etiquetas, metadatos y exportación. Son pruebas de funcionamiento. Los datos experimentales se seleccionan desde su ubicación original.
+
+La comprobación aislada `testReducirVideo` verifica los valores predeterminados y su restablecimiento con dos AVI temporales de 2 y 20 s. En el de 48 cuadros identificables a 24 fps comprueba el tramo de 0,5 a 1,5 s, la reducción espacial, los fps, el final del video, los límites inválidos, la cancelación, la conservación de archivos y la carga desde la interfaz. No ejecuta magnificación ni emplea videos de la tesis.
 
 La prueba acotada `testVibrationPlots` contrasta la PSD con `pwelch`, revisa potencia, ganancia, valores ausentes, diez gráficas y exportación usando señales analíticas en memoria. No genera ni decodifica videos. Está en `interfaz_y_evaluacion/analisis/tests/` y puede recibir un destino nuevo para conservar sus artefactos de prueba.
 

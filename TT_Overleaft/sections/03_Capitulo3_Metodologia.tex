@@ -191,7 +191,7 @@ Se presentarán medias, desviaciones estándar e intervalos de confianza del 95\
 \section{Evaluación del rendimiento computacional}
 \label{sec:met_coste_lote}
 
-Se propone medir seis configuraciones en el mismo computador: una variante calibrada de EVM, PVM y Riesz, y los complementos BVMF, Jerk-Aware y Handheld descritos en este capítulo. Se fijarán la versión de MATLAB, el equipo, el video, la resolución, la frecuencia de captura $f_s$, la banda, la ganancia y los parámetros particulares de cada configuración. Se planifican cinco ejecuciones con idénticos parámetros por método y secuencia. Con seis secuencias se prevén 180 registros. La comparación subjetiva utiliza sólo los tres métodos principales.
+La evaluación computacional comprenderá seis configuraciones de magnificación. Se seleccionará una variante calibrada de cada algoritmo principal (EVM, PVM y Riesz) y se evaluarán también BVMF, Jerk-Aware y Handheld. Cada configuración se aplicará cinco veces a cada una de las seis secuencias sintéticas y reales seleccionadas, por lo que se prevén 180 registros individuales. La comparación subjetiva se limitará a los tres algoritmos principales.
 
 \paragraph*{Tiempo y velocidad.} Se mide el tiempo de pared $T_{\mathrm{proc}}=t_f-t_i$ desde el inicio del procesamiento hasta disponer del video temporal. Incluye la lectura, la reconstrucción y la escritura interna necesaria para obtener ese video. La selección de la entrada y de la región, el recuento posterior de cuadros, la etiqueta y la exportación final quedan fuera del intervalo. Se cuentan por decodificación los cuadros de entrada $N_{\mathrm{in}}$ y de salida $N_{\mathrm{out}}$. Los indicadores de lote son
 \begin{equation}
@@ -209,4 +209,36 @@ La duración corresponde al tiempo físico de captura. En un archivo de cámara 
 \end{equation}
 La memoria se expresa en MiB ($2^{20}$ bytes). $M_{\max}$ es el máximo observado y puede omitir picos entre muestras. $C_i$ y $C_f$ son los segundos de CPU acumulados por el proceso y $N_{\mathrm{log}}$ es el número de procesadores lógicos disponibles. $U_{\mathrm{CPU}}$ expresa el porcentaje medio de esa capacidad.
 
-\paragraph*{Registro y análisis.} Al guardar se registra cada ejecución con su identificador, entrada, tipo de escena, parámetros y condiciones de cómputo. Se informarán la media, la desviación estándar muestral y el número de valores válidos para tiempo, FPS, CPU y memoria de cada configuración. Los datos no disponibles se conservan como ausentes. Una serie incompleta se identificará por su número de ejecuciones. Los indicadores se interpretarán junto con los resultados perceptuales y, cuando exista una referencia ideal, con las métricas objetivas.
+\subsection{Procedimiento experimental}
+\label{sec:met_procedimiento_rendimiento}
+
+Para cada combinación de algoritmo y video se utilizarán el mismo equipo, la misma versión de MATLAB y condiciones de carga comparables.
+
+\begin{enumerate}
+    \item \textbf{Preparar la entrada.} Se ejecutará \texttt{iniciar\_vm} en MATLAB y se seleccionará el video original. Se comprobarán su resolución, el número de cuadros y la frecuencia de captura.
+
+    \item \textbf{Fijar la configuración.} Se seleccionarán el algoritmo, el filtro y la ganancia. Según el método, se especificarán la banda de frecuencias o la frecuencia objetivo y la región de interés. Estos ajustes se mantendrán durante las cinco repeticiones.
+
+    \item \textbf{Iniciar la medición.} Al comenzar el procesamiento, el programa registrará la memoria residente inicial y el tiempo de CPU acumulado por MATLAB. Durante la ejecución se medirá el tiempo transcurrido y se tomarán muestras de memoria.
+
+    \item \textbf{Comprobar la salida.} Al finalizar, el programa calculará los FPS, el uso medio de CPU, la memoria máxima observada, su incremento y el factor $R$. Se contrastarán los recuentos de cuadros de entrada y salida. Si difieren, la clasificación operativa quedará como \textit{No verificable} y se revisará la incidencia.
+
+    \item \textbf{Guardar la ejecución.} Se pulsará \textit{Guardar resultado}, se indicará si la secuencia es \textit{Sintética} o \textit{Real} y se comprobará la confirmación del registro en el archivo \gls{CSV}. La vista previa por sí sola no añade una fila.
+
+    \item \textbf{Completar las repeticiones.} Se procesará y guardará el mismo video cuatro veces más. Se verificarán los cinco identificadores y los parámetros de cada registro.
+\end{enumerate}
+
+\subsection{Registro de resultados en formato CSV}
+\label{sec:met_registro_csv}
+
+Al guardar el primer resultado, el programa principal de AlgoritmoVM genera automáticamente el archivo \texttt{Rendimiento\_por\_ejecucion\_v2.csv} en la carpeta \texttt{resultados/Resultados\_Evaluacion} del proyecto. Si existe un registro de una versión anterior, el programa lo conserva e inicia otro archivo con las 36 columnas actuales. Cada ejecución se identifica mediante un código único para evitar registros duplicados.
+
+Las columnas \textit{Complemento} y \texttt{Nombre\_Complemento} identifican si se aplicó una técnica adicional y cuál se utilizó. La configuración base se registra como \textit{No} y \textit{Ninguno}. Cuando se selecciona un complemento, se registra \textit{Sí} junto con su nombre (Guided Filter 2D, \mbox{GDGIF}, BVMF, Jerk-Aware o Handheld).
+
+La columna \texttt{Filtro\_Temporal} identifica el filtro aplicado a la secuencia. Por ejemplo, en Riesz con Guided Filter 2D, el filtro temporal de movimiento es Butterworth pasabanda y el complemento actúa sobre cada imagen. La columna \texttt{Tipo\_Magnificacion} distingue entre \textit{Movimiento} y \textit{Color}, que incluye luminancia y crominancia.
+
+Cada fila vincula el identificador y la fecha de guardado con el video, el tipo de escena, el algoritmo, sus parámetros y el entorno de ejecución. Se conservan por separado las frecuencias de captura y reproducción, los recuentos de cuadros de entrada y salida y la duración de captura.
+
+El registro incluye el tiempo de procesamiento en segundos, los FPS, el factor $R$ y la clasificación operativa, junto con las lecturas de memoria inicial, máxima e incremental en MiB, el número de muestras de memoria, el tiempo de CPU, el número de procesadores lógicos y el porcentaje medio de utilización. Las observaciones permiten identificar incidencias y mediciones ausentes. Los indicadores que no puedan calcularse se conservarán como datos no disponibles (\texttt{NaN}), sin sustituirlos por ceros.
+
+La función \texttt{resumir\_rendimiento} agrupa las ejecuciones por video, algoritmo, complemento, filtro, tipo de magnificación, parámetros y entorno de cómputo. Se informarán el número de ejecuciones por grupo y, para cada indicador, la media, la desviación estándar muestral y el número de datos válidos. Si solo cuatro de cinco ejecuciones aportan lecturas de CPU, se promediarán esas cuatro. El análisis incorporará las valoraciones perceptuales y, cuando exista una referencia ideal, las métricas de calidad.

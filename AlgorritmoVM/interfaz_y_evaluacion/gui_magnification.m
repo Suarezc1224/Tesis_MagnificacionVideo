@@ -39,8 +39,8 @@ function fig = gui_magnification(visibility, resultsRoot)
         'BackgroundColor', [0.04 0.22 0.38], ...
         'BorderType', 'none');
     headerPanel.Layout.Row = 1;
-    headerGrid = uigridlayout(headerPanel, [1 2]);
-    headerGrid.ColumnWidth = {'1x', 170};
+    headerGrid = uigridlayout(headerPanel, [1 3]);
+    headerGrid.ColumnWidth = {'1x', 135, 170};
     headerGrid.Padding = [16 10 12 10];
     headerGrid.ColumnSpacing = 16;
     headerGrid.BackgroundColor = [0.04 0.22 0.38];
@@ -54,6 +54,9 @@ function fig = gui_magnification(visibility, resultsRoot)
         'VerticalAlignment', 'center', ...
         'WordWrap', 'on');
 
+    uibutton(headerGrid, 'Text', 'Reducir video', ...
+        'Tooltip', 'Recortar por segundos y reducir la resolución antes de magnificar', ...
+        'FontWeight', 'bold', 'ButtonPushedFcn', @openReducer);
     uibutton(headerGrid, 'Text', 'Evaluar videos y gráficas', ...
         'FontWeight', 'bold', 'ButtonPushedFcn', @openEvaluator);
     footer = uilabel(mainGrid, ...
@@ -464,22 +467,49 @@ function fig = gui_magnification(visibility, resultsRoot)
         if isequal(fileName, 0)
             return;
         end
-        index = algorithmIndex(algorithmName);
+        loadInputVideo(algorithmIndex(algorithmName), fullfile(folderName, fileName), []);
+    end
+
+    function openReducer(~, ~)
+        if busy, return; end
+        index = find([evmTab phaseTab rieszTab] == tabs.SelectedTab, 1);
+        for k = 1:numel(previewTimers), stopPreview(k); end
+        data = tabData{index};
+        pending = ~isempty(data.outputPath) && ~data.evaluation.logged;
+        gui_reducir_video(data.inputPath, fullfile(resultsRoot,'Videos_reducidos'), ...
+            @useClip, pending, fig.Visible);
+
+        function useClip(source, clip)
+            captureFs = [];
+            if strcmp(source, data.inputPath)
+                captureFs = data.fs.Value;
+            end
+            loadInputVideo(index, clip, captureFs);
+        end
+    end
+
+    function loadInputVideo(index, videoPath, captureFs)
+        try
+            videoFps = displayFrame(tabData{index}.inputAxes, videoPath, 1);
+        catch exception
+            uialert(fig, exception.message, 'No se pudo previsualizar el video');
+            return;
+        end
         clearProcessedPreview(index);
-        tabData{index}.inputPath = fullfile(folderName, fileName);
-        tabData{index}.pathField.Value = tabData{index}.inputPath;
+        tabData{index}.inputPath = videoPath;
+        tabData{index}.pathField.Value = videoPath;
+        tabData{index}.pathField.Tooltip = videoPath;
         if index == 2
             tabData{index}.roiPosition = [];
             tabData{index}.roiButton.Text = 'Seleccionar ROI...';
             tabData{index}.roiButton.Tooltip = '';
         end
-        try
-            videoFps = displayFrame(tabData{index}.inputAxes, tabData{index}.inputPath, 1);
-            tabData{index}.fs.Value = videoFps;
-            tabData{index}.statusLabel.Text = sprintf('Reproduccion: %.4g fps. Verifique fs de captura antes de procesar.', videoFps);
-        catch exception
-            uialert(fig, exception.message, 'No se pudo previsualizar el video');
-        end
+        if isempty(captureFs), captureFs = videoFps; end
+        tabData{index}.fs.Value = captureFs;
+        [~,nombre,extension] = fileparts(videoPath);
+        tabData{index}.statusLabel.Text = sprintf( ...
+            '%s%s  ·  %.5g fps de reproducción. Verifique la frecuencia de captura F_s antes de procesar.', ...
+            nombre,extension,videoFps);
     end
 
     function runEvm(~, ~)
@@ -1547,69 +1577,7 @@ function fig = gui_magnification(visibility, resultsRoot)
         end
         evaluationFolder = fullfile(resultsRoot, 'Resultados_Evaluacion');
         ensureResultsFolder(evaluationFolder);
-        csvPath = fullfile(evaluationFolder, ...
-            'Rendimiento_por_ejecucion_v2.csv');
-
-        row = table( ...
-            string(evaluation.id), ...
-            string(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), ...
-            string(evaluation.algorithm), ...
-            string(evaluation.inputPath), ...
-            string(videoType), ...
-            string(evaluation.resolution), ...
-            evaluation.fpsInput, ...
-            evaluation.frameCount, ...
-            evaluation.durationSeconds, ...
-            evaluation.processingSeconds, ...
-            evaluation.fpsProcessing, ...
-            evaluation.ramMaxMB, ...
-            evaluation.ramIncrementalMB, ...
-            evaluation.cpuAveragePercent, ...
-            evaluation.snrDB, ...
-            evaluation.ssim, ...
-            evaluation.rmse, ...
-            evaluation.errorAmplitudePercent, ...
-            evaluation.errorFrequencyHz, ...
-            string(evaluation.operationalClass), ...
-            string(evaluation.parameters), ...
-            string(evaluation.observations), ...
-            'VariableNames', {'ID_Experimento', 'Fecha', 'Algoritmo', ...
-            'Video', 'Tipo_Video', 'Resolucion', 'FPS_Entrada', ...
-            'Numero_Cuadros', 'Duracion_Video_s', ...
-            'Tiempo_Procesamiento_s', 'FPS_Procesamiento', ...
-            'RAM_Maxima_MB', 'RAM_Incremental_MB', 'CPU_Promedio_pct', ...
-            'SNR_dB', 'SSIM', 'RMSE', 'Error_Amplitud_pct', ...
-            'Error_Frecuencia_Hz', 'Clasificacion_Operativa', ...
-            'Parametros', 'Observaciones'});
-
-        row.Factor_R = evaluation.processingRatio;
-        row.Cuadros_Entrada = evaluation.inputFrameCount;
-        row.FPS_Reproduccion = evaluation.playbackFs;
-        row.RAM_Inicial_MiB = evaluation.ramStartMB;
-        row.Muestras_RAM = evaluation.ramSamples;
-        row.Tiempo_CPU_s = evaluation.cpuSeconds;
-        row.Procesadores_Logicos = evaluation.processorCount;
-        row.Equipo = string(getenv('COMPUTERNAME'));
-        row.Plataforma = string(computer);
-        row.Version_MATLAB = string(version);
-        row.Properties.VariableNames{'RAM_Maxima_MB'} = 'RAM_Maxima_MiB';
-        row.Properties.VariableNames{'RAM_Incremental_MB'} = 'RAM_Incremental_MiB';
-        if isfile(csvPath)
-            previousRows = readtable(csvPath);
-            expectedNames = row.Properties.VariableNames;
-            if ~isequal(previousRows.Properties.VariableNames, expectedNames)
-                error('GUI:EvaluationCsvSchema', ...
-                    'El CSV existente no coincide con el esquema esperado; no se modificó.');
-            end
-            if any(strcmp(string(previousRows.ID_Experimento), ...
-                    string(evaluation.id)))
-                return;
-            end
-            writetable(row, csvPath, ...
-                'WriteMode', 'append', 'WriteVariableNames', false);
-        else
-            writetable(row, csvPath);
-        end
+        csvPath = vmmGuardarRendimiento(evaluationFolder, evaluation, videoType);
     end
 
     function askToExportEvaluationExcel(csvPath)
@@ -1620,8 +1588,8 @@ function fig = gui_magnification(visibility, resultsRoot)
             'DefaultOption', 'No', 'CancelOption', 'No');
         if strcmp(selection, 'Sí')
             evaluationTable = readtable(csvPath);
-            excelPath = fullfile(fileparts(csvPath), ...
-                'Rendimiento_por_ejecucion_v2.xlsx');
+            [folder,stem] = fileparts(csvPath);
+            excelPath = fullfile(folder,[stem '.xlsx']);
             writetable(evaluationTable, excelPath,'Sheet','Ejecuciones');
             writetable(resumir_rendimiento(csvPath), excelPath,'Sheet','Resumen');
         end

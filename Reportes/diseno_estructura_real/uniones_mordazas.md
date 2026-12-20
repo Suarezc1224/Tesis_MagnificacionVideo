@@ -73,7 +73,7 @@ Para los algoritmos, cada grabación debe seguir siendo exactamente la misma ent
 
 ## Contraste con el montaje de Dragonetti et al. (2025)
 
-Verificado el 2026-12-09 en la sección 3, página 4 y figura 1 del [PDF original](<../../Referencias/Para revisar/A Benchmark Dataset for the Validation of Phase-Based Motion Magnification-Based Experimental Modal Analysis.pdf#page=4>), y contrastado con la [publicación del editor, DOI 10.3390/data10040045](https://doi.org/10.3390/data10040045). Autores: Pierpaolo Dragonetti, Marco Civera, Gaetano Miraglia y Rosario Ceravolo. El artículo es *A Benchmark Dataset for the Validation of Phase-Based Motion Magnification-Based Experimental Modal Analysis*, Data 2025, 10(4), 45.
+Verificado el 2026-12-09 en la sección 3, página 4 y figura 1 del [PDF original](../../Referencias/05_Vibraciones_y_estructuras/2025_Dragonetti_CAMELOT_Analisis_modal.pdf#page=4), y contrastado con la [publicación del editor, DOI 10.3390/data10040045](https://doi.org/10.3390/data10040045). Autores: Pierpaolo Dragonetti, Marco Civera, Gaetano Miraglia y Rosario Ceravolo. El artículo es *A Benchmark Dataset for the Validation of Phase-Based Motion Magnification-Based Experimental Modal Analysis*, Data 2025, 10(4), 45.
 
 | Elemento del artículo | Material y dimensiones publicados |
 | --- | --- |
