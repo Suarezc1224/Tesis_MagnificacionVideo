@@ -115,7 +115,7 @@ Estas descripciones identifican la función de cada algoritmo. Su eficacia se de
 
 \subsection{Control de los ajustes de implementación}
 
-Los algoritmos ajustados incluyen comprobaciones de la simetría del filtro ideal y del FIR, la conversión de frecuencias de Butterworth e IIR y la conservación de todos los cuadros de entrada. En EVM también se evita añadir ganancias negativas cuando se solicita un control sin amplificación. Las salidas se almacenan con una configuración común de Motion JPEG y calidad 95 para reducir diferencias de codificación.
+Los algoritmos ajustados incluyen comprobaciones de la simetría de los filtros ideal y FIR, la conversión de frecuencias de Butterworth e IIR y la conservación de los cuadros de entrada. En EVM también se evita añadir ganancias negativas cuando se solicita un control sin amplificación. En la evaluación reducida de la estructura se empleó Motion JPEG de calidad 95. Las salidas a resolución completa y los estímulos de la encuesta se identificaron por separado para conservar la trazabilidad de la codificación.
 
 Los resultados del ensayo inicial conservarán su identificación y sus parámetros. No se combinarán con nuevas salidas sin repetir la calibración, puesto que los ajustes del filtro o de la reconstrucción pueden modificar la ganancia observada. Esta distinción se conservará en los registros mediante la versión y configuración de cada algoritmo.
 

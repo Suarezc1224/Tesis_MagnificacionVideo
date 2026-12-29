@@ -10,7 +10,9 @@ function info = bilateralVideoMagnification( ...
         @(x) isnumeric(x) && isscalar(x) && isfinite(x) && x > 0 && x <= 1);
     addParameter(p, 'ProgressFcn', [], ...
         @(x) isempty(x) || isa(x, 'function_handle'));
+    addParameter(p,'Etapa',@(~) [],@(f) isa(f,'function_handle'));
     parse(p, varargin{:});
+    etapa = p.Results.Etapa;
     validateattributes(alpha, {'numeric'}, ...
         {'scalar', 'real', 'finite', 'nonnegative'});
     validateattributes(targetHz, {'numeric'}, ...
@@ -25,28 +27,34 @@ function info = bilateralVideoMagnification( ...
     progressFcn = p.Results.ProgressFcn;
     report(progressFcn, 0, 'Leyendo video');
     state = vmmReadVideoFFT(inputFile, samplingRate, p.Results.Scale, ...
-        @(fraction, message) report(progressFcn, 0.05*fraction, message));
+        @(fraction, message) report(progressFcn, 0.05*fraction, message), etapa);
+    etapa('Descomposicion');
     pyramid = vmmCreatePhasePyramid(state.processSize, ...
         char(p.Results.PyramidType));
     outputSpectrum = complex(zeros(size(state.spectrum), 'single'));
     levelCount = numel(pyramid.levels);
     for levelIndex = 1:levelCount
         level = pyramid.levels(levelIndex);
-        phase = vmmGetPhaseLevel(state, pyramid, level);
+        phase = vmmGetPhaseLevel(state, pyramid, level, etapa);
+        etapa('Complemento');
         angularFrequency = vmmTargetFrequency( ...
             pyramid.croppedFilters{level}, ...
             pyramid.filterIndices(level, :), state.processSize);
+        etapa('FiltradoTemporal');
         phaseBand = bilateralPhaseFilter(phase, samplingRate, targetHz, ...
-            epsilonPixels, angularFrequency);
+            epsilonPixels, angularFrequency, etapa);
+        etapa('Amplificacion');
         outputSpectrum = vmmAccumulatePhaseLevel(state, pyramid, level, ...
-            alpha .* phaseBand, outputSpectrum);
+            alpha .* phaseBand, outputSpectrum, etapa);
+        etapa('Otros');
         report(progressFcn, 0.05+0.75*levelIndex/levelCount, ...
             sprintf('BVMF: procesando subbanda %d de %d', levelIndex, levelCount));
     end
+    etapa('Reconstruccion');
     outputSpectrum = vmmAddResidualBands(state, pyramid, outputSpectrum);
     vmmWriteMagnifiedVideo(state, outputSpectrum, outputFile, ...
         @(fraction, message) report(progressFcn, ...
-        0.80+0.20*fraction, message));
+        0.80+0.20*fraction, message), etapa);
     info = struct('outputFile', outputFile, 'frames', state.frameCount, ...
         'frameRate', state.frameRate, 'samplingRate', samplingRate, ...
         'targetHz', targetHz, 'alpha', alpha, ...
@@ -54,7 +62,7 @@ function info = bilateralVideoMagnification( ...
 end
 
 function filtered = bilateralPhaseFilter(signal, samplingRate, targetHz, ...
-    epsilonPixels, angularFrequency)
+    epsilonPixels, angularFrequency, etapa)
 % The input-intensity kernel uses the phase shift theorem: delta phase=nu*dx.
     radius = max(1, ceil(samplingRate/targetHz));
     offsets = -radius:radius;
@@ -72,6 +80,7 @@ function filtered = bilateralPhaseFilter(signal, samplingRate, targetHz, ...
     localWindow = 2*radius+1;
     localMean = vmmTemporalConvolution(signal, ...
         single(ones(1, localWindow)./localWindow));
+    etapa('Complemento');
     localChange = signal-localMean;
     sigmaEpsilon = angularFrequency*epsilonPixels/sqrt(2*log(2));
     if sigmaEpsilon <= eps
@@ -79,6 +88,7 @@ function filtered = bilateralPhaseFilter(signal, samplingRate, targetHz, ...
             'The selected subband gives an invalid epsilon scale.');
     end
     weights = exp(-(localChange.^2)./(2*sigmaEpsilon^2));
+    etapa('FiltradoTemporal');
     filtered = zeros(size(signal), 'single');
     frameCount = size(signal, 3);
     for kernelIndex = 1:numel(offsets)

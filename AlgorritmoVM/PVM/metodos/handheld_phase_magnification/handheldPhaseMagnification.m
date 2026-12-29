@@ -24,7 +24,9 @@ function info = handheldPhaseMagnification( ...
         @(x) isnumeric(x) && isscalar(x) && isfinite(x) && x >= 0);
     addParameter(p, 'ProgressFcn', [], ...
         @(x) isempty(x) || isa(x, 'function_handle'));
+    addParameter(p,'Etapa',@(~) [],@(f) isa(f,'function_handle'));
     parse(p, varargin{:});
+    etapa = p.Results.Etapa;
     validateattributes(alpha, {'numeric'}, ...
         {'scalar', 'real', 'finite', 'nonnegative'});
     validateattributes(lowHz, {'numeric'}, ...
@@ -41,7 +43,8 @@ function info = handheldPhaseMagnification( ...
     progressFcn = p.Results.ProgressFcn;
     report(progressFcn, 0, 'Leyendo video y creando piramide');
     state = vmmReadVideoFFT(inputFile, samplingRate, p.Results.Scale, ...
-        @(fraction, message) report(progressFcn, 0.05*fraction, message));
+        @(fraction, message) report(progressFcn, 0.05*fraction, message), etapa);
+    etapa('Descomposicion');
     pyramid = vmmCreatePhasePyramid(state.processSize, ...
         char(p.Results.PyramidType));
     levels = pyramid.levels;
@@ -50,17 +53,19 @@ function info = handheldPhaseMagnification( ...
 
     for levelIndex = 1:numel(levels)
         level = levels(levelIndex);
-        phase = vmmGetPhaseLevel(state, pyramid, level);
+        phase = vmmGetPhaseLevel(state, pyramid, level, etapa);
         [~, weight] = vmmJerkAwareWeight( ...
-            phase, samplingRate, (lowHz+highHz)/2, p.Results.Beta);
+            phase, samplingRate, (lowHz+highHz)/2, p.Results.Beta, etapa);
         scaleGroup = floor((level-2)/pyramid.orientations)+1;
         scaleDown = 2^(-(scaleGroup-1)/pyramid.scalesPerOctave);
         jerkWeights{levelIndex} = min(1, max(0, weight.^(1/scaleDown)));
+        etapa('Otros');
         report(progressFcn, 0.05+0.25*levelIndex/numel(levels), ...
             sprintf('Separando movimiento: nivel %d de %d', ...
             levelIndex, numel(levels)));
     end
 
+    etapa('Complemento');
     time = (0:state.frameCount-1)' ./ samplingRate;
     frequencies = lowHz:p.Results.FrequencyStep:highHz;
     if numel(frequencies) > 2001
@@ -75,9 +80,9 @@ function info = handheldPhaseMagnification( ...
     outputSpectrum = complex(zeros(size(state.spectrum), 'single'));
     for levelIndex = 1:numel(levels)
         level = levels(levelIndex);
-        phase = vmmGetPhaseLevel(state, pyramid, level);
+        phase = vmmGetPhaseLevel(state, pyramid, level, etapa);
         [acceleration, ~] = vmmJerkAwareWeight( ...
-            phase, samplingRate, (lowHz+highHz)/2, p.Results.Beta);
+            phase, samplingRate, (lowHz+highHz)/2, p.Results.Beta, etapa);
         correctionWeight = jerkWeights{levelIndex};
         scaleGroup = floor((level-2)/pyramid.orientations)+1;
         for coarseGroup = scaleGroup+1:min( ...
@@ -103,15 +108,18 @@ function info = handheldPhaseMagnification( ...
             size(correction, 1)*size(correction, 2), state.frameCount);
         correctionFlat(roiMask(:), :) = recovered(roiMask(:), :);
         correction = reshape(correctionFlat, size(correction));
+        etapa('Amplificacion');
         outputSpectrum = vmmAccumulatePhaseLevel(state, pyramid, level, ...
-            alpha .* correction, outputSpectrum);
+            alpha .* correction, outputSpectrum, etapa);
+        etapa('Otros');
         report(progressFcn, 0.30+0.50*levelIndex/numel(levels), ...
             sprintf('RGOMP: nivel %d de %d', levelIndex, numel(levels)));
     end
+    etapa('Reconstruccion');
     outputSpectrum = vmmAddResidualBands(state, pyramid, outputSpectrum);
     vmmWriteMagnifiedVideo(state, outputSpectrum, outputFile, ...
         @(fraction, message) report(progressFcn, ...
-        0.80+0.20*fraction, message));
+        0.80+0.20*fraction, message), etapa);
     info = struct('outputFile', outputFile, 'frames', state.frameCount, ...
         'frameRate', state.frameRate, 'samplingRate', samplingRate, ...
         'bandHz', [lowHz highHz], 'alpha', alpha, 'roi', roi, ...

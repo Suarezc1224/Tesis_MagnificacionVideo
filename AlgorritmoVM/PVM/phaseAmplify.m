@@ -15,15 +15,8 @@
 %   - What temporal filter to use
 % 
 
-function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
+function [outName,bytes] = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
 
-    %% Read Video
-    vr = VideoReader(vidFile);
-    [~, writeTag, ~] = fileparts(vidFile);
-    FrameRate = vr.FrameRate;    
-    vid = vr.read();
-    [h, w, nC, nF] = size(vid);
-    
     %% Parse Input
     p = inputParser();
 
@@ -34,40 +27,80 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
     defaultSigma = 0;
     defaultTemporalFilter = @FIRWindowBP;
     defaultScale = 1;
-    defaultFrames = [1, nF];
+    addParameter(p,'Etapa',@(~) [],@(f) isa(f,'function_handle'));
     
     addParameter(p, 'attenuateOtherFreq', defaultAttenuateOtherFrequencies, @islogical);
     addParameter(p, 'pyrType', defaultPyrType, checkPyrType);
     addParameter(p,'sigma', defaultSigma, @isnumeric);
-    addParameter(p, 'temporalFilter', defaultTemporalFilter);
+    addParameter(p, 'temporalFilter', defaultTemporalFilter, ...
+        @(f) isa(f,'function_handle') && ismember(func2str(f), ...
+        {'FIRWindowBP','differenceOfButterworths','differenceOfIIR'}));
     addParameter(p, 'scaleVideo', defaultScale);
     addParameter(p, 'guidedRadius', 0, @(x) isnumeric(x) && isscalar(x) && isreal(x) && isfinite(x) && x>=0 && x==fix(x));
     addParameter(p, 'guidedEpsilon', 0.01, @(x) isnumeric(x) && isscalar(x) && isreal(x) && isfinite(x) && x>0);
     addParameter(p, 'gdgifRadius', 0, @(x) isscalar(x) && x>=0 && x==fix(x));
     addParameter(p, 'gdgifMu', 1e-4, @(x) isscalar(x) && isfinite(x) && x>0);
-    addParameter(p, 'useFrames', defaultFrames);
+    addParameter(p, 'useFrames', []);
+    addParameter(p, 'MemoriaMB', 0);
     addParameter(p, 'progressFcn', [], ...
         @(f) isempty(f) || isa(f, 'function_handle'));
     
     parse(p, varargin{:});
+    etapa = p.Results.Etapa;
+    etapa('Lectura');
+    %% Read Video
+    vr = VideoReader(vidFile);
+    [~, writeTag, ~] = fileparts(vidFile);
+    FrameRate = vr.FrameRate;
+    bytes=Inf;
+    if exist('vmPlanRGB','file') || p.Results.MemoriaMB~=0
+        nEst=max(1,ceil(vr.Duration*FrameRate));
+        if ~isempty(p.Results.useFrames), nEst=diff(p.Results.useFrames)+1; end
+        pixeles=vr.Height*vr.Width*nEst;
+        escala=max(1,p.Results.scaleVideo^2);
+        bytes=vmPlanRGB(p.Results.MemoriaMB,52*pixeles*escala, ...
+            (20+8*(p.Results.gdgifRadius>0))*pixeles*escala);
+    end
+    disco=isfinite(bytes);
+    if disco
+        % Contar por lectura, sin confiar en un redondeo de duración × fps.
+        if isempty(p.Results.useFrames)
+            nF=0;
+            while hasFrame(vr), readFrame(vr); nF=nF+1; end
+            vr=VideoReader(vidFile);
+        else
+            nF=p.Results.useFrames(2);
+        end
+    else
+        vid = vr.read();
+        nF = size(vid,4);
+    end
 
     refFrame = 1;
     attenuateOtherFreq = p.Results.attenuateOtherFreq;
     pyrType            = p.Results.pyrType;
     sigma              = p.Results.sigma;
     temporalFilter     = p.Results.temporalFilter;
+    filterName = func2str(temporalFilter);
     scaleVideo         = p.Results.scaleVideo;
     frames             = p.Results.useFrames;
+    if isempty(frames), frames = [1, nF]; end
     progressFcn        = p.Results.progressFcn;
 
     %% Compute spatial filters        
-    vid = vid(:,:,:,frames(1):frames(2));
-    [h, w, nC, nF] = size(vid);
+    if disco
+        for j=1:frames(1)-1, readFrame(vr); end
+        h=vr.Height; w=vr.Width; nF=frames(2)-frames(1)+1;
+    else
+        vid = vid(:,:,:,frames(1):frames(2));
+        [h, w, nC, nF] = size(vid);
+    end
     if (scaleVideo~= 1)
-        [h,w] = size(imresize(vid(:,:,1,1), scaleVideo));
+        [h,w] = size(imresize(zeros(h,w,'uint8'),scaleVideo));
     end
 
     fprintf('Computing spatial filters\n');
+    etapa('Descomposicion');
     ht = maxSCFpyrHt(zeros(h,w));
     switch pyrType
         case 'octave'
@@ -95,12 +128,13 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
     numProcessLevels = max(0, numLevels-2);
     totalSteps = max(1, nF*(2*numProcessLevels+3) + numProcessLevels);
     completedSteps = 0;
+    etapa('Otros');
     reportProgress(progressFcn, 0, 'Preparando video y piramides');
     
     %% Initialization of motion magnified luma component
-    magnifiedLumaFFT = zeros(h,w,nF,'single');
+    magnifiedLumaFFT = espectros(h,w,nF,bytes);
     if p.Results.gdgifRadius>0
-        scaleLumaFFT=complex(zeros(h,w,nF,'single'));
+        scaleLumaFFT=espectros(h,w,nF,bytes);
         if strcmp(pyrType,'octave'), orientations=4; else, orientations=8; end
     end
     
@@ -112,12 +146,17 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
 
     %% First compute phase differences from reference frame
     fprintf('Moving video to Fourier domain\n');
-    vidFFT = zeros(h,w,nF,'single');
+    vidFFT = espectros(h,w,nF,bytes);
     for k = 1:nF
-        originalFrame = rgb2ntsc(im2single(vid(:,:,:,k)));
+        etapa('Lectura');
+        if disco, rgb=readFrame(vr); else, rgb=vid(:,:,:,k); end
+        originalFrame = rgb2ntsc(im2single(rgb));
         tVid = imresize(originalFrame(:,:,1), [h w]);
-        vidFFT(:,:,k) = single(fftshift(fft2(tVid)));
+        etapa('Descomposicion');
+        espectro=single(fftshift(fft2(tVid)));
+        if disco, vidFFT.guardar(k,espectro); else, vidFFT(:,:,k)=espectro; end
         completedSteps = completedSteps + 1;
+        etapa('Otros');
         reportProgress(progressFcn, completedSteps/totalSteps, ...
             'Transformando fotogramas al dominio de Fourier');
     end
@@ -126,19 +165,31 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
     for level = 2:numLevels-1
         %% Compute phases of level
         % We assume that the video is mostly static
-        pyrRef = buildLevel(vidFFT(:,:,refFrame), level);        
+        etapa('Descomposicion');
+        pyrRef = buildLevel(plano(vidFFT,refFrame), level);
+        etapa('FaseAmplitud');
         pyrRefPhaseOrig = pyrRef./abs(pyrRef);
         pyrRef = angle(pyrRef);        
 
-        delta = zeros(size(pyrRef,1), size(pyrRef,2) ,nF,'single');
+        if disco
+            % Almacenar filas contiguas para el FIR por filas de la referencia.
+            delta=vmPilaRGB([size(pyrRef,2) size(pyrRef,1)],'single',false,bytes);
+        else
+            delta=zeros(size(pyrRef,1),size(pyrRef,2),nF,'single');
+        end
+        etapa('Otros');
         fprintf('Processing level %d of %d\n', level, numLevels);
            
         
         for frameIDX = 1:nF
-            filterResponse = buildLevel(vidFFT(:,:,frameIDX), level);
+            etapa('Descomposicion');
+            filterResponse = buildLevel(plano(vidFFT,frameIDX), level);
+            etapa('FaseAmplitud');
             pyrCurrent = angle(filterResponse);
-            delta(:,:,frameIDX) = single(mod(pi+pyrCurrent-pyrRef,2*pi)-pi);                          
+            fase=single(mod(pi+pyrCurrent-pyrRef,2*pi)-pi);
+            if disco, delta.guardar(frameIDX,fase.'); else, delta(:,:,frameIDX)=fase; end
             completedSteps = completedSteps + 1;
+            etapa('Otros');
             reportProgress(progressFcn, completedSteps/totalSteps, ...
                 sprintf('Calculando fase: nivel %d de %d', level-1, numProcessLevels));
         end
@@ -146,8 +197,15 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
         
         %% Temporal Filtering
         fprintf('Bandpassing phases\n');
-        delta = temporalFilter(delta, fl/fs,fh/fs); 
+        etapa('FiltradoTemporal');
+        if disco
+            transponer=@(x) permute(x,[2 1 3]);
+            delta.filtrar(@(x) transponer(temporalFilter(transponer(x),fl/fs,fh/fs)),size(pyrRef,2));
+        else
+            delta=temporalFilter(delta,fl/fs,fh/fs);
+        end
         completedSteps = completedSteps + 1;
+        etapa('Otros');
         reportProgress(progressFcn, completedSteps/totalSteps, ...
             'Filtrando temporalmente las fases');
 
@@ -157,14 +215,18 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
         fprintf('Applying magnification\n');
         for frameIDX = 1:nF
 
-            phaseOfFrame = delta(:,:,frameIDX);
-            originalLevel = buildLevel(vidFFT(:,:,frameIDX),level);
+            phaseOfFrame=plano(delta,frameIDX);
+            if disco, phaseOfFrame=phaseOfFrame.'; end
+            etapa('Descomposicion');
+            originalLevel = buildLevel(plano(vidFFT,frameIDX),level);
             %% Amplitude Weighted Blur        
             if (sigma~= 0)
+                etapa('Suavizado');
                 phaseOfFrame = AmplitudeWeightedBlur(phaseOfFrame, abs(originalLevel)+eps, sigma);        
             end
 
             % Increase phase variation
+            etapa('Amplificacion');
             phaseOfFrame = magPhase *phaseOfFrame;  
             
             if (attenuateOtherFreq)
@@ -174,8 +236,15 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
             end
             tempTransformOut = exp(1i*phaseOfFrame).*tempOrig; 
 
+            etapa('Reconstruccion');
             curLevelFrame = reconLevel(tempTransformOut, level);
-            if p.Results.gdgifRadius>0
+            if disco
+                if p.Results.gdgifRadius>0
+                    scaleLumaFFT.sumar(frameIDX,filtIDX{level,1},filtIDX{level,2},curLevelFrame);
+                else
+                    magnifiedLumaFFT.sumar(frameIDX,filtIDX{level,1},filtIDX{level,2},curLevelFrame);
+                end
+            elseif p.Results.gdgifRadius>0
                 scaleLumaFFT(filtIDX{level,1},filtIDX{level,2},frameIDX) = ...
                     scaleLumaFFT(filtIDX{level,1},filtIDX{level,2},frameIDX)+curLevelFrame;
             else
@@ -183,61 +252,113 @@ function outName = phaseAmplify(vidFile, magPhase , fl, fh,fs, outDir, varargin)
                     magnifiedLumaFFT(filtIDX{level,1},filtIDX{level,2},frameIDX)+curLevelFrame;
             end
             completedSteps = completedSteps + 1;
+            etapa('Otros');
             reportProgress(progressFcn, completedSteps/totalSteps, ...
                 sprintf('Amplificando fase: nivel %d de %d', level-1, numProcessLevels));
         end
 
 
 
+        clear delta
         % Sum all orientations of a scale before filtering its real detail image.
         if p.Results.gdgifRadius>0 && (mod(level-1,orientations)==0 || level==numLevels-1)
+            etapa('Complemento');
             for frameIDX=1:nF
-                detail=real(ifft2(ifftshift(scaleLumaFFT(:,:,frameIDX))));
+                detail=real(ifft2(ifftshift(plano(scaleLumaFFT,frameIDX))));
                 detail=vmmRowGdgif(detail,p.Results.gdgifRadius,p.Results.gdgifMu);
-                magnifiedLumaFFT(:,:,frameIDX)=magnifiedLumaFFT(:,:,frameIDX)+fftshift(fft2(detail));
+                if disco
+                    magnifiedLumaFFT.sumar(frameIDX,1:h,1:w,fftshift(fft2(detail)));
+                else
+                    magnifiedLumaFFT(:,:,frameIDX)=magnifiedLumaFFT(:,:,frameIDX)+fftshift(fft2(detail));
+                end
             end
-            scaleLumaFFT(:)=0;
+            if disco, scaleLumaFFT=espectros(h,w,nF,bytes); else, scaleLumaFFT(:)=0; end
         end
     end
     %% Add unmolested lowpass residual
+    etapa('Reconstruccion');
     level = numel(filters);
     for frameIDX = 1:nF 
-        lowpassFrame = vidFFT(filtIDX{level,1},filtIDX{level,2},frameIDX).*croppedFilters{end}.^2;
-        magnifiedLumaFFT(filtIDX{level,1},filtIDX{level,2},frameIDX) = magnifiedLumaFFT(filtIDX{level,1},filtIDX{level,2},frameIDX) + lowpassFrame;    
+        iy=filtIDX{level,1}; ix=filtIDX{level,2};
+        actual=plano(vidFFT,frameIDX);
+        lowpassFrame=actual(iy,ix).*croppedFilters{end}.^2;
+        if disco
+            magnifiedLumaFFT.sumar(frameIDX,iy,ix,lowpassFrame);
+        else
+            magnifiedLumaFFT(iy,ix,frameIDX)=magnifiedLumaFFT(iy,ix,frameIDX)+lowpassFrame;
+        end
         completedSteps = completedSteps + 1;
     end
     clear vidFFT;
+    etapa('Lectura');
     vr = VideoReader(vidFile);
-    vid = vr.read([frames]);
-    res = zeros(h,w,nC,nF,'uint8');
+    outName = sprintf('%s-%s-band%0.2f-%0.2f-sr%d-alpha%d-mp%d-sigma%d-scale%0.2f-frames%d-%d-%s.avi', writeTag, filterName, fl, fh,fs, magPhase, attenuateOtherFreq, sigma, scaleVideo, frames(1), frames(2), repString);
+    if p.Results.guidedRadius > 0
+        outName = [outName(1:end-4) sprintf('-GF2D-r%d-eps%.12g.avi', ...
+            p.Results.guidedRadius,p.Results.guidedEpsilon)];
+    end
+    if disco
+        for j=1:frames(1)-1, readFrame(vr); end
+        etapa('Escritura');
+        escritor=VideoWriter(fullfile(outDir,outName),'Motion JPEG AVI');
+        escritor.FrameRate=FrameRate; escritor.Quality=95; open(escritor);
+        cerrar=onCleanup(@() close(escritor));
+    else
+        vid = vr.read(frames);
+        res = zeros(h,w,nC,nF,'uint8');
+    end
     for k = 1:nF
-        magnifiedLuma = real(ifft2(ifftshift(magnifiedLumaFFT(:,:,k))));
+        etapa('Reconstruccion');
+        magnifiedLuma = real(ifft2(ifftshift(plano(magnifiedLumaFFT,k))));
 
-        originalFrame = rgb2ntsc(im2single(vid(:,:,:,k)));    
+        etapa('Lectura');
+        if disco, rgb=readFrame(vr); else, rgb=vid(:,:,:,k); end
+        originalFrame = rgb2ntsc(im2single(rgb));
         originalFrame = imresize(originalFrame, [h, w]);
         if p.Results.guidedRadius > 0
+            etapa('Complemento');
             guide = originalFrame(:,:,1);
             change = magnifiedLuma - guide;
             magnifiedLuma = guide + vmmGuidedFilter2D(guide, change, ...
                 p.Results.guidedRadius, p.Results.guidedEpsilon);
         end
+        etapa('Reconstruccion');
         outFrame(:,:,1) = magnifiedLuma;
         outFrame(:,:,2:3) = originalFrame(:,:,2:3);
         outFrame = ntsc2rgb(outFrame);        
         %% Put frame in output
-        res(:,:,:,k) = im2uint8(outFrame);
+        if disco
+            etapa('Escritura');
+            writeVideo(escritor,im2uint8(outFrame));
+        else
+            res(:,:,:,k)=im2uint8(outFrame);
+        end
         completedSteps = completedSteps + 1;
+        etapa('Otros');
         reportProgress(progressFcn, min(0.99, completedSteps/totalSteps), ...
             'Reconstruyendo y guardando video');
     end
 
-    outName = sprintf('%s-%s-band%0.2f-%0.2f-sr%d-alpha%d-mp%d-sigma%d-scale%0.2f-frames%d-%d-%s.avi', writeTag, func2str(temporalFilter), fl, fh,fs, magPhase, attenuateOtherFreq, sigma, scaleVideo, frames(1), frames(2), repString);
-    if p.Results.guidedRadius > 0
-        outName = [outName(1:end-4) sprintf('-GF2D-r%d-eps%.12g.avi', ...
-            p.Results.guidedRadius,p.Results.guidedEpsilon)];
+    etapa('Escritura');
+    if disco
+        clear cerrar
+    else
+        writeVideo(res, FrameRate, fullfile(outDir, outName));
     end
-    writeVideo(res, FrameRate, fullfile(outDir, outName));   
+    etapa('Otros');
     reportProgress(progressFcn, 1, 'Procesamiento terminado');
+end
+
+function a=espectros(h,w,n,bytes)
+    if isfinite(bytes)
+        a=vmPilaRGB([h w],'single',true,bytes);
+    else
+        a=complex(zeros(h,w,n,'single'));
+    end
+end
+
+function x=plano(a,j)
+    if isa(a,'vmPilaRGB'), x=a.leer(j); else, x=a(:,:,j); end
 end
 
 function reportProgress(progressFcn, fraction, message)

@@ -15,8 +15,6 @@ function fig = gui_magnification(visibility, resultsRoot)
 
     busy = false; busyControls = []; busyEnables = {};
     previewRoot = createTemporaryOutputFolder(tempdir);
-    previewTimers = cell(1, 3);
-    previewStates = cell(1, 3);
     tabData = cell(1, 3);
 
     fig = uifigure( ...
@@ -27,7 +25,7 @@ function fig = gui_magnification(visibility, resultsRoot)
         'AutoResizeChildren', 'off', ...
         'Color', [0.96 0.97 0.98], ...
         'CloseRequestFcn', @closeApplication, ...
-        'DeleteFcn', @(~, ~) removeTemporaryOutputFolder(previewRoot));
+        'DeleteFcn', @liberarVentana);
 
     mainGrid = uigridlayout(fig, [3 1]);
     mainGrid.RowHeight = {68, '1x', 30};
@@ -39,8 +37,8 @@ function fig = gui_magnification(visibility, resultsRoot)
         'BackgroundColor', [0.04 0.22 0.38], ...
         'BorderType', 'none');
     headerPanel.Layout.Row = 1;
-    headerGrid = uigridlayout(headerPanel, [1 3]);
-    headerGrid.ColumnWidth = {'1x', 135, 170};
+    headerGrid = uigridlayout(headerPanel, [1 4]);
+    headerGrid.ColumnWidth = {'1x', 135, 170, 170};
     headerGrid.Padding = [16 10 12 10];
     headerGrid.ColumnSpacing = 16;
     headerGrid.BackgroundColor = [0.04 0.22 0.38];
@@ -59,6 +57,9 @@ function fig = gui_magnification(visibility, resultsRoot)
         'FontWeight', 'bold', 'ButtonPushedFcn', @openReducer);
     uibutton(headerGrid, 'Text', 'Evaluar videos y gráficas', ...
         'FontWeight', 'bold', 'ButtonPushedFcn', @openEvaluator);
+    uibutton(headerGrid, 'Text', 'Comparar tres métodos', ...
+        'Tooltip','Ver el original y los tres métodos, comparar costos o generar un lote', ...
+        'FontWeight','bold','ButtonPushedFcn',@openComparison);
     footer = uilabel(mainGrid, ...
         'Text', '1 Seleccione un video   /   2 Configure y procese   /   3 Revise y guarde', ...
         'FontColor', [0.25 0.34 0.43], 'FontSize', 11);
@@ -72,6 +73,10 @@ function fig = gui_magnification(visibility, resultsRoot)
     tabData{1} = buildEvmTab(evmTab);
     tabData{2} = buildPhaseTab(phaseTab);
     tabData{3} = buildRieszTab(rieszTab);
+    for i=1:3
+        tabData{i}.low.Tag='CorteInferior';
+        tabData{i}.high.Tag='CorteSuperior';
+    end
     fig.SizeChangedFcn = @resizeInterface;
     resizeInterface();
 
@@ -82,17 +87,12 @@ function fig = gui_magnification(visibility, resultsRoot)
             if isempty(data), continue; end
             params = findall(data.parameterPanel, 'Type', 'uigridlayout');
             params.Scrollable = 'on';
-            parameterHeight = 126;
-            hasToggle = isfield(data,'guidedEnabled');
+            parameterHeight = 96;
             if narrow
-                widths = {120, '1x'};
-                if hasToggle, widths{end+1} = 160; end
-                data.filterGrid.ColumnWidth = widths;
-                data.filterGrid.RowHeight = {28, 34};
-                data.filterHint.Layout.Row = 2;
-                data.filterHint.Layout.Column = [1 numel(widths)];
-                filterHeight = 72;
-                data.actionGrid.ColumnWidth = {'1x', '1x', 18, 100, '1x'};
+                data.filterGrid.ColumnWidth = {50,127,90,'1x',46,130};
+                data.extraGrid.ColumnWidth = {170,88,65,82,66,48,125,'1x'};
+                filterHeight = 44;
+                data.actionGrid.ColumnWidth = {'1x',155,16,88,128,108};
                 data.previewGrid.ColumnWidth = {'1x'};
                 data.previewGrid.RowHeight = {'1x', '1x'};
                 data.inputPanel.Layout.Row = 1;
@@ -105,14 +105,10 @@ function fig = gui_magnification(visibility, resultsRoot)
                     params.ColumnWidth = {105, 140, 92, 100, 92, 100, 100, 100};
                 end
             else
-                widths = {120, 240, '1x'};
-                if hasToggle, widths = {120, 165, 160, '1x'}; end
-                data.filterGrid.ColumnWidth = widths;
-                data.filterGrid.RowHeight = {'1x'};
-                data.filterHint.Layout.Row = 1;
-                data.filterHint.Layout.Column = numel(widths);
-                filterHeight = 48;
-                data.actionGrid.ColumnWidth = {145, 165, 18, 100, 135};
+                data.filterGrid.ColumnWidth = {65,180,110,'1x',65,180};
+                data.extraGrid.ColumnWidth = {208,100,90,100,90,60,150,'1x'};
+                filterHeight = 44;
+                data.actionGrid.ColumnWidth = {145,165,18,100,135,128};
                 data.previewGrid.RowHeight = {'1x'};
                 data.previewGrid.ColumnWidth = {'1x', '1x'};
                 data.inputPanel.Layout.Row = 1;
@@ -125,13 +121,13 @@ function fig = gui_magnification(visibility, resultsRoot)
                     params.ColumnWidth = {105, '1x', 92, '1x', 92, '1x', 100, '1x'};
                 end
             end
-            data.tabGrid.RowHeight = {38, filterHeight, parameterHeight, 38, '1x', 36};
+            data.tabGrid.RowHeight = {38, filterHeight, parameterHeight, 92, 38, '1x', 34, 28};
         end
     end
 
     function data = buildBaseTab(tab, algorithmName, runLabel, runCallback)
-        tabGrid = uigridlayout(tab, [6 1]);
-        tabGrid.RowHeight = {38, 48, 124, 38, '1x', 36};
+        tabGrid = uigridlayout(tab, [8 1]);
+        tabGrid.RowHeight = {38,44,96,92,38,'1x',34,28};
         tabGrid.Padding = [12 10 12 8];
         tabGrid.RowSpacing = 8;
         tabGrid.BackgroundColor = [0.95 0.97 0.99];
@@ -151,24 +147,56 @@ function fig = gui_magnification(visibility, resultsRoot)
             'Placeholder', 'Seleccione un archivo MP4, AVI o MOV');
         pathField.Layout.Column = 2;
 
-        filterGrid = uigridlayout(tabGrid, [1 3]);
+        filterGrid = uigridlayout(tabGrid,[1 6],'ColumnWidth',{65,180,110,'1x',65,180}, ...
+            'BackgroundColor',[0.88 0.94 0.96],'ColumnSpacing',6,'Padding',[8 6 8 6]);
         filterGrid.Layout.Row = 2;
-        filterGrid.ColumnWidth = {120, 240, '1x'};
-        filterGrid.BackgroundColor = [0.88 0.94 0.96];
-        filterGrid.Padding = [10 4 10 4];
-        filterGrid.RowSpacing = 2;
-        filterHint = uilabel(filterGrid, 'Text', '', 'WordWrap', 'on', ...
-            'FontColor', [0.10 0.23 0.31]);
-        filterHint.Layout.Row = 1;
-        filterHint.Layout.Column = 3;
+        addParameterLabel(filterGrid,1,2,'Base');
+        base = uilabel(filterGrid,'FontWeight','bold','Tag','BaseTemporal');
+        base.Layout.Row = 1;
+        base.Layout.Column = 2;
+        switch algorithmName
+            case 'EVM', base.UserData='Wu et al. (2012)';
+            case 'Phase-Based', base.UserData='Wadhwa et al. (2013)';
+            case 'Riesz', base.UserData='Wadhwa et al. (2014)';
+        end
+        addParameterLabel(filterGrid,1,4,'Filtro temporal');
+        fixed = uilabel(filterGrid,'FontWeight','bold','Tag','FiltroFijo','Visible','off');
+        fixed.Layout.Row = 1;
+        fixed.Layout.Column = 4;
+        channel = addDropDown(filterGrid,1,6,'Canal',{'Crominancia I/Q','Luminancia Y'},'Crominancia I/Q');
+        channel.ItemsData = {'IQ','Y'};
+        channel.Value = 'IQ';
+        channel.Tag = 'CanalColor';
+        setVisible(channel,false);
+        extraPanel = uipanel(tabGrid,'Title','Complementos','Tag','Complementos', ...
+            'BackgroundColor',[1 1 1],'ForegroundColor',[0.04 0.28 0.39],'FontWeight','bold');
+        extraPanel.Layout.Row = 4;
+        extraGrid = uigridlayout(extraPanel,[2 8],'RowHeight',{27,30},'ColumnSpacing',5, ...
+            'RowSpacing',1,'Padding',[6 3 6 3],'Scrollable','on','BackgroundColor',[1 1 1]);
+        filterHint = uilabel(extraGrid,'Text','','WordWrap','on','FontSize',11, ...
+            'FontColor',[0.10 0.23 0.31]);
+        filterHint.Layout.Row = 2;
+        filterHint.Layout.Column = [4 8];
+        denoise = uicheckbox(extraGrid,'Text','Reducir ruido ISO','Tag','DenoiseISO', ...
+            'Value',false,'Tooltip','Preprocesamiento espacial por cuadro antes de magnificar.');
+        denoise.Layout.Row = 2;
+        denoise.Layout.Column = 1;
+        strength = uidropdown(extraGrid,'Tag','NivelDenoiseISO','Enable','off', ...
+            'Items',{'Video · Jin (2025)','Foto · Rabie (2004)','Wiener · Suave','Wiener · Medio','Wiener · Fuerte'}, ...
+            'ItemsData',{'Jin2025','Rabie2004',3,6,10},'Value','Jin2025', ...
+            'Tooltip',['Jin adaptado usa hasta cinco cuadros y puede atenuar señales pequeñas. ' ...
+                'Rabie y Wiener tratan cada cuadro por separado. No se lee el ISO.']);
+        strength.Layout.Row = 2;
+        strength.Layout.Column = [2 3];
+        denoise.ValueChangedFcn = @(src,~) set(strength,'Enable',visibilityText(src.Value));
         parameterPanel = uipanel(tabGrid, ...
             'Title', 'Parámetros de magnificación y muestreo', ...
             'BackgroundColor', [1 1 1]);
         parameterPanel.Layout.Row = 3;
 
-        actionGrid = uigridlayout(tabGrid, [1 5]);
-        actionGrid.Layout.Row = 4;
-        actionGrid.ColumnWidth = {145, 165, 18, 100, 135};
+        actionGrid = uigridlayout(tabGrid, [1 6]);
+        actionGrid.Layout.Row = 5;
+        actionGrid.ColumnWidth = {145,165,18,100,135,128};
         actionGrid.BackgroundColor = [0.95 0.97 0.99];
         actionGrid.Padding = [0 0 0 0];
         actionGrid.ColumnSpacing = 8;
@@ -180,17 +208,16 @@ function fig = gui_magnification(visibility, resultsRoot)
             'ButtonPushedFcn', runCallback);
         runButton.Layout.Column = 1;
         playButton = uibutton(actionGrid, 'push', ...
-            'Text', 'Reproducir ambos videos', ...
-            'Enable', 'off', ...
-            'ButtonPushedFcn', @(~, ~) playPreview(algorithmIndex(algorithmName)));
+            'Text', 'Reproducir ambos videos', 'Enable', 'off');
         playButton.Layout.Column = 2;
+        playButton.Tag='ReproducirVistaVM';
         playbackLamp = uilamp(actionGrid, 'Color', [0.8 0.1 0.1]);
         playbackLamp.Layout.Column = 3;
         playbackLabel = uilabel(actionGrid, 'Text', 'En pausa');
         playbackLabel.Layout.Column = 4;
 
         previewGrid = uigridlayout(tabGrid, [1 2]);
-        previewGrid.Layout.Row = 5;
+        previewGrid.Layout.Row = 6;
         previewGrid.ColumnWidth = {'1x', '1x'};
         previewGrid.BackgroundColor = [0.95 0.97 0.99];
         previewGrid.Padding = [0 0 0 0];
@@ -214,6 +241,15 @@ function fig = gui_magnification(visibility, resultsRoot)
             'Enable', 'off', ...
             'ButtonPushedFcn', @(~, ~) exportProcessedVideo(algorithmIndex(algorithmName)));
         exportButton.Layout.Column = 5;
+        expandButton=uibutton(actionGrid,'Text','Ampliar videos','Tag','AmpliarVideosVM', ...
+            'Enable','off','Tooltip','Ver original, procesado o ambos en pantalla completa', ...
+            'ButtonPushedFcn',@(~,~) ampliar(algorithmIndex(algorithmName)));
+        expandButton.Layout.Column=6;
+        for eje=[inputAxes outputAxes]
+            eje.Tag='PanelVideoVM';
+            disableDefaultInteractivity(eje);
+            eje.Toolbar.Visible='off';
+        end
         inputAxes.XTick = [];
         inputAxes.YTick = [];
         outputAxes.XTick = [];
@@ -221,11 +257,15 @@ function fig = gui_magnification(visibility, resultsRoot)
         inputAxes.Visible = 'off';
         outputAxes.Visible = 'off';
 
+        index=algorithmIndex(algorithmName);
+        reproductor=vmmReproduccionPar(tabGrid,{inputAxes,outputAxes},playButton, ...
+            @() detenerOtros(index),@(playing) setPlaybackStatus(index,playing));
+        reproductor.panel.Layout.Row=7;
         statusLabel = uilabel(tabGrid, 'Text', ...
             'Sin procesar. fs debe representar la captura, incluso en videos a camara lenta.', ...
             'WordWrap', 'on', 'FontColor', [0.25 0.34 0.43], 'FontSize', 11);
-        statusLabel.Layout.Row = 6;
-        data = struct('inputPath', '', 'outputPath', '', ...
+        statusLabel.Layout.Row = 8;
+        data = struct('inputPath', '', 'outputPath', '', 'reproductor',reproductor, ...
             'statusLabel', statusLabel, 'processingSeconds', NaN, 'resultParameters', struct, ...
             'resultTag', '', 'resultStem', '', 'tempFolder', '', ...
             'roiPosition', [], 'evaluation', [], ...
@@ -233,28 +273,39 @@ function fig = gui_magnification(visibility, resultsRoot)
             'parameterPanel', parameterPanel, 'filterGrid', filterGrid, ...
             'filterHint', filterHint, 'inputAxes', inputAxes, ...
             'outputAxes', outputAxes, 'runButton', runButton, ...
-            'exportButton', exportButton, ...
+            'exportButton', exportButton, 'expandButton',expandButton, ...
             'playbackLamp', playbackLamp, 'playbackLabel', playbackLabel, ...
             'tabGrid', tabGrid, 'actionGrid', actionGrid, 'previewGrid', previewGrid, ...
             'inputPanel', inputPanel, 'outputPanel', outputPanel);
-        fileGrid.ColumnWidth = {150,'1x',50,155};
+        fileGrid.ColumnWidth = {150,'1x',46,128,62,146};
+        data.denoise=denoise; data.strength=strength;
+        data.base=base; data.fixed=fixed;
+        data.channel=channel; data.extraGrid=extraGrid;
         data.mode = addDropDown(fileGrid,1,4,'Modo',{'Movimiento','Color'},'Movimiento');
         data.mode.Tag = 'ModoMagnificacion';
         data.mode.UserData.FontWeight = 'bold';
+        data.memoria=addDropDown(fileGrid,1,6,'Memoria', ...
+            {'Automática','Bloques · 4 MiB','Bloques · 16 MiB','En RAM'},'Automática');
+        data.memoria.Tag='MemoriaRGB';
+        data.memoria.Tooltip=['Automática usa archivos temporales para pilas grandes. ' ...
+            'Los MiB indican el tamaño de las series por bloque, no la RAM total.'];
+        data.memFija=uilabel(fileGrid,'Text','Cuadro a cuadro','Tag','MemoriaFija');
+        data.memFija.Layout.Row=1; data.memFija.Layout.Column=6;
     end
 
     function data = buildEvmTab(tab)
         data = buildBaseTab(tab, 'EVM', 'Ejecutar EVM', @runEvm);
-        pGrid = uigridlayout(data.parameterPanel, [3 8]);
+        pGrid = uigridlayout(data.parameterPanel, [2 8]);
         pGrid.ColumnWidth = {105, '1x', 88, '1x', 88, '1x', 90, '1x'};
-        pGrid.RowHeight = {26, 26, 26};
+        pGrid.RowHeight = {26,26};
         pGrid.BackgroundColor = [1 1 1];
         pGrid.Padding = [6 4 6 4];
         pGrid.RowSpacing = 4;
         pGrid.ColumnSpacing = 5;
 
-        data.filter = addDropDown(data.filterGrid, 1, 2, 'Filtro temporal', ...
-            {'Ideal', 'Butterworth', 'IIR'}, 'Butterworth');
+        data.filter = uidropdown(data.filterGrid,'Items',{'Ideal · FFT','Diferencia de Butterworth','Diferencia de IIR'}, ...
+            'ItemsData',{'Ideal','Butterworth','IIR'},'Value','Butterworth','Tag','FiltroReferencia');
+        data.filter.Layout.Row=1; data.filter.Layout.Column=4;
         data.alpha = addNumberField(pGrid, 1, 4, 'Alpha', 20);
         data.lambda = addNumberField(pGrid, 1, 6, 'Lambda_c', 16);
         data.chroma = addNumberField(pGrid, 1, 8, 'Croma', 0);
@@ -263,16 +314,17 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.fs = addNumberField(pGrid, 1, 2, 'F_s (Hz)', 30);
         data.r1 = addNumberField(pGrid, 2, 2, 'r1 (IIR)', 0.4);
         data.r2 = addNumberField(pGrid, 2, 4, 'r2 (IIR)', 0.05);
-        data = addGuidedControls(data, pGrid);
+        data = addGuidedControls(data);
         data = addColorControls(data,pGrid,true);
         data.filter.ValueChangedFcn = @updateEvmControls;
         data.mode.ValueChangedFcn = @updateEvmControls;
         data.colorMethod.ValueChangedFcn = @updateEvmControls;
+        data.channel.ValueChangedFcn = @updateEvmControls;
         updateEvmControls();
 
         function updateEvmControls(~, ~)
             color = strcmp(data.mode.Value,'Color');
-            data.filter.Visible = visibilityText(~color);
+            refreshTemporal(data);
             data.guidedEnabled.Visible = visibilityText(~color);
             setVisible(data.lambda,~color);
             setVisible(data.chroma,~color);
@@ -281,15 +333,8 @@ function fig = gui_magnification(visibility, resultsRoot)
             updateColorControls(data,color);
             if color, return; end
             data.runButton.Text = 'Ejecutar EVM';
-            isIir = strcmp(data.filter.Value, 'IIR');
-            switch data.filter.Value
-                case 'IIR'
-                    data.filterHint.Text = 'Diferencia de dos filtros recursivos. Ajuste los coeficientes de modo que 0 < r2 < r1 < 1.';
-                case 'Ideal'
-                    data.filterHint.Text = 'Selecciona en el espectro temporal las frecuencias entre los dos límites de banda.';
-                case 'Butterworth'
-                    data.filterHint.Text = 'Forma la banda temporal por diferencia de dos filtros Butterworth pasabajos.';
-            end
+            isIir = strcmp(data.filter.Value,'IIR');
+            data.filterHint.Text = 'El filtro guiado suaviza el incremento de luminancia antes de recomponer el video.';
             setVisible(data.low, ~isIir);
             setVisible(data.high, ~isIir);
             setVisible(data.fs, true);
@@ -300,9 +345,9 @@ function fig = gui_magnification(visibility, resultsRoot)
 
     function data = buildPhaseTab(tab)
         data = buildBaseTab(tab, 'Phase-Based', 'Ejecutar Fase', @runPhase);
-        pGrid = uigridlayout(data.parameterPanel, [3 8]);
+        pGrid = uigridlayout(data.parameterPanel, [2 8]);
         pGrid.ColumnWidth = {110, '1x', 92, '1x', 92, '1x', 110, '1x'};
-        pGrid.RowHeight = {26, 26, 26};
+        pGrid.RowHeight = {26,26};
         pGrid.BackgroundColor = [1 1 1];
         pGrid.Padding = [6 4 6 4];
         pGrid.RowSpacing = 4;
@@ -311,47 +356,38 @@ function fig = gui_magnification(visibility, resultsRoot)
         methods = {'Phase-Based (original)', 'Phase-Based + Guided Filter', ...
             'Phase-Based + GDGIF', 'Bilateral Video Magnification Filter', ...
             'Jerk-Aware Acceleration', 'Handheld Phase (RGOMP)'};
-        data.method = addDropDown(data.filterGrid, 1, 2, 'Filtro o variante', ...
-            methods, methods{1});
+        data.method = uidropdown(data.extraGrid,'Items',methods,'Value',methods{1},'Tag','ComplementoPVM');
+        data.method.Layout.Row=1; data.method.Layout.Column=1;
         data.method.ItemsData = methods;
-        data.method.Items = {'Sin complemento (PVM original)', 'Guided Filter 2D', ...
+        data.method.Items = {'Sin complemento', 'Guided Filter 2D', ...
             'GDGIF por escala', 'Bilateral (BVMF)', 'Jerk-Aware', 'Handheld (RGOMP)'};
         data.alpha = addNumberField(pGrid, 1, 4, 'Alpha', 15);
         data.low = addNumberField(pGrid, 1, 6, 'f_1 (Hz)', 0.5);
         data.high = addNumberField(pGrid, 1, 8, 'f_2 (Hz)', 2);
         data.fs = addNumberField(pGrid, 1, 2, 'F_s (Hz)', 30);
-        data.filter = addDropDown(pGrid, 2, 2, 'Filtro temporal', ...
-            {'FIRWindowBP', 'differenceOfButterworths', 'differenceOfIIR'}, ...
-            'FIRWindowBP');
+        data.filter = uidropdown(data.filterGrid,'Tag','FiltroReferencia', ...
+            'Items',{'FIR · Hamming','Diferencia de Butterworth','Diferencia de IIR'}, ...
+            'ItemsData',{'FIRWindowBP','differenceOfButterworths','differenceOfIIR'},'Value','FIRWindowBP');
+        data.filter.Layout.Row=1; data.filter.Layout.Column=4;
         data.pyramid = addDropDown(pGrid, 2, 4, 'Pirámide', ...
             {'octave', 'halfOctave', 'smoothHalfOctave', 'quarterOctave'}, ...
             'halfOctave');
         data.sigma = addNumberField(pGrid, 2, 6, 'σ espacial (px)', 3);
-        data.methodParameterLabel = uilabel(pGrid, ...
-            'Text', 'epsilon (px)', 'HorizontalAlignment', 'right');
-        data.methodParameterLabel.Layout.Row = 3;
-        data.methodParameterLabel.Layout.Column = 1;
-        data.methodParameter = uieditfield(pGrid, 'numeric', ...
-            'Value', 0.25, 'Limits', [0 Inf], ...
-            'UserData', data.methodParameterLabel);
-        data.methodParameter.Layout.Row = 3;
-        data.methodParameter.Layout.Column = 2;
-        data.maxAtoms = addNumberField(pGrid, 3, 4, 'OMP átomos', 3);
-        data.roiLabel = uilabel(pGrid, ...
-            'Text', 'Región:', 'HorizontalAlignment', 'right');
-        data.roiLabel.Layout.Row = 3;
-        data.roiLabel.Layout.Column = 5;
-        data.roiButton = uibutton(pGrid, 'push', ...
-            'Text', 'Seleccionar ROI...', ...
-            'ButtonPushedFcn', @selectHandheldROI);
-        data.roiButton.Layout.Row = 3;
-        data.roiButton.Layout.Column = 6;
-        data.gdgifRadius = addNumberField(pGrid, 3, 2, 'Radio GDGIF', 8);
-        data.gdgifMu = addNumberField(pGrid, 3, 4, 'μ GDGIF', 1e-4);
-        data.guidedRadius = addNumberField(pGrid, 3, 2, 'Radio GF (px)', 4);
-        data.guidedEpsilon = addNumberField(pGrid, 3, 4, 'ε GF', 0.01);
+        data.methodParameter = addNumberField(data.extraGrid,1,3,'epsilon (px)',0.25);
+        data.methodParameter.Limits = [0 Inf];
+        data.methodParameterLabel = data.methodParameter.UserData;
+        data.maxAtoms = addNumberField(data.extraGrid,1,5,'OMP átomos',3);
+        data.roiLabel = addParameterLabel(data.extraGrid,1,7,'Región');
+        data.roiButton = uibutton(data.extraGrid,'push','Text','Seleccionar ROI...', ...
+            'ButtonPushedFcn',@selectHandheldROI);
+        data.roiButton.Layout.Row=1; data.roiButton.Layout.Column=7;
+        data.gdgifRadius = addNumberField(data.extraGrid,1,3,'Radio GDGIF',8);
+        data.gdgifMu = addNumberField(data.extraGrid,1,5,'μ GDGIF',1e-4);
+        data.guidedRadius = addNumberField(data.extraGrid,1,3,'Radio GF (px)',4);
+        data.guidedEpsilon = addNumberField(data.extraGrid,1,5,'ε GF',0.01);
         data = addColorControls(data,pGrid,false);
         data.colorMethod.ValueChangedFcn = @updatePhaseMethodControls;
+        data.channel.ValueChangedFcn = @updatePhaseMethodControls;
         data.method.ValueChangedFcn = @updatePhaseMethodControls;
         data.mode.ValueChangedFcn = @updatePhaseMethodControls;
         updatePhaseMethodControls();
@@ -360,10 +396,10 @@ function fig = gui_magnification(visibility, resultsRoot)
             method = data.method.Value;
             color = strcmp(data.mode.Value,'Color');
             data.method.Visible = visibilityText(~color);
-            data.colorMethod.Visible = visibilityText(color);
+            refreshTemporal(data);
             setVisible(data.pyramid,~color);
             if color
-                for field = {'filter','sigma','guidedRadius','guidedEpsilon','gdgifRadius', ...
+                for field = {'sigma','guidedRadius','guidedEpsilon','gdgifRadius', ...
                         'gdgifMu','methodParameter','maxAtoms'}
                     setVisible(data.(field{1}),false);
                 end
@@ -382,7 +418,6 @@ function fig = gui_magnification(visibility, resultsRoot)
             isHandheld = strcmp(method, 'Handheld Phase (RGOMP)');
             setVisible(data.gdgifRadius, isGdgif);
             setVisible(data.gdgifMu, isGdgif);
-            setVisible(data.filter, isOriginal);
             setVisible(data.sigma, isOriginal);
             setVisible(data.methodParameter, ~isOriginal);
             setVisible(data.maxAtoms, isHandheld);
@@ -419,9 +454,9 @@ function fig = gui_magnification(visibility, resultsRoot)
 
     function data = buildRieszTab(tab)
         data = buildBaseTab(tab, 'Riesz', 'Ejecutar Riesz', @runRiesz);
-        pGrid = uigridlayout(data.parameterPanel, [3 6]);
+        pGrid = uigridlayout(data.parameterPanel, [2 6]);
         pGrid.ColumnWidth = {110, '1x', 110, '1x', 110, '1x'};
-        pGrid.RowHeight = {24, 24, 26};
+        pGrid.RowHeight = {26,26};
         pGrid.RowSpacing = 4;
         pGrid.BackgroundColor = [1 1 1];
         pGrid.Padding = [6 4 6 4];
@@ -430,27 +465,24 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.low = addNumberField(pGrid, 1, 4, 'f_low (Hz)', 0.8);
         data.high = addNumberField(pGrid, 1, 6, 'f_high (Hz)', 1.2);
         data.fs = addNumberField(pGrid, 2, 2, 'F_s (Hz)', 30);
-        addParameterLabel(data.filterGrid, 1, 2, 'Filtro temporal');
-        fixedFilter = uilabel(data.filterGrid, 'Text', 'Butterworth pasabanda', 'FontWeight', 'bold');
-        fixedFilter.Layout.Row = 1;
-        fixedFilter.Layout.Column = 2;
         data.filterHint.Text = 'Tras el filtrado temporal se suaviza la fase por escala con un núcleo gaussiano ponderado por amplitud.';
         data.sigma = addNumberField(pGrid, 2, 4, 'σ espacial (px)', 2);
         data.sigma.Limits = [0 Inf];
         data.sigma.LowerLimitInclusive = 'off';
-        data = addGuidedControls(data, pGrid);
+        data = addGuidedControls(data);
         data = addColorControls(data,pGrid,false);
         data.colorMethod.ValueChangedFcn = @updateRieszMode;
+        data.channel.ValueChangedFcn = @updateRieszMode;
         motionHint = data.filterHint.Text;
         data.mode.ValueChangedFcn = @updateRieszMode;
         data.fs.Tooltip = ...
             'Se carga el FPS del archivo. Edite F_s si conoce la tasa de captura de los fotogramas.';
-
+        updateRieszMode();
         function updateRieszMode(~,~)
             color = strcmp(data.mode.Value,'Color');
             setVisible(data.sigma,~color);
             data.guidedEnabled.Visible = visibilityText(~color);
-            fixedFilter.Visible = visibilityText(~color);
+            refreshTemporal(data);
             updateColorControls(data,color);
             if ~color
                 data.filterHint.Text = motionHint;
@@ -473,7 +505,7 @@ function fig = gui_magnification(visibility, resultsRoot)
     function openReducer(~, ~)
         if busy, return; end
         index = find([evmTab phaseTab rieszTab] == tabs.SelectedTab, 1);
-        for k = 1:numel(previewTimers), stopPreview(k); end
+        for k = 1:numel(tabData), stopPreview(k); end
         data = tabData{index};
         pending = ~isempty(data.outputPath) && ~data.evaluation.logged;
         gui_reducir_video(data.inputPath, fullfile(resultsRoot,'Videos_reducidos'), ...
@@ -490,13 +522,16 @@ function fig = gui_magnification(visibility, resultsRoot)
 
     function loadInputVideo(index, videoPath, captureFs)
         try
-            videoFps = displayFrame(tabData{index}.inputAxes, videoPath, 1);
+            videoFps = tabData{index}.reproductor.cargar({videoPath});
         catch exception
             uialert(fig, exception.message, 'No se pudo previsualizar el video');
             return;
         end
         clearProcessedPreview(index);
         tabData{index}.inputPath = videoPath;
+        tabData{index}.expandButton.Enable='on';
+        tabData{index}.playButton.Enable='on';
+        setPlaybackStatus(index,false);
         tabData{index}.pathField.Value = videoPath;
         tabData{index}.pathField.Tooltip = videoPath;
         if index == 2
@@ -532,7 +567,7 @@ function fig = gui_magnification(visibility, resultsRoot)
                 error('GUI:InvalidEVMParameters', ...
                     'Alpha debe ser no negativo y Lambda_c debe ser mayor que cero.');
             end
-            filterName = data.filter.Value;
+            [~,filterName] = temporalActivo(data);
             [guidedRadius,guidedEpsilon] = activeGuidedOptions(data);
 
             if strcmp(filterName, 'IIR')
@@ -561,26 +596,30 @@ function fig = gui_magnification(visibility, resultsRoot)
                 'Message', '0% - Iniciando procesamiento', ...
                 'Value', 0, 'Cancelable', 'off');
             drawnow limitrate nocallbacks;
-            beginProcessingEvaluation(1, ['EVM/' filterName], ...
+            etapa = beginProcessingEvaluation(1, ['EVM/' filterName], ...
                 data.inputPath, parameterSummary(1, data));
             try
                 progressFcn = @(fraction,message) reportProcessingProgress(1,progress,fraction,message);
+                [source,releaseISO] = processingInput(1,tempFolder,progress); %#ok<ASGLU>
+                bytes=[];
                 switch filterName
                     case 'Ideal'
-                        generatedPath = amplify_spatial_lpyr_temporal_ideal( ...
-                            data.inputPath, tempFolder, alpha, lambda, ...
-                            lowHz, highHz, fs, chroma, progressFcn, guidedRadius, guidedEpsilon);
+                        [generatedPath,bytes] = amplify_spatial_lpyr_temporal_ideal( ...
+                            source, tempFolder, alpha, lambda, ...
+                            lowHz, highHz, fs, chroma, progressFcn, guidedRadius, guidedEpsilon, etapa, ...
+                            struct('MemoriaMB',cuotaRGB(data)));
                     case 'Butterworth'
                         generatedPath = amplify_spatial_lpyr_temporal_butter( ...
-                            data.inputPath, tempFolder, alpha, lambda, ...
-                            lowHz, highHz, fs, chroma, progressFcn, guidedRadius, guidedEpsilon);
+                            source, tempFolder, alpha, lambda, ...
+                            lowHz, highHz, fs, chroma, progressFcn, guidedRadius, guidedEpsilon, etapa);
                     case 'IIR'
                         generatedPath = amplify_spatial_lpyr_temporal_iir( ...
-                            data.inputPath, tempFolder, alpha, lambda, ...
-                            r1, r2, chroma, progressFcn, guidedRadius, guidedEpsilon);
+                            source, tempFolder, alpha, lambda, ...
+                            r1, r2, chroma, progressFcn, guidedRadius, guidedEpsilon, etapa);
                 end
+                etapa('Escritura');
                 moveProcessedFile(generatedPath, outputPath);
-                elapsed = completeProcessingEvaluation(1, outputPath);
+                elapsed = completeProcessingEvaluation(1,outputPath,bytes);
                 updateProgress(progress, 1, 'Procesamiento terminado');
                 close(progress);
             catch exception
@@ -761,45 +800,49 @@ function fig = gui_magnification(visibility, resultsRoot)
                 'Message', '0% - Preparando procesamiento', ...
                 'Value', 0, 'Cancelable', 'off');
             drawnow limitrate nocallbacks;
-            beginProcessingEvaluation(2, method, data.inputPath, ...
+            etapa = beginProcessingEvaluation(2, method, data.inputPath, ...
                 parameterSummary(2, data));
             try
                 progressFcn = @(fraction, message) ...
                     reportProcessingProgress(2, progress, fraction, message);
+                [source,releaseISO] = processingInput(2,tempFolder,progress); %#ok<ASGLU>
+                bytes=[];
                 switch method
                     case {'Phase-Based (original)', 'Phase-Based + Guided Filter', 'Phase-Based + GDGIF'}
                         filterFunction = str2func(data.filter.Value);
-                        generatedName = phaseAmplify(data.inputPath, alpha, ...
+                        [generatedName,bytes] = phaseAmplify(source, alpha, ...
                             lowHz, highHz, fs, tempFolder, ...
                             'sigma', sigma, ...
                             'pyrType', data.pyramid.Value, ...
                             'temporalFilter', filterFunction, ...
                             'guidedRadius', guidedRadius, 'guidedEpsilon', guidedEpsilon, ...
                             'gdgifRadius', gdgifRadius, 'gdgifMu', gdgifMu, ...
-                            'progressFcn', progressFcn);
+                            'MemoriaMB',cuotaRGB(data), ...
+                            'progressFcn', progressFcn, 'Etapa', etapa);
                         generatedPath = fullfile(tempFolder, generatedName);
+                        etapa('Escritura');
                         moveProcessedFile(generatedPath, outputPath);
                     case 'Bilateral Video Magnification Filter'
-                        bilateralVideoMagnification(data.inputPath, outputPath, ...
+                        bilateralVideoMagnification(source, outputPath, ...
                             alpha, (lowHz+highHz)/2, fs, methodValue, ...
                             'PyramidType', data.pyramid.Value, ...
-                            'ProgressFcn', progressFcn);
+                            'ProgressFcn', progressFcn, 'Etapa', etapa);
                     case 'Jerk-Aware Acceleration'
                         jerkAwareVideoAccelerationMagnification( ...
-                            data.inputPath, outputPath, alpha, ...
+                            source, outputPath, alpha, ...
                             (lowHz+highHz)/2, fs, methodValue, ...
                             'PyramidType', data.pyramid.Value, ...
-                            'ProgressFcn', progressFcn);
+                            'ProgressFcn', progressFcn, 'Etapa', etapa);
                     case 'Handheld Phase (RGOMP)'
-                        handheldPhaseMagnification(data.inputPath, outputPath, ...
+                        handheldPhaseMagnification(source, outputPath, ...
                             alpha, lowHz, highHz, fs, data.roiPosition, ...
                             'PyramidType', data.pyramid.Value, ...
                             'Beta', 1, ...
                             'BackgroundRetention', methodValue, ...
                             'MaxAtoms', maxAtoms, ...
-                            'ProgressFcn', progressFcn);
+                            'ProgressFcn', progressFcn, 'Etapa', etapa);
                 end
-                elapsed = completeProcessingEvaluation(2, outputPath);
+                elapsed = completeProcessingEvaluation(2,outputPath,bytes);
                 updateProgress(progress, 1, 'Procesamiento terminado');
                 close(progress);
             catch exception
@@ -856,18 +899,20 @@ function fig = gui_magnification(visibility, resultsRoot)
                 'Message', '0% - Preparando procesamiento', ...
                 'Value', 0, 'Cancelable', 'off');
             drawnow limitrate nocallbacks;
-            beginProcessingEvaluation(3, 'Riesz Pyramid', ...
+            etapa = beginProcessingEvaluation(3, 'Riesz Pyramid', ...
                 data.inputPath, parameterSummary(3, data));
             try
-                rieszMagnifyVideo(data.inputPath, tempOutput, alpha, ...
+                [source,releaseISO] = processingInput(3,tempFolder,progress); %#ok<ASGLU>
+                rieszMagnifyVideo(source, tempOutput, alpha, ...
                     lowHz, highHz, 'SamplingRate', fs, 'Sigma', data.sigma.Value, ...
                     'GuidedRadius', guidedRadius, 'GuidedEpsilon', guidedEpsilon, ...
-                    'Overwrite', true, 'Verbose', false, ...
+                    'Overwrite', true, 'Verbose', false, 'Etapa', etapa, ...
                     'ProgressFcn', ...
                     @(fraction, message) reportProcessingProgress( ...
                     3, progress, fraction, message));
+                etapa('Escritura');
                 moveProcessedFile(tempOutput, outputPath);
-                elapsed = completeProcessingEvaluation(3, outputPath);
+                elapsed = completeProcessingEvaluation(3,outputPath,[]);
                 updateProgress(progress, 1, 'Procesamiento terminado');
                 close(progress);
             catch exception
@@ -884,12 +929,13 @@ function fig = gui_magnification(visibility, resultsRoot)
     end
 
     function runColor(index,family,data)
-        variant = data.colorMethod.Value;
-        channels = 'IQ';
-        if endsWith(variant,'Y'), channels = 'Y'; end
-        method = [family ' Color · ' data.colorMethod.Items{strcmp(data.colorMethod.ItemsData,variant)}];
+        channels = data.channel.Value;
+        variant = [data.colorMethod.Value channels];
+        [perfil,temporal]=temporalActivo(data);
+        method = [family ' Color · ' temporal ' · ' channels];
+        if strcmp(data.colorMethod.Value,'Guided'), method = [method ' + Guided Filter']; end
         parameters = struct('method',method,'mode','Color','channels',channels, ...
-            'filter','Ideal','spatialReduction',4,'alpha',fieldValue(data.alpha,'Alpha'), ...
+            'profile',perfil,'filter',temporal,'spatialReduction',4,'alpha',fieldValue(data.alpha,'Alpha'), ...
             'fs',fieldValue(data.fs,'Frecuencia de captura'),'implementation','AlgorritmoVM-1', ...
             'guidedEnabled',startsWith(variant,'Guided'));
         assert(parameters.alpha>=0,'La ganancia debe ser no negativa.');
@@ -915,7 +961,7 @@ function fig = gui_magnification(visibility, resultsRoot)
             validateBand(low,high,parameters.fs);
             parameters.low = low;
             parameters.high = high;
-            suffix = sprintf('Ideal_flow%.12g_fhigh%.12g',low,high);
+            suffix = sprintf('%s_flow%.12g_fhigh%.12g',temporal,low,high);
             if parameters.guidedEnabled
                 parameters.guidedRadius = fieldValue(data.guidedRadius,'Radio GF');
                 parameters.guidedEpsilon = fieldValue(data.guidedEpsilon,'Epsilon GF');
@@ -937,18 +983,23 @@ function fig = gui_magnification(visibility, resultsRoot)
         try
             registro = struct('Metodo',method,'Alpha',parameters.alpha,'Fs_Hz',parameters.fs, ...
                 'FiltroTemporal',parameters.filter,'Canales',channels,'ReduccionEspacial',4);
-            if strcmp(parameters.filter,'Ideal')
+            registro.PerfilTemporal=perfil;
+            parameters.MemoriaMB=cuotaRGB(data);
+            registro.MemoriaRGB=data.memoria.Value;
+            if ~strcmp(perfil,'Propio')
                 registro.f_low_Hz = low;
                 registro.f_high_Hz = high;
             end
             for name = {'guidedRadius','guidedEpsilon','targetHz','epsilonY','beta','gaussianLevel'}
                 if isfield(parameters,name{1}), registro.(name{1}) = parameters.(name{1}); end
             end
-            beginProcessingEvaluation(index,parameters.method,data.inputPath,jsonencode(registro));
-            magnificarColorPiramide(family,data.inputPath,outputPath,parameters.alpha, ...
+            etapa = beginProcessingEvaluation(index,parameters.method,data.inputPath,jsonencode(registro));
+            [source,releaseISO] = processingInput(index,tempFolder,progress); %#ok<ASGLU>
+            bytes=magnificarColorPiramide(family,source,outputPath,parameters.alpha, ...
                 low,high,parameters.fs, ...
-                @(fraction,message) reportProcessingProgress(index,progress,fraction,message),parameters);
-            elapsed = completeProcessingEvaluation(index,outputPath);
+                @(fraction,message) reportProcessingProgress(index,progress,fraction,message),parameters,etapa);
+            elapsed = completeProcessingEvaluation(index,outputPath,bytes);
+            parameters=rmfield(parameters,'MemoriaMB');
         catch exception
             removeTemporaryOutputFolder(tempFolder);
             rethrow(exception);
@@ -989,14 +1040,9 @@ function fig = gui_magnification(visibility, resultsRoot)
                 'Message', 'Agregando etiqueta de parametros...', 'Value', 0);
             closeProgress = onCleanup(@() close(progress)); %#ok<NASGU>
             stagedPath = fullfile(data.tempFolder, 'export.avi');
-            label = strrep(data.resultTag, '_', ' | ');
-            writeLabeledVideo(data.outputPath, stagedPath, label, ...
+            vmmGuardarVideo(destino,data.inputPath,data.outputPath,stagedPath, ...
+                data.resultTag,data.resultParameters,data.evaluation, ...
                 @(fraction, message) updateProgress(progress, fraction, message));
-            moveProcessedFile(stagedPath, destino);
-            resources = struct;
-            if isfield(data, 'evaluation') && ~isempty(data.evaluation), resources = data.evaluation; end
-            vmmWriteResultMetadata(destino, data.inputPath, data.outputPath, ...
-                data.resultParameters, data.processingSeconds, data.resultTag, resources);
             data.statusLabel.Text = ['Guardado: ' destino];
             videoSaved = true;
 
@@ -1028,26 +1074,29 @@ function fig = gui_magnification(visibility, resultsRoot)
     end
 
     function tag = resultTag(data, algorithm)
+        [~,temporal]=temporalActivo(data);
         tag = algorithm;
         if isfield(data,'guidedEnabled') && data.guidedEnabled.Value
             tag = sprintf('%s_GF2D_r%d_eps%.12g',tag,data.guidedRadius.Value,data.guidedEpsilon.Value);
         end
         tag = [tag '_alpha' num2str(data.alpha.Value, 12)];
-        if strcmp(algorithm, 'EVM') && strcmp(data.filter.Value, 'IIR')
+        if strcmp(algorithm, 'EVM') && strcmp(temporal, 'IIR')
             tag = [tag '_r1' num2str(data.r1.Value, 12) ...
                 '_r2' num2str(data.r2.Value, 12) '_fs' num2str(data.fs.Value, 12)];
         else
             tag = [tag '_flow' num2str(data.low.Value, 12) ...
                 '_fhigh' num2str(data.high.Value, 12) '_fs' num2str(data.fs.Value, 12)];
         end
-        if isfield(data, 'filter'), tag = [tag '_filter' data.filter.Value]; end
+        if ~strcmp(algorithm,'Riesz')
+            tag = [tag '_filter' temporal];
+        end
         if strcmp(algorithm, 'EVM')
             tag = [tag '_lambda' num2str(data.lambda.Value, 12) ...
                 '_chroma' num2str(data.chroma.Value, 12)];
         elseif strcmp(algorithm, 'PVM')
             tag = [tag '_pyr' data.pyramid.Value '_sigma' num2str(data.sigma.Value, 12) '_ori' num2str(4 + 4*~strcmp(data.pyramid.Value, 'octave'))];
         elseif strcmp(algorithm, 'Riesz')
-            tag = [tag '_filterButterworth_order1_sigma' num2str(data.sigma.Value,12) '_levelsAll'];
+            tag=[tag '_filterButterworth_order1_sigma' num2str(data.sigma.Value,12) '_levelsAll'];
         end
     end
 
@@ -1059,21 +1108,40 @@ function fig = gui_magnification(visibility, resultsRoot)
         data.resultStem = stem;
         data.resultTag = tag;
         if nargin < 8, parameters = snapshotParameters(data); end
+        opciones=jsondecode(data.evaluation.parameters);
+        if isfield(opciones,'denoise')
+            parameters.denoise = opciones.denoise;
+            if strcmp(opciones.denoise.method,'Jin2025-adapted')
+                data.resultTag = ['Jin2025Adapt_' tag];
+                metodoISO = 'Video · Jin (2025) adaptado';
+            elseif strcmp(opciones.denoise.method,'HM-ACWMF')
+                data.resultTag = ['Rabie2004_' tag];
+                metodoISO = 'Rabie (2004)';
+            else
+                data.resultTag = sprintf('DenoiseISO%d_%s',opciones.denoise.sigmaRGB8,tag);
+                metodoISO = sprintf('Wiener σ=%g',opciones.denoise.sigmaRGB8);
+            end
+        end
+        parameters.MemoriaRGB=opciones.MemoriaRGB;
+        parameters.EjecucionRGB=opciones.EjecucionRGB;
         data.resultParameters = parameters;
         data.outputPanel.Title = ['Video procesado · ' data.evaluation.algorithm];
+        if isfield(opciones,'denoise')
+            data.outputPanel.Title = [data.outputPanel.Title ' · Reducción de ruido ISO · ' metodoISO];
+        end
         data.processingSeconds = elapsed;
         e = data.evaluation;
-        data.statusLabel.Text = sprintf('%.2f s | %.1f FPS | R=%.2f | %s | Guardar para registrar.', ...
-            elapsed,e.fpsProcessing,e.processingRatio,e.operationalClass);
+        data.statusLabel.Text = sprintf('%.2f s | %.1f FPS | R=%.2f | %s | %s | Guardar para registrar.', ...
+            elapsed,e.fpsProcessing,e.processingRatio,e.operationalClass,opciones.EjecucionRGB);
         data.playButton.Enable = 'on';
         data.exportButton.Enable = 'on';
         tabData{index} = data;
-        displayFrame(data.inputAxes, inputPath, 1);
-        displayFrame(data.outputAxes, outputPath, 1);
+        setPlaybackStatus(index,false);
+        data.reproductor.cargar({inputPath,outputPath},[e.inputFrameCount e.frameCount]);
     end
 
     function clearProcessedPreview(index)
-        stopPreview(index);
+        tabData{index}.reproductor.quitarSalida();
         data = tabData{index};
         if ~isempty(data.tempFolder)
             removeTemporaryOutputFolder(data.tempFolder);
@@ -1092,124 +1160,45 @@ function fig = gui_magnification(visibility, resultsRoot)
         tabData{index} = data;
     end
 
+    function ampliar(index)
+        if busy, return; end
+        data=tabData{index};
+        videos={data.inputAxes};
+        if ~isempty(data.outputPath), videos{2}=data.outputAxes; end
+        vmmVistaVideos(fig,mainGrid,videos,{data.playButton,data.reproductor.panel});
+    end
+
     function setPlaybackStatus(index, playing)
         if isempty(tabData{index}), return; end
         data = tabData{index};
         if playing
             data.playbackLamp.Color = [0.1 0.75 0.2];
             data.playbackLabel.Text = 'Reproduciendo';
-            data.playButton.Text = 'Pausar ambos videos';
+            data.playButton.Text = 'Pausar';
         else
             data.playbackLamp.Color = [0.8 0.1 0.1];
             data.playbackLabel.Text = 'En pausa';
-            data.playButton.Text = 'Reproducir ambos videos';
-        end
-    end
-
-    function playPreview(index)
-        activeTimer = previewTimers{index};
-        if ~isempty(activeTimer) && isvalid(activeTimer)
-            if strcmp(activeTimer.Running, 'on')
-                stop(activeTimer);
-                setPlaybackStatus(index, false);
+            if isempty(data.outputPath)
+                data.playButton.Text='Reproducir original';
             else
-                for j = 1:numel(previewTimers)
-                    if j ~= index, stopPreview(j); end
-                end
-                start(activeTimer);
-                setPlaybackStatus(index, true);
-            end
-            return;
-        end
-        data = tabData{index};
-        if isempty(data.outputPath) || ~isfile(data.outputPath)
-            uialert(fig, 'Primero procese un video para habilitar la reproducción.', ...
-                'Video procesado no disponible');
-            return;
-        end
-        stopPreview(index);
-        for otherIndex = 1:numel(previewTimers)
-            if otherIndex ~= index
-                stopPreview(otherIndex);
+                data.playButton.Text='Reproducir ambos videos';
             end
         end
-        inputPath = data.inputPath;
-        outputPath = data.outputPath;
-        state = struct( ...
-            'inputReader', VideoReader(inputPath), ...
-            'outputReader', VideoReader(outputPath), ...
-            'inputPath', inputPath, ...
-            'outputPath', outputPath);
-        previewStates{index} = state;
-        axesIn = tabData{index}.inputAxes;
-        axesOut = tabData{index}.outputAxes;
-        axesIn.Visible = 'on';
-        axesOut.Visible = 'on';
-        try
-            cla(axesIn);
-            cla(axesOut);
-            state.inputImage = image(axesIn, readFrame(state.inputReader));
-            state.outputImage = image(axesOut, readFrame(state.outputReader));
-            axis(axesIn, 'image');
-            axis(axesOut, 'image');
-        catch exception
-            stopPreview(index);
-            rethrow(exception);
-        end
-        previewStates{index} = state;
-        frameRate = min(state.inputReader.FrameRate, state.outputReader.FrameRate);
-        playbackTimer = timer( ...
-            'ExecutionMode', 'fixedRate', ...
-            'BusyMode', 'drop', ...
-            'Period', max(0.03, 1/frameRate), ...
-            'TimerFcn', @(~, ~) tickPreview(index));
-        previewTimers{index} = playbackTimer;
-        start(playbackTimer);
-        setPlaybackStatus(index, true);
     end
 
-    function tickPreview(index)
-        if isempty(previewStates{index})
-            return;
+    function detenerOtros(index)
+        for j=1:numel(tabData)
+            if j~=index, stopPreview(j); end
         end
-        state = previewStates{index};
-        if ~hasFrame(state.inputReader) || ~hasFrame(state.outputReader)
-            state.inputReader = VideoReader(state.inputPath);
-            state.outputReader = VideoReader(state.outputPath);
-        end
-        if hasFrame(state.inputReader)
-            frameIn = readFrame(state.inputReader);
-            set(state.inputImage, 'CData', frameIn);
-        end
-        if hasFrame(state.outputReader)
-            frameOut = readFrame(state.outputReader);
-            set(state.outputImage, 'CData', frameOut);
-        end
-        previewStates{index} = state;
-        drawnow limitrate;
     end
 
     function stopPreview(index)
-        playbackTimer = previewTimers{index};
-        if ~isempty(playbackTimer) && isvalid(playbackTimer)
-            stop(playbackTimer);
-            delete(playbackTimer);
-        end
-        previewTimers{index} = [];
-        previewStates{index} = [];
-        setPlaybackStatus(index, false);
+        if ~isempty(tabData{index}), tabData{index}.reproductor.liberar(); end
     end
 
-    function videoFps = displayFrame(ax, videoPath, frameIndex)
-        reader = VideoReader(videoPath);
-        videoFps = reader.FrameRate;
-        frame = read(reader, frameIndex);
-        cla(ax);
-        image(ax, frame);
-        axis(ax, 'image');
-        ax.Visible = 'on';
-        ax.XTick = [];
-        ax.YTick = [];
+    function liberarVentana(~,~)
+        detenerOtros(0);
+        removeTemporaryOutputFolder(previewRoot);
     end
 
     function closeApplication(~, ~)
@@ -1217,12 +1206,15 @@ function fig = gui_magnification(visibility, resultsRoot)
             uialert(fig, 'Espere a que termine el procesamiento o guardado.', 'Operacion en curso');
             return;
         end
-        for timerIndex = 1:numel(previewTimers)
-            stopPreview(timerIndex);
-        end
         delete(fig);
     end
 
+
+    function openComparison(~, ~)
+        if busy, return; end
+        detenerOtros(0);
+        gui_comparacion_vm('on');
+    end
 
     function openEvaluator(~, ~)
         if busy, return; end
@@ -1237,6 +1229,12 @@ function fig = gui_magnification(visibility, resultsRoot)
             if isfield(data, fields{k}), values.(fields{k}) = data.(fields{k}).Value; end
         end
         values.ROI = data.roiPosition;
+        [values.profile,values.filter]=temporalActivo(data);
+        values.mode='Movimiento';
+        if isfield(values,'r1')
+            if strcmp(values.filter,'IIR'), values=rmfield(values,{'low','high'});
+            else, values=rmfield(values,{'r1','r2'}); end
+        end
         values.implementation = 'AlgorritmoVM-1';
         if isfield(data,'guidedEnabled')
             values.guidedEnabled = data.guidedEnabled.Value;
@@ -1253,7 +1251,7 @@ function fig = gui_magnification(visibility, resultsRoot)
 
     function setBusy(value)
         if value
-            for k=1:numel(previewTimers), stopPreview(k); end
+            detenerOtros(0);
             busyControls = findall(fig, '-property', 'Enable');
             busyEnables = cell(size(busyControls));
             for k=1:numel(busyControls)
@@ -1270,7 +1268,10 @@ function fig = gui_magnification(visibility, resultsRoot)
                 data = tabData{k};
                 if isempty(data), continue; end
                 available = ~isempty(data.outputPath) && isfile(data.outputPath);
-                data.playButton.Enable = visibilityText(available);
+                data.playButton.Enable = visibilityText(isfile(data.inputPath));
+                data.expandButton.Enable = data.playButton.Enable;
+                setPlaybackStatus(k,false);
+                data.reproductor.refrescar();
                 if isfield(data,'evaluation') && ~isempty(data.evaluation) && data.evaluation.logged
                     available = false;
                 end
@@ -1299,27 +1300,15 @@ function fig = gui_magnification(visibility, resultsRoot)
         end
     end
 
-    function beginProcessingEvaluation(index, algorithm, inputPath, parameters)
+    function etapa = beginProcessingEvaluation(index, algorithm, inputPath, parameters)
         data = tabData{index};
         uuid = javaMethod('randomUUID', 'java.util.UUID');
         experimentId = char(uuid.toString());
-        resourceStart = currentProcessResources();
         evaluation = struct( ...
             'id', experimentId, ...
             'algorithm', algorithm, ...
             'inputPath', inputPath, ...
             'parameters', parameters, ...
-            'timerToken', tic, ...
-            'ramStartMB', resourceStart.ramMB, ...
-            'ramSamples', double(isfinite(resourceStart.ramMB)), ...
-            'cpuSeconds', NaN, ...
-            'ramPeakMB', resourceStart.ramMB, ...
-            'cpuStartSeconds', resourceStart.cpuSeconds, ...
-            'processorCount', resourceStart.processorCount, ...
-            'lastResourceSampleSeconds', 0, ...
-            'ramMaxMB', NaN, ...
-            'ramIncrementalMB', NaN, ...
-            'cpuAveragePercent', NaN, ...
             'processingSeconds', NaN, ...
             'fpsProcessing', NaN, ...
             'frameCount', NaN, ...
@@ -1338,8 +1327,34 @@ function fig = gui_magnification(visibility, resultsRoot)
             'operationalClass', '', ...
             'observations', '', ...
             'logged', false);
+        [etapa,evaluation.finishStages,evaluation.sampleResources,evaluation.timerToken] = ...
+            vmmCronometro();
         data.evaluation = evaluation;
         tabData{index} = data;
+    end
+
+    function [source,releaseISO] = processingInput(index,tempFolder,progress)
+        data = tabData{index};
+        source = data.inputPath;
+        releaseISO = [];
+        if ~data.denoise.Value, return; end
+        % El reloj empieza en Otros. El motor conserva sus propias etapas.
+        progress.Indeterminate = 'on';
+        progress.Message = 'Reduciendo ruido ISO antes de magnificar...';
+        [source,releaseISO,settings] = vmmPreprocesarISO(source,tempFolder, ...
+            data.strength.Value,@(n) reportDenoiseProgress(index,progress,n));
+        progress.Indeterminate = 'off';
+        progress.Message = 'Iniciando magnificación...';
+        options = jsondecode(data.evaluation.parameters);
+        options.denoise = settings;
+        data.evaluation.parameters = jsonencode(options);
+        tabData{index} = data;
+    end
+
+    function reportDenoiseProgress(index,progress,n)
+        sampleProcessingResources(index);
+        progress.Message = sprintf('Reduciendo ruido ISO · cuadro %d',n);
+        drawnow limitrate nocallbacks
     end
 
     function reportProcessingProgress(index, progress, fraction, message)
@@ -1352,61 +1367,32 @@ function fig = gui_magnification(visibility, resultsRoot)
         if isempty(data.evaluation)
             return;
         end
-        elapsed = toc(data.evaluation.timerToken);
-        if elapsed-data.evaluation.lastResourceSampleSeconds < 0.25
-            return;
+        if isfield(data.evaluation,'sampleResources')
+            data.evaluation.sampleResources([],[]);
         end
-        resources = currentProcessResources();
-        if isfinite(resources.ramMB)
-            data.evaluation.ramSamples = data.evaluation.ramSamples + 1;
-            if ~isfinite(data.evaluation.ramPeakMB)
-                data.evaluation.ramPeakMB = resources.ramMB;
-            else
-                data.evaluation.ramPeakMB = max( ...
-                    data.evaluation.ramPeakMB, resources.ramMB);
-            end
-        end
-        data.evaluation.lastResourceSampleSeconds = elapsed;
-        tabData{index} = data;
     end
 
-    function elapsed = completeProcessingEvaluation(index, outputPath)
+    function elapsed = completeProcessingEvaluation(index,outputPath,bytes)
         data = tabData{index};
         evaluation = data.evaluation;
         elapsed = toc(evaluation.timerToken);
-        resourcesEnd = currentProcessResources();
         evaluation.processingSeconds = elapsed;
-        if isfinite(resourcesEnd.ramMB)
-            evaluation.ramSamples = evaluation.ramSamples + 1;
-            if ~isfinite(evaluation.ramPeakMB)
-                evaluation.ramPeakMB = resourcesEnd.ramMB;
-            else
-                evaluation.ramPeakMB = max( ...
-                    evaluation.ramPeakMB, resourcesEnd.ramMB);
-            end
-        end
-        evaluation.ramMaxMB = evaluation.ramPeakMB;
-        if isfinite(evaluation.ramMaxMB) && isfinite(evaluation.ramStartMB)
-            evaluation.ramIncrementalMB = ...
-                evaluation.ramMaxMB - evaluation.ramStartMB;
-        end
-        if isfinite(evaluation.cpuStartSeconds) && ...
-                isfinite(resourcesEnd.cpuSeconds) && ...
-                isfinite(evaluation.processorCount) && ...
-                evaluation.processorCount > 0 && evaluation.processingSeconds > 0
-            cpuSeconds = resourcesEnd.cpuSeconds - evaluation.cpuStartSeconds;
-            if cpuSeconds >= 0
-                evaluation.cpuSeconds = cpuSeconds;
-                evaluation.cpuAveragePercent = ...
-                    100*cpuSeconds / ...
-                    (evaluation.processingSeconds*evaluation.processorCount);
-            end
+        [evaluation.stageSeconds,resources] = evaluation.finishStages(elapsed);
+        evaluation = rmfield(evaluation,{'finishStages','sampleResources'});
+        for campo=string(fieldnames(resources))'
+            evaluation.(campo)=resources.(campo);
         end
 
         quality = measureVideoMetadata(evaluation.inputPath, outputPath);
         evaluation.frameCount = quality.outputFrameCount;
         evaluation.inputFrameCount = quality.inputFrameCount;
         parameterValues = jsondecode(evaluation.parameters);
+        if isempty(bytes)
+            parameterValues.EjecucionRGB=parameterValues.MemoriaRGB;
+        else
+            parameterValues.EjecucionRGB=vmModoRGB(bytes);
+        end
+        evaluation.parameters=jsonencode(parameterValues);
         evaluation.durationSeconds = quality.inputFrameCount / parameterValues.Fs_Hz;
         evaluation.fpsInput = parameterValues.Fs_Hz;
         evaluation.resolution = quality.resolution;
@@ -1427,7 +1413,7 @@ function fig = gui_magnification(visibility, resultsRoot)
         notes{end+1} = ...
             'Sin referencia ideal, SNR, SSIM, RMSE de movimiento y errores de amplitud/frecuencia quedan como NaN.';
         notes{end+1} = ...
-            'RAM máxima es el máximo observado por muestreo cada 0.25 s en callbacks y en los límites del procesamiento.';
+            'RAM residente en límites de etapa y avisos de progreso separados al menos 0.25 s de la última muestra. CPU acumulada del proceso.';
         [evaluation.processingRatio,evaluation.operationalClass] = ...
             vmmBatchClass(elapsed,evaluation.durationSeconds, ...
                 evaluation.inputFrameCount,evaluation.frameCount);
@@ -1440,21 +1426,6 @@ function fig = gui_magnification(visibility, resultsRoot)
         tabData{index} = data;
     end
 
-    function resources = currentProcessResources()
-        resources = struct('ramMB', NaN, 'cpuSeconds', NaN, ...
-            'processorCount', NaN);
-        try
-            process = System.Diagnostics.Process.GetCurrentProcess();
-            resources.ramMB = double(process.WorkingSet64)/(1024^2);
-            resources.cpuSeconds = ...
-                double(process.TotalProcessorTime.TotalSeconds);
-            resources.processorCount = ...
-                double(System.Environment.ProcessorCount);
-            process.Dispose();
-        catch
-            % Unsupported system APIs leave these metrics explicitly unavailable.
-        end
-    end
 
     function quality = measureVideoMetadata(inputPath, outputPath)
         quality = struct( ...
@@ -1490,13 +1461,14 @@ function fig = gui_magnification(visibility, resultsRoot)
     end
 
     function parameters = parameterSummary(index, data)
+        [perfil,temporal]=temporalActivo(data);
         switch index
             case 1
-                values = struct('Filtro', data.filter.Value, ...
+                values = struct('Filtro', temporal, ...
                     'Alpha', data.alpha.Value, ...
                     'Lambda_c', data.lambda.Value, ...
                     'Croma', data.chroma.Value);
-                if strcmp(data.filter.Value, 'IIR')
+                if strcmp(temporal, 'IIR')
                     values.r1 = data.r1.Value;
                     values.r2 = data.r2.Value;
                     values.Fs_Hz = data.fs.Value;
@@ -1513,7 +1485,7 @@ function fig = gui_magnification(visibility, resultsRoot)
                     'Fs_Hz', data.fs.Value, ...
                     'Piramide', data.pyramid.Value);
                 if any(strcmp(data.method.Value, {'Phase-Based (original)', 'Phase-Based + Guided Filter', 'Phase-Based + GDGIF'}))
-                    values.FiltroTemporal = data.filter.Value;
+                    values.FiltroTemporal = temporal;
                     values.Sigma = data.sigma.Value;
                     if strcmp(data.method.Value, 'Phase-Based + GDGIF')
                         values.GDGIF_Radius = data.gdgifRadius.Value; values.GDGIF_Mu = data.gdgifMu.Value;
@@ -1565,6 +1537,13 @@ function fig = gui_magnification(visibility, resultsRoot)
             values.GuidedRadius = data.guidedRadius.Value;
             values.GuidedEpsilon = data.guidedEpsilon.Value;
         end
+        if strcmp(data.memoria.Visible,'on')
+            values.MemoriaRGB=data.memoria.Value;
+        else
+            values.MemoriaRGB=data.memFija.Text;
+        end
+        values.PerfilTemporal=perfil;
+        values.FiltroTemporal=temporal;
         parameters = jsonencode(values);
     end
 
@@ -1587,11 +1566,7 @@ function fig = gui_magnification(visibility, resultsRoot)
             'Options', {'Sí', 'No'}, ...
             'DefaultOption', 'No', 'CancelOption', 'No');
         if strcmp(selection, 'Sí')
-            evaluationTable = readtable(csvPath);
-            [folder,stem] = fileparts(csvPath);
-            excelPath = fullfile(folder,[stem '.xlsx']);
-            writetable(evaluationTable, excelPath,'Sheet','Ejecuciones');
-            writetable(resumir_rendimiento(csvPath), excelPath,'Sheet','Resumen');
+            vmmExportarExcel(csvPath);
         end
     end
 
@@ -1623,29 +1598,100 @@ function index = algorithmIndex(algorithmName)
 end
 
 function data = addColorControls(data,grid,evm)
-    names = {'Ideal · I/Q','Guided Filter · I/Q','Ideal · Y','Guided Filter · Y'};
-    ids = {'IdealIQ','GuidedIQ','IdealY','GuidedY'};
     if evm
-        names = [names,{'BVMF · Y','Jerk-Aware · Y'}];
-        ids = [ids,{'BVMFY','JerkAwareY'}];
         data.colorTarget = addNumberField(grid,2,2,'Objetivo (Hz)',1.2);
-        data.epsilonY = addNumberField(grid,2,4,'ε de Y',0.05);
+        data.epsilonY = addNumberField(data.extraGrid,1,3,'ε de Y',0.05);
         data.epsilonY.Tooltip = 'Cambio de luminancia normalizada que reduce el peso a la mitad.';
-        data.colorBeta = addNumberField(grid,2,4,'β Jerk-Aware',0.1);
+        data.colorBeta = addNumberField(data.extraGrid,1,3,'β Jerk-Aware',0.1);
         for field = {data.colorTarget,data.colorBeta,data.epsilonY}
             field{1}.Limits = [0 Inf];
             field{1}.LowerLimitInclusive = 'off';
         end
     end
-    data.colorMethod = uidropdown(data.filterGrid,'Items',names,'ItemsData',ids, ...
-        'Value','IdealIQ','Visible','off','Tag','MetodoColor');
-    data.colorMethod.Layout.Row = 1;
-    data.colorMethod.Layout.Column = 2;
+    data.colorMethod = uidropdown(data.extraGrid,'Items',{'Sin complemento','Guided Filter 2D'}, ...
+        'ItemsData',{'Base','Guided'},'Value','Base','Visible','off','Tag','MetodoColor');
+    data.colorMethod.Layout.Row=1;
+    data.colorMethod.Layout.Column=1;
+end
+
+function mb=cuotaRGB(data)
+    switch data.memoria.Value
+        case 'Automática', mb=0;
+        case 'Bloques · 4 MiB', mb=4;
+        case 'Bloques · 16 MiB', mb=16;
+        case 'En RAM', mb=Inf;
+    end
+end
+
+function refreshTemporal(data)
+    color = strcmp(data.mode.Value,'Color');
+    setVisible(data.channel,color);
+    data.colorMethod.Visible=visibilityText(color);
+    if color
+        names={'Sin complemento','Guided Filter 2D'};
+        ids={'Base','Guided'};
+        if isfield(data,'colorTarget') && strcmp(data.channel.Value,'Y')
+            names=[names,{'Bilateral (BVMF)','Jerk-Aware'}];
+            ids=[ids,{'BVMF','JerkAware'}];
+        end
+        if ~isequal(data.colorMethod.ItemsData,ids)
+            previo=data.colorMethod.Value;
+            data.colorMethod.ItemsData={};
+            data.colorMethod.Items=names;
+            data.colorMethod.ItemsData=ids;
+            if ~ismember(previo,ids), previo='Base'; end
+            data.colorMethod.Value=previo;
+        end
+    end
+    [perfil,filtro]=temporalActivo(data);
+    propio=strcmp(perfil,'Propio');
+    ajustable=color || (~propio && (strcmp(filtro,'Ideal') || isfield(data,'method')));
+    data.memoria.Visible=visibilityText(ajustable);
+    data.memFija.Visible=visibilityText(~ajustable);
+    if propio && ~color
+        data.memFija.Text='RAM del complemento';
+        data.memFija.Tooltip='Esta variante PVM utiliza su propia gestión de memoria.';
+    else
+        data.memFija.Text='Cuadro a cuadro';
+        data.memFija.Tooltip='Se conserva el estado del filtro entre cuadros consecutivos.';
+    end
+    data.base.Text=data.base.UserData;
+    if color
+        data.base.Text='Color · adaptación';
+    end
+    seleccionable=~color && ~propio && isfield(data,'filter');
+    if isfield(data,'filter')
+        data.filter.Visible=visibilityText(seleccionable);
+    end
+    data.fixed.Visible=visibilityText(~seleccionable);
+    if propio
+        data.fixed.Text=['Propio del complemento · ' filtro];
+    elseif color
+        data.fixed.Text='Ideal · FFT';
+    else
+        data.fixed.Text=filtro;
+    end
+end
+
+function [perfil,filtro]=temporalActivo(data)
+    perfil='Referencia';
+    color=strcmp(data.mode.Value,'Color');
+    if color && ismember(data.colorMethod.Value,{'BVMF','JerkAware'})
+        perfil='Propio'; filtro=data.colorMethod.Value;
+    elseif ~color && isfield(data,'method') && ~startsWith(data.method.Value,'Phase-Based')
+        perfil='Propio';
+        if startsWith(data.method.Value,'Bilateral'), filtro='BVMF'; else, filtro='JerkAware'; end
+    elseif color
+        filtro='Ideal';
+    elseif isfield(data,'filter')
+        filtro=data.filter.Value;
+    else
+        filtro='Butterworth pasabanda';
+    end
 end
 
 function updateColorControls(data,color)
-    variant = data.colorMethod.Value;
-    data.colorMethod.Visible = visibilityText(color);
+    variant = [data.colorMethod.Value data.channel.Value];
     if isfield(data,'colorTarget')
         bilateral = color && strcmp(variant,'BVMFY');
         jerk = color && strcmp(variant,'JerkAwareY');
@@ -1664,13 +1710,13 @@ function updateColorControls(data,color)
             case 'JerkAwareY'
                 data.filterHint.Text = 'Brillo en el nivel gaussiano 3. β regula la atenuación de cambios bruscos.';
             case 'GuidedIQ'
-                data.filterHint.Text = 'Cada canal original de crominancia guía su propio incremento tras el filtro ideal.';
+                data.filterHint.Text = 'Cada canal original de crominancia guía su propio incremento tras el filtrado temporal.';
             case 'GuidedY'
-                data.filterHint.Text = 'La luminancia original guía el incremento de brillo tras el filtro ideal.';
-            case 'IdealY'
-                data.filterHint.Text = 'Filtrado ideal del brillo en la pirámide de la familia seleccionada. Se conserva la crominancia.';
+                data.filterHint.Text = 'La luminancia original guía el incremento de brillo tras el filtrado temporal.';
+            case 'BaseY'
+                data.filterHint.Text = 'Amplifica el brillo y conserva la crominancia.';
             otherwise
-                data.filterHint.Text = 'Filtrado ideal de crominancia I y Q. Se conserva la luminancia original.';
+                data.filterHint.Text = 'Amplifica la crominancia I/Q y conserva la luminancia.';
         end
     else
         guided = data.guidedEnabled.Value;
@@ -1679,18 +1725,17 @@ function updateColorControls(data,color)
     setVisible(data.guidedEpsilon,guided);
 end
 
-function data = addGuidedControls(data, grid)
-    data.filterGrid.ColumnWidth = {120,165,160,'1x'};
-    data.filterHint.Layout.Column = 4;
-    toggle = uicheckbox(data.filterGrid, 'Text','Guided Filter 2D', 'Value',false, ...
+function data = addGuidedControls(data)
+    grid = data.extraGrid;
+    toggle = uicheckbox(grid, 'Text','Guided Filter 2D', 'Value',false, ...
         'FontWeight','bold','FontColor',[0.04 0.28 0.39], ...
         'Tooltip','Filtra el incremento de luminancia usando el cuadro original como guía.');
     toggle.Layout.Row = 1;
-    toggle.Layout.Column = 3;
-    radius = addNumberField(grid,3,2,'Radio GF (px)',4);
+    toggle.Layout.Column = 1;
+    radius = addNumberField(grid,1,3,'Radio GF (px)',4);
     radius.Limits = [1 Inf];
     radius.RoundFractionalValues = 'on';
-    epsilon = addNumberField(grid,3,4,'ε GF',0.01);
+    epsilon = addNumberField(grid,1,5,'ε GF',0.01);
     epsilon.Limits = [0 Inf];
     epsilon.LowerLimitInclusive = 'off';
     toggle.ValueChangedFcn = @(~,~) updateVisibility();

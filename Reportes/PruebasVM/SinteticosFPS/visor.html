@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sintéticos de la encuesta · 30 y 1000 fps</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0d1823;--panel:#142635;--text:#f1f6fc;--muted:#b8c8d5;--line:#304656;--warm:#ffc26c;--cool:#57dfcc}
+body{margin:0;background:var(--base);font:16px/1.45 'Segoe UI',Arial,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+main{max-width:1580px;margin:auto;padding:20px clamp(14px,3vw,50px) 32px}
+header,nav,.tools,.links,.options,.legend,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav,.bar{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}
+h1{margin:0;font-size:clamp(23px,2.1vw,32px);font-weight:650;letter-spacing:-.6px}
+h2{font-size:20px;line-height:1.3;margin:0 0 12px}
+p{color:var(--muted);margin:8px 0 14px;font-size:15px}
+a{color:var(--cool);text-underline-offset:3px;text-decoration-thickness:1px}
+button,.file{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:8px 13px;color:var(--text);font-family:inherit;font-size:15px;font-weight:600;text-decoration:none;line-height:1.4}
+button:hover,.file:hover{border-color:var(--cool)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--cool);background:#193f45;color:#8bf4e3}
+button span{font-weight:400;color:var(--muted);margin-left:6px}
+nav{margin:17px 0}
+.options{gap:7px}
+.alphas button{min-width:49px}
+.alphas strong{font-size:18px;padding-right:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,26%);gap:clamp(16px,2.1vw,34px)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0a121b;border:1px solid var(--line);border-radius:9px}
+#stage{display:flex;flex-direction:column;justify-content:center;background:#09141e;border-radius:9px}
+#stage:fullscreen video{min-height:0;object-fit:contain;flex:1}
+#stage video{cursor:pointer}
+.player{display:flex;align-items:center;gap:8px;padding:7px 8px;flex-shrink:0}
+.player button{padding:4px 10px;font-size:14px}
+#play{width:95px;background:#224452;border-color:#386270}
+#seek{min-width:35px;flex:1;margin:0 4px;accent-color:var(--cool);cursor:pointer}
+#clock,#stamp{font-size:14px;color:var(--muted);white-space:nowrap}
+#code{text-transform:none}
+@media(max-width:690px){.player{gap:4px;flex-wrap:wrap}.player button{padding:4px 7px;font-size:13px}#play{width:84px}#seek{flex:1 0 100%;margin:0;order:-1}#clock{flex:1;font-size:13px;text-align:center}#stamp{font-size:13px}}
+.bar{margin-top:12px}
+.tools button{background:transparent}
+aside{border-left:1px solid var(--line);padding-left:clamp(16px,2.1vw,34px)}
+.kicker{color:var(--cool);font-weight:650;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;margin:1px 0 14px;font-size:15px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600}
+.warm{color:var(--warm)}.cool{color:var(--cool)}
+.annotation{padding:12px 15px;background:var(--panel);border-left:3px solid var(--warm);border-radius:2px 7px 7px 2px;color:var(--text)}
+.guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);margin:21px 0 8px;padding-top:16px}
+.guide p{margin:3px 0 10px}
+.links{gap:18px;font-size:15px}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--muted)}
+#files{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#files a{padding-right:12px}
+#err{color:var(--warm)}
+@media(max-width:1120px){.grid{grid-template-columns:1fr}aside{border:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}aside>div:first-child,.annotation{grid-column:1/-1}.guide{gap:16px}}
+@media(max-width:690px){.guide,aside{display:block}.scenes{display:grid;grid-template-columns:1fr 1fr;width:100%}.scenes button{padding:7px 4px}button span{display:block;font-size:13px;margin:2px 0 0}.links,.tools{gap:12px}.tools button{font-size:14px;padding:7px 9px}.bar>a{font-size:14px}.guide div{margin-bottom:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><p class="kicker">Magnificación de video · Encuesta</p><h1>Sintéticos a 30 y 1000 fps</h1></div>
+<div class="links"><a href="Analisis_1000fps.pdf" class="file">Análisis técnico en PDF</a><a href="../informe.html">Resultados nativos</a></div>
+</header>
+<nav aria-label="Elegir montaje">
+<div class="options scenes" role="group" aria-label="Escena">
+<button data-scene="O01">O01<span>Círculo horizontal</span></button>
+<button data-scene="O02">O02<span>Cuadrado vertical</span></button>
+<button data-scene="O05">O05<span>Círculo rojo</span></button>
+<button data-scene="O06">O06<span>Cuadrado azul</span></button>
+</div>
+<div class="options alphas" role="group" aria-label="Incremento solicitado"><strong>α</strong>
+<button data-alpha="5">5</button><button data-alpha="10">10</button><button data-alpha="20">20</button>
+</div>
+</nav>
+<div class="grid">
+<section aria-label="Reproductor">
+<div id="stage">
+<video preload="auto" playsinline aria-label="Comparación sincronizada de las ocho vistas"></video>
+<div class="player">
+<button id="play">Reproducir</button>
+<button id="prev" title="Cuadro anterior" aria-label="Cuadro anterior">−1</button>
+<button id="next" title="Cuadro siguiente" aria-label="Cuadro siguiente">+1</button>
+<input id="seek" type="range" min="0" max="799" value="0" aria-label="Cuadro de la comparación">
+<span id="clock"></span>
+<button id="expand" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+</div>
+</div>
+<p id="err" hidden>El reproductor no abrió este archivo. Usa el enlace del MP4 para verlo en el equipo.</p>
+<div class="bar">
+<div class="tools"><button id="full">Desde el inicio</button><button id="slow">Cámara lenta desde 10 s</button></div>
+<span id="stamp"></span>
+<a id="link" href="O01_a10.mp4">Abrir MP4</a>
+</div>
+</section>
+<aside aria-live="polite">
+<div><p class="kicker" id="code"></p><h2 id="title"></h2></div>
+<div><strong>Ganancia medida</strong>
+<table><thead><tr><th>Método</th><th class="warm">30 fps</th><th class="cool">1000 fps</th><th>Cambio</th></tr></thead><tbody id="g"></tbody></table></div>
+<div><strong>Ajuste sinusoidal en dB</strong>
+<table><thead><tr><th>Método</th><th>ΔR salida</th><th>D</th></tr></thead><tbody id="r"></tbody></table></div>
+<p class="annotation" id="note"></p>
+</aside>
+</div>
+<div class="guide">
+<div><strong>Dos filas sincronizadas</strong><p>El MP4 se reproduce a 30 fps. Durante 10 s se ve cada cuadro de la fila <span class="warm">de 30 fps</span> y la muestra más próxima de la fila <span class="cool">de 1000 fps</span>. El índice de cada fuente empieza en cero.</p></div>
+<div><strong>Un ciclo a cámara lenta</strong><p>El video vuelve al segundo 5 de las fuentes. Usa −1 y +1 para avanzar o retroceder 1 ms por cuadro. Arriba se mantiene la última muestra disponible. Compara los trazos entre filas. Cada columna tiene su propia escala.</p></div>
+<div><strong>Cómo leer las cifras</strong><p>La ganancia divide la amplitud de salida por la de entrada. ΔR mide el cambio de la relación armónico/residuo al pasar de 30 a 1000 fps. D descuenta el cambio en los originales. Las cifras usan los 10 s de cada fuente.</p></div>
+</div>
+<details><summary>Los 12 MP4 y los datos de análisis</summary><div id="files"></div>
+<div class="links"><a href="Contraste_por_par.csv">Contraste por par</a><a href="../comparacion.csv">36 comparaciones</a><a href="../metricas.csv">72 mediciones</a></div>
+</details>
+</main>
+<script>
+const datos=/*DATOS*/{}, escenas=/*ESCENAS*/{};
+const el=s=>document.querySelector(s), all=s=>document.querySelectorAll(s), v=el('video');
+let escena='O01', alpha='10', actual='';
+const clave=(s,a)=>s+'_a'+String(a).padStart(2,'0');
+const num=(x,signo=false)=>(signo&&x>0?'+':'')+x.toFixed(2).replace('.',',').replace('-','−');
+function nota(){
+  if(escena==='O01')return 'PVM logra la mayor ganancia de movimiento. La entrada de 1000 fps ya tiene una relación armónico/residuo 20,06 dB mayor. Observa cuánto queda en D.';
+  if(escena==='O02')return 'Los tres métodos desplazan más píxeles a 1000 fps. La ganancia baja porque la amplitud del original también aumenta, de 0,173 a 0,196 px.';
+  if(escena==='O05')return alpha==='20'?'A 1000 fps, EVM y Riesz superan 36 dB en el canal rojo. PVM alcanza 30,78 dB. La ganancia de los tres baja al cambiar de tasa.':'Los tres métodos reducen la ganancia a 1000 fps. El original ya mejora 3,92 dB en la relación armónico/residuo.';
+  return alpha==='20'?'En el canal azul, los tres métodos acercan más píxeles a los extremos de nivel. El ajuste empeora frente a α = 10 a ambas tasas.':'El canal azul presenta mayor ganancia a 1000 fps en los tres métodos. Con α = 10 se obtiene el mejor ajuste de los tres valores evaluados a ambas tasas.';
+}
+function reproducir(t){
+  function ir(){v.currentTime=t;v.play().catch(()=>{});}
+  if(v.readyState>=1)ir();else v.onloadedmetadata=ir;
+}
+function mostrar(s,a){
+  const k=clave(s,a);
+  if(k===actual||!datos[k])return;
+  const play=!v.paused, t=v.ended?0:v.currentTime;
+  const inicio=t<10||s===escena?t:10;
+  escena=s;alpha=a;actual=k;
+  all('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===s));
+  all('[data-alpha]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.alpha===a));
+  const color=s==='O05'||s==='O06';
+  el('#code').textContent=s+'  /  α = '+a+'  /  '+(color?'1,2 Hz':'2 Hz');
+  el('#title').textContent=escenas[s];
+  el('#g').innerHTML=datos[k].map(([m,g,h,x])=>'<tr><td>'+m+'</td><td>'+num(g)+'×</td><td>'+num(h)+'×</td><td>'+num(x,true)+' %</td></tr>').join('');
+  el('#r').innerHTML=datos[k].map(([m,g,h,x,r,d])=>'<tr><td>'+m+'</td><td>'+num(r,true)+'</td><td>'+num(d,true)+'</td></tr>').join('');
+  el('#note').textContent=nota();
+  el('#link').href=k+'.mp4';el('#link').textContent='Abrir '+k+'.mp4';
+  el('#err').hidden=true;
+  el('#seek').max=color?1133:799;
+  v.onloadedmetadata=()=>{if(inicio>0)v.currentTime=inicio;actualizar();if(play)v.play().catch(()=>{});};
+  v.src=k+'.mp4';v.load();
+}
+const seek=el('#seek');
+function cuadro(){return Math.min(+seek.max,Math.floor(30*v.currentTime+.0001));}
+function actualizar(){
+  const k=cuadro(), seg=(t)=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  seek.value=k;
+  el('#clock').textContent=seg(k/30)+' / '+seg((+seek.max+1)/30);
+  const ms=k<300?Math.round(1000*k/30):5000+k-300;
+  el('#stamp').textContent='Fuente de 1000 fps · '+(ms/1000).toFixed(3).replace('.',',')+' s';
+}
+function mover(k){
+  if(!v.readyState)return;
+  v.pause();
+  v.currentTime=(Math.min(+seek.max,Math.max(0,k))+.5)/30;
+  actualizar();
+}
+function alternar(){if(v.paused)v.play().catch(()=>{});else v.pause();}
+v.ontimeupdate=v.onseeked=actualizar;
+v.onplay=()=>el('#play').textContent='Pausar';
+v.onpause=v.onended=()=>{el('#play').textContent='Reproducir';actualizar();};
+el('#play').onclick=v.onclick=alternar;
+el('#prev').onclick=()=>mover(cuadro()-1);
+el('#next').onclick=()=>mover(cuadro()+1);
+seek.oninput=()=>mover(+seek.value);
+el('#expand').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(el('#stage').requestFullscreen)el('#stage').requestFullscreen();
+  else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+};
+v.onerror=()=>el('#err').hidden=false;
+el('#full').onclick=()=>reproducir(0);
+el('#slow').onclick=()=>reproducir(10);
+all('[data-scene]').forEach(b=>b.onclick=()=>mostrar(b.dataset.scene,alpha));
+all('[data-alpha]').forEach(b=>b.onclick=()=>mostrar(escena,b.dataset.alpha));
+el('#files').innerHTML=Object.keys(escenas).map(s=>'<p><strong>'+s+'</strong>　'+[5,10,20].map(a=>'<a href="'+clave(s,a)+'.mp4">α = '+a+'</a>').join('')+'</p>').join('');
+mostrar(escena,alpha);
+</script>
+</body>
+</html>

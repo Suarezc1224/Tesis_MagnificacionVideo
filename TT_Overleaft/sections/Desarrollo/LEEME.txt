@@ -1,4 +1,4 @@
-BORRADORES INTEGRADOS EN LA TESIS
+ESTÍMULOS SINTÉTICOS INTEGRADOS EN LA TESIS
 
 Desarrollo: sections/04_Desarrollo.tex incluye Desarrollo/borrador_desarrollo.tex.
 Metodología: sections/03_Capitulo3_Metodologia.tex incluye
@@ -7,21 +7,22 @@ Metodologia/borrador_metodologia.tex y conserva la evaluación subjetiva.
 Compilar TT_Overleaft/main.tex para resolver las referencias a las ecuaciones
 del marco teórico y la bibliografía. Los fragmentos no son documentos autónomos.
 
-Las ecuaciones generales se consultan mediante ref y eqref; las ecuaciones
-nuevas definen el generador del ensayo, la regla concreta de ganancias del
-código y los estimadores experimentales. No se vuelven a derivar las pirámides,
-la expansión de Taylor o la representación monogénica.
+Escenas activas O01, O02, O05 y O06 de círculo y cuadrado. Consultar desde
+la raíz Data/resultados/EncuentaFinal/Sinteticos_AB/Protocolo.txt y
+Etapas/PROTOCOLO.md dentro de esa carpeta. Control_MP4.csv documenta los
+16 videos de 300 cuadros. Etapas/control_breve.csv corresponde a una
+comprobación independiente con AVI de dos ciclos en AlgorritmoVM.
+Las figuras modelo_espacial.png y etapas_o01.png, etapas_o02.png,
+etapas_o05.png y etapas_o06.png describen la comparación con los MP4.
+Los seis paneles internas_* de figures/desarrollo muestran los cálculos de
+las pruebas breves antes de codificar. Consultar Etapas/Internas/PROTOCOLO.md
+para localizar las matrices, la escala de los mapas y su verificación.
+Cada mapa interno se acompaña de una figura vectorial senales_* de la misma
+carpeta. Las doce series que se trazaron y sus controles se describen en
+Etapas/Internas/Temporales/PROTOCOLO.md dentro de Sinteticos_AB.
 
-La evidencia canónica permanece en Desarrollo/datos y Desarrollo/figuras,
-en la raíz del repositorio. Para que el proyecto LaTeX sea autosuficiente,
-se conservan copias de dos CSV y seis figuras PDF dentro de TT_Overleaft.
-datos/procedencia_evidencia.json registra sus rutas de origen y huellas SHA256.
+ANTECEDENTE HISTÓRICO FUERA DEL CAPÍTULO ACTIVO
 
-Para adoptar una nueva versión documentada de las mediciones, desde la raíz:
-  python TT_Overleaft/sections/Desarrollo/actualizar_evidencia.py
-El script verifica 33 mediciones, genera las tablas y copia las evidencias;
-no regenera videos ni ejecuta algoritmos de magnificación.
-
-Los resultados integrados son sintéticos. El protocolo para videos reales
-es una etapa planificada y requiere parametrizar los scripts de medición;
-no se han inventado registros, parámetros de cámara ni resultados reales.
+Los archivos de datos, las tablas auxiliares y actualizar_evidencia.py
+corresponden al ensayo anterior de 33 registros conservado en Desarrollo.
+No utilizar ese script para actualizar las figuras de los cuatro estímulos.

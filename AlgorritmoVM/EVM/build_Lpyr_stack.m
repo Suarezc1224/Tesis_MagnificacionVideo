@@ -16,13 +16,16 @@
 % License: Please refer to the LICENCE file
 % Date: June 2012
 %
-function [Lpyr_stack, pind] = build_Lpyr_stack(vidFile, startIndex, endIndex, progressFcn)
+function [Lpyr_stack, pind, activos] = build_Lpyr_stack(vidFile, startIndex, endIndex, progressFcn, etapa, bytes)
+    if nargin<6, bytes=Inf; end
+    if nargin < 5, etapa = @(~) []; end
 
     if nargin < 4
         progressFcn = [];
     end
 
     % Read video
+    etapa('Lectura');
     vid = VideoReader(vidFile);
     % Extract video info
     vidHeight = vid.Height;
@@ -37,15 +40,27 @@ function [Lpyr_stack, pind] = build_Lpyr_stack(vidFile, startIndex, endIndex, pr
     rgbframe = im2double(rgbframe);
     frame = rgb2ntsc(rgbframe);
 
+    etapa('Descomposicion');
     [pyr,pind] = buildLpyr(frame(:,:,1),'auto');
 
-    % pre-allocate pyr stack
-    Lpyr_stack = zeros(size(pyr,1),3,endIndex - startIndex +1);
-    Lpyr_stack(:,1,1) = pyr;
-
-    [Lpyr_stack(:,2,1), ~] = buildLpyr(frame(:,:,2),'auto');
-    [Lpyr_stack(:,3,1), ~] = buildLpyr(frame(:,:,3),'auto');
     nFrames = endIndex - startIndex + 1;
+    activos=[];
+    if isfinite(bytes)
+        % El ideal anula el primer y último nivel antes de reconstruir.
+        activos=prod(pind(1,:))+1:size(pyr,1)-prod(pind(end,:));
+        Lpyr_stack=vmPilaRGB([numel(activos) 3],'double',false,bytes);
+    else
+        Lpyr_stack=zeros(size(pyr,1),3,nFrames);
+    end
+    plano=zeros(size(pyr,1),3);
+    plano(:,1)=pyr;
+    for c=2:3, plano(:,c)=buildLpyr(frame(:,:,c),'auto'); end
+    if isfinite(bytes)
+        Lpyr_stack.guardar(1,plano(activos,:));
+    else
+        Lpyr_stack(:,:,1)=plano;
+    end
+    etapa('Otros');
     if ~isempty(progressFcn)
         progressFcn(1/nFrames, 'Construyendo piramides espaciales');
     end
@@ -53,15 +68,21 @@ function [Lpyr_stack, pind] = build_Lpyr_stack(vidFile, startIndex, endIndex, pr
     k = 1;
     for i=startIndex+1:endIndex
             k = k+1;
+            etapa('Lectura');
             temp.cdata = read(vid, i);
             [rgbframe,~] = frame2im(temp);
 
             rgbframe = im2double(rgbframe);
             frame = rgb2ntsc(rgbframe);
 
-            [Lpyr_stack(:,1,k),~] = buildLpyr(frame(:,:,1),'auto');
-            [Lpyr_stack(:,2,k),~] = buildLpyr(frame(:,:,2),'auto');
-            [Lpyr_stack(:,3,k),~] = buildLpyr(frame(:,:,3),'auto');
+            etapa('Descomposicion');
+            for c=1:3, plano(:,c)=buildLpyr(frame(:,:,c),'auto'); end
+            if isfinite(bytes)
+                Lpyr_stack.guardar(k,plano(activos,:));
+            else
+                Lpyr_stack(:,:,k)=plano;
+            end
+            etapa('Otros');
             if ~isempty(progressFcn)
                 progressFcn(k/nFrames, 'Construyendo piramides espaciales');
             end

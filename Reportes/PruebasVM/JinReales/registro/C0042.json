@@ -1,0 +1,61 @@
+{
+  "nombre": "C0042",
+  "fuente": "Data\\Sin_identificar\\Grabaciones\\Originales_camara\\C0042.MP4",
+  "fs": 1000,
+  "alpha": 2,
+  "n": 408,
+  "banda": [
+    93.125,
+    106.875
+  ],
+  "recorte": [
+    1545,
+    537,
+    224,
+    384
+  ],
+  "objeto": [
+    1568,
+    557,
+    107,
+    91,
+    1
+  ],
+  "control": [
+    1688,
+    827,
+    59,
+    69,
+    1
+  ],
+  "fondo": [
+    1672,
+    779,
+    41,
+    36
+  ],
+  "jin": {
+    "method": "Jin2025-adapted",
+    "doi": "10.1109/CVPR52734.2025.00200",
+    "temporal": true,
+    "radius": 2,
+    "timeBoundary": "available",
+    "colorSpace": "YCbCr-full-255",
+    "alignment": "Farneback",
+    "scale": 0.25,
+    "tile": 8,
+    "stride": 4,
+    "sigmaYCbCr": [
+      1,
+      1,
+      1
+    ],
+    "noise": "MAD-HH-first-frame",
+    "levels": 3,
+    "spatialSigma": 1,
+    "rangeFactor": 1.5,
+    "cutFloor": 24,
+    "cutFactor": 4
+  },
+  "matlab": "24.1.0.2537033 (R2024a)"
+}

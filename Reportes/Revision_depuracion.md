@@ -1,5 +1,7 @@
 # Revisión de la carpeta de tesis · 14 de diciembre de 2026
 
+Para `Data/`, consultar la [revisión posterior a la centralización](Revision_depuracion_Data.md). Las rutas y tamaños de Data que figuran a continuación son históricos.
+
 **Recomiendo limitar la primera limpieza al grupo A.** Son 1.279 archivos que suman 37,06 MiB y 30 carpetas de trabajo vacías. Se conservan todos los directorios principales. El grupo B permite recuperar otros 37,93 MiB si se decide prescindir de revisiones y auxiliares. Ninguna eliminación está autorizada ni se ha ejecutado.
 
 El inventario previo a este informe abarcó 72.284 archivos en 1.108 subdirectorios, incluidos los ocultos e ignorados, con 32,55 GiB de tamaño lógico. Se excluyeron los tres directorios internos `.git`. La enumeración terminó sin errores. Los tamaños son lógicos y el espacio liberado en disco o en OneDrive puede variar.

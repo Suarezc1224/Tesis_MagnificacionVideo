@@ -27,24 +27,3 @@ gd = [-0.109604 -0.276691 0.000000 0.276691 0.109604]';
 
 dx = corrDn(corrDn(im, gp, edges), gd', edges);
 dy = corrDn(corrDn(im, gd, edges), gp', edges);
-
-return 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%% TEST:
-
-%%Make a ramp with random slope and direction 
-dir = 2*pi*rand - pi;
-slope = 10*rand;
-
-sz = 32
-im = mkRamp(sz, dir, slope);
-[dx,dy] = imGradient(im);
-showIm(dx + sqrt(-1)*dy);
-
-ctr = (sz*sz/2)+sz/2;
-slopeEst = sqrt(dx(ctr).^2 + dy(ctr).^2);
-dirEst = atan2(dy(ctr), dx(ctr));
-
-[slope, slopeEst]
-[dir, dirEst]

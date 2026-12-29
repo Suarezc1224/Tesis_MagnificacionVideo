@@ -124,24 +124,24 @@ else
 end
 
 	
-%% Add  in reconstructed bands from this level:
+%% The local upConv returns the accumulated image by value.
 if any(levs == 1)
   if (res_sz(1) == 1)
-    upConv(pyrBand(pyr,ind,1), hfilt', edges, [1 2], [1 2], res_sz, res);
+    res = upConv(pyrBand(pyr,ind,1), hfilt', edges, [1 2], [1 2], res_sz, res);
   elseif (res_sz(2) == 1)
-    upConv(pyrBand(pyr,ind,1), hfilt, edges, [2 1], [2 1], res_sz, res);
+    res = upConv(pyrBand(pyr,ind,1), hfilt, edges, [2 1], [2 1], res_sz, res);
   else
     if any(bands == 1) % horizontal
       ires = upConv(pyrBand(pyr,ind,1),filt',edges,[1 2],[1 stag],hres_sz);
-      upConv(ires,hfilt,edges,[2 1],[2 1],res_sz,res);  %destructively modify res
+      res = upConv(ires,hfilt,edges,[2 1],[2 1],res_sz,res);
     end
     if any(bands == 2) % vertical
       ires = upConv(pyrBand(pyr,ind,2),hfilt',edges,[1 2],[1 2],lres_sz);
-      upConv(ires,filt,edges,[2 1],[stag 1],res_sz,res);  %destructively modify res
+      res = upConv(ires,filt,edges,[2 1],[stag 1],res_sz,res);
     end
     if any(bands == 3) % diagonal
       ires =  upConv(pyrBand(pyr,ind,3),hfilt',edges,[1 2],[1 2],hres_sz);
-      upConv(ires,hfilt,edges,[2 1],[2 1],res_sz,res);  %destructively modify res
+      res = upConv(ires,hfilt,edges,[2 1],[2 1],res_sz,res);
     end
   end
 end

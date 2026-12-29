@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Efecto de los fps con originales sin pérdidas</title>
+<style>
+:root{--navy:#102c3e;--muted:#455e6e;--teal:#006d62;--line:#d6e1e7;--ice:#eff5f8;--gold:#9e5016}
+*{box-sizing:border-box}
+body{margin:0;background:#e8f0f3;color:var(--navy);font:16px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:22px}
+nav,.rub,footer,#selector,#links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{padding:0 8px 18px}nav a,#links a,select{background:white;border-radius:7px;padding:8px 12px;border:1px solid #aac2cb;font:inherit;font-weight:600;color:var(--navy);text-decoration:none}
+nav a:first-child{background:var(--navy);color:white;border-color:var(--navy)}
+a{color:var(--teal);text-underline-offset:3px}
+.page,.interactive{padding:clamp(17px,4vw,44px);margin-bottom:22px;background:white;border-radius:14px}
+.rub,footer{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px;letter-spacing:.55px}
+footer{font-size:12px;border-top:1px solid var(--line);border-bottom:0;padding-top:15px;margin-top:24px;padding-bottom:0}
+b{color:var(--teal)}
+h1,h2{line-height:1.2;letter-spacing:-.025em}
+h1{font-size:clamp(28px,3.3vw,42px);margin:22px 0 14px}
+h2{font-size:23px;margin:28px 0 14px}
+h2 small{float:right;font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0;margin:7px 0}
+p{margin:11px 0}
+.lead{font-size:18px;max-width:88ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 12px}
+.cards div,.callout,.formula{background:var(--ice);padding:16px 20px;border-radius:8px}
+.cards div:first-child,.callout{background:#e1f5ef}
+.cards div:first-child strong{color:var(--teal)}
+.cards span{display:block;font-size:14px}
+.cards strong{font-size:30px;letter-spacing:-1px}
+.callout,.formula{margin:19px 0}
+.callout p{margin:4px 0 0}
+.note, #leyenda{color:var(--muted);font-size:14px}
+.wrap{clear:both;overflow-x:auto}
+table{border-collapse:collapse;text-align:right;width:100%;font-size:15px;white-space:nowrap}
+th,td{padding:8px 9px}
+th{background:var(--navy);color:white;font-weight:600}
+td{border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+tbody tr:nth-child(odd){background:var(--ice)}
+.pares tbody tr:nth-child(n+4):nth-child(-n+6){background:var(--ice)}
+.pares tbody tr:nth-child(-n+3),.pares tbody tr:nth-child(n+7){background:white}
+.pares td:nth-child(5){background:#e1f5ef}
+.interactive{scroll-margin-top:14px}
+.interactive h2{margin-top:0}
+#selector,#links{justify-content:flex-start;font-size:15px;margin:14px 0}
+#links a{padding:5px 10px;background:var(--ice)}
+#links b{margin-right:auto}
+#selector label{font-weight:600}
+#selector select{margin-left:8px}
+#leyenda{font-size:15px}
+svg{width:100%;height:auto;display:block}
+#traza{overflow:auto}
+svg text{font-family:"Segoe UI",Arial,sans-serif;font-size:14px;fill:var(--muted)}
+@media(max-width:720px){main{padding:8px}.cards{grid-template-columns:1fr;gap:6px}.cards div{display:flex;align-items:center;gap:12px;padding:10px}.cards strong{font-size:20px}h2 small{float:none;display:block}nav{padding:8px 0 12px}nav a{font-size:13px;padding:6px 8px}svg{min-width:665px}.rub,footer{font-size:10px}td,th{font-size:13px;padding:6px}}
+@page{size:A4;margin:13mm 14mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font:10.3pt/1.37 "Segoe UI",Arial,sans-serif}
+nav,.interactive{display:none}main{max-width:none;padding:0}
+.page{position:relative;padding:0;margin:0;border-radius:0;min-height:267mm;break-after:page}
+.page:last-child{break-after:auto}
+.rub{font-size:8.5pt;padding-bottom:9pt}
+footer{position:absolute;bottom:0;left:0;right:0;font-size:8pt;padding-top:8pt;letter-spacing:0}
+h1{font-size:22pt;margin:15pt 0 9pt}
+h2{font-size:14pt;margin:14pt 0 8pt}
+h2 small{font-size:9pt;margin:4pt 0}
+p{margin:7pt 0}
+.lead{font-size:11.7pt}.cards{margin:11pt 0 8pt;gap:6pt}
+.cards div,.callout,.formula{padding:9pt 10pt}
+.cards strong{font-size:19pt}.cards span{font-size:9pt}
+.callout,.formula{margin:10pt 0}
+.note{font-size:9pt}
+.wrap{overflow:visible}table{font-size:9.1pt}td,th{padding:5.2pt 4pt}
+.pares td,.pares th{padding:3.6pt 3.6pt}
+.page:first-of-type td,.page:first-of-type th{padding:3.7pt}
+.page:first-of-type h2{margin:10pt 0 6pt}
+.page:first-of-type .note,.page:last-child .note{font-size:8.7pt}
+.page:last-child p{margin:5.5pt 0}
+a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#explorar">Comparar señales</a><a href="Informe_control_fps.pdf">Informe PDF</a><a href="efecto_fps.csv">36 pares · CSV</a><a href="metricas.csv">72 AVI · CSV</a><a href="../SinteticosFPS/informe.html">Corrida anterior</a></nav>
+<!--RES-->
+</main>
+<script>
+const datos=/*DETALLE*/[];
+const q=s=>document.querySelector(s), n=(x,d=3)=>x.toFixed(d).replace('.',',').replace('-','−');
+const opciones={escena:'Escena',metodo:'Método',alpha:'α'};
+for(const [k,t] of Object.entries(opciones)){
+  const lb=document.createElement('label');lb.textContent=t;
+  const sel=document.createElement('select');sel.id=k;
+  for(const x of new Set(datos.map(item=>item.fila[k])))sel.add(new Option(String(x).replaceAll('_',' '),x));
+  sel.onchange=mostrar;lb.append(sel);q('#selector').append(lb);
+}
+q('#alpha').value=10;
+function mostrar(){
+ const {fila:f,muestras:[a,b],archivos:avi}=datos.find(item=>Object.keys(opciones).every(k=>String(item.fila[k])===q('#'+k).value));
+ const unidad=f.unidad, dif=b.map((x,i)=>x-a[i]);
+ q('#links').innerHTML='<b>Ganancia &nbsp; '+n(f.G_RGB8_30)+'× a 30 fps &nbsp; / &nbsp; '+n(f.G_RGB8_1000)+'× a 1000 fps</b><a href="../../'+avi[0]+'">AVI de 30 fps</a><a href="../../'+avi[1]+'">AVI de 1000 fps</a>';
+ const left=91,w=836,x=i=>left+w*i/99;
+ function plot(series,top,h,low,high,dec){
+    const y=v=>top+h*(high-v)/(high-low);
+    let g='';
+    for(let i=0;i<100;i+=10)g+='<path d="M'+x(i)+' '+top+'v'+h+'" stroke="#e1e8ee"/>';
+    for(const value of [low,(low+high)/2,high])g+='<text x="80" y="'+(y(value)+5)+'" text-anchor="end">'+n(value,dec)+'</text><path d="M'+left+' '+y(value)+'h'+w+'" stroke="#c8d9df"/>';
+    for(const [arr,col,dash] of series){
+       g+='<polyline fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="'+dash+'" points="'+arr.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+       g+=arr.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="2.2" fill="'+col+'"><title>'+n(i/10,1)+' s · '+n(v,5)+' '+unidad+'</title></circle>').join('');
+    }
+    return g;
+ }
+ const hi=Math.max(...a,...b),lo=Math.min(...a,...b),lim=Math.max(...dif.map(Math.abs),.0001)*1.1,pad=(hi-lo)*.06;
+ const trazo=plot([[b,'#007569','none'],[a,'#b05b12','5 4']],45,170,lo-pad,hi+pad,unitDec())+plot([[dif,'#3e5990','none']],278,95,-lim,lim,lim<.01?5:3);
+ function unitDec(){return unidad==='px'?3:1}
+ let eje='';
+ for(let i=0;i<100;i+=10)eje+='<text x="'+x(i)+'" y="396" text-anchor="middle">'+(i/10)+' s</text>';
+ q('#grafico').innerHTML='<div id="traza"><svg role="img" aria-label="Señales en 100 instantes comunes y diferencia de las dos tasas" viewBox="0 0 952 412"><text x="8" y="21" font-weight="600">'+f.senal+' ('+unidad+')</text><text style="fill:#007569" x="650" y="21">━━ 1000 fps</text><text style="fill:#a75818" x="816" y="21">┄┄ 30 fps</text><text x="8" y="253" font-weight="600">Diferencia ('+unidad+')</text>'+trazo+eje+'</svg></div>';
+ q('#leyenda').textContent='Cambio de ganancia en el registro completo de '+n(f.cambio_RGB8_pct)+' %. En instantes comunes, el cambio fue de '+n(f.cambio_comun_pct)+' % y la diferencia RMS de las señales fue de '+n(f.rms_comun_RGB8,5)+' '+unidad+'.';
+}
+mostrar();
+</script>
+</body>
+</html>

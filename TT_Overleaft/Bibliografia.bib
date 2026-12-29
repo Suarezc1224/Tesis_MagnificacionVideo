@@ -124,7 +124,7 @@
   year      = {2018},
   publisher = {Springer},
   doi       = {10.1007/978-981-10-7898-9_10},
-  abstract  = {Emplea filtros espaciales conscientes de bordes durante la descomposición espacial para preservar bordes nítidos y evitar artefactos de halo alrededor de las regiones magnificadas.}
+  abstract  = {Aplica un filtro laplaciano local rápido antes de la magnificación euleriana para reducir el ruido y los artefactos en el video de salida.}
 }
 
 % Método: Euleriano (Selección Automática de ROI)
@@ -354,6 +354,7 @@
   booktitle = {European Conference on Computer Vision (ECCV)},
   pages     = {467--482},
   year      = {2016},
+  doi       = {10.1007/978-3-319-46484-8_28},
   abstract  = {Incorpora información del canal de profundidad en los algoritmos de magnificación para ampliar movimientos previniendo artefactos de oclusión en diferentes capas de profundidad.}
 }
 
@@ -705,4 +706,106 @@
  year = {2004},
  doi = {10.1109/TIP.2004.823819},
  url = {https://www.cns.nyu.edu/pub/lcv/farid03-reprint.pdf}
+}
+
+% Complementos de magnificación. Alcance y etapa en AlgorritmoVM/COMPLEMENTOS.md.
+@article{valente2022quantification,
+  author  = {Valente, Nicholas A. and do Cabo, Celso T. and Mao, Zhu and Niezrecki, Christopher},
+  title   = {Quantification of phase-based magnified motion using image enhancement and optical flow techniques},
+  journal = {Measurement},
+  volume  = {189},
+  pages   = {110508},
+  year    = {2022},
+  doi     = {10.1016/j.measurement.2021.110508}
+}
+
+@inproceedings{jin2025classic,
+  author    = {Jin, Xin and Niklaus, Simon and Zhang, Zhoutong and Xia, Zhihao and Guo, Chunle and Yang, Yuting and Chen, Jiawen and Li, Chongyi},
+  title     = {Classic Video Denoising in a Machine Learning World: Robust, Fast, and Controllable},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2025},
+  pages     = {2084--2093},
+  doi       = {10.1109/CVPR52734.2025.00200}
+}
+
+@inproceedings{dewil2021self,
+  author    = {Dewil, Val{\'e}ry and Anger, J{\'e}r{\'e}my and Davy, Axel and Ehret, Thibaud and Facciolo, Gabriele and Arias, Pablo},
+  title     = {Self-Supervised Training for Blind Multi-Frame Video Denoising},
+  booktitle = {Proceedings of the IEEE Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2021},
+  pages     = {2723--2733},
+  doi       = {10.1109/WACV48630.2021.00277}
+}
+
+@article{hasinoff2016burst,
+  author  = {Hasinoff, Samuel W. and Sharlet, Dillon and Geiss, Ryan and Adams, Andrew and Barron, Jonathan T. and Kainz, Florian and Chen, Jiawen and Levoy, Marc},
+  title   = {Burst Photography for High Dynamic Range and Low-Light Imaging on Mobile Cameras},
+  journal = {ACM Transactions on Graphics},
+  volume  = {35},
+  number  = {6},
+  year    = {2016},
+  doi     = {10.1145/2980179.2980254}
+}
+
+@article{rabie2004adaptive,
+  author  = {Rabie, Tamer},
+  title   = {Adaptive hybrid mean and median filtering of high-{ISO} long-exposure sensor noise for digital photography},
+  journal = {Journal of Electronic Imaging},
+  volume  = {13},
+  number  = {2},
+  pages   = {264--277},
+  year    = {2004},
+  doi     = {10.1117/1.1668279}
+}
+
+@article{shahadi2020denoising,
+  author  = {Shahadi, Haider Ismael and Al-allaq, Zaid Jabbar and Albattat, Hayder Jawad},
+  title   = {Efficient denoising approach based {Eulerian} video magnification for colour and motion variations},
+  journal = {International Journal of Electrical and Computer Engineering},
+  volume  = {10},
+  number  = {5},
+  pages   = {4701--4711},
+  year    = {2020},
+  doi     = {10.11591/ijece.v10i5.pp4701-4711}
+}
+
+@article{shahadi2023performance,
+  author  = {Shahadi, Haider Ismael and Al-allaq, Zaid Jabbar and Albattat, Hayder Jawad and Farhan, Hameed Rasool},
+  title   = {Performance enhancement of {Eulerian} video magnification},
+  journal = {International Journal of Computing and Digital Systems},
+  volume  = {13},
+  number  = {1},
+  pages   = {399--414},
+  year    = {2023},
+  doi     = {10.12785/ijcds/130133}
+}
+
+@misc{miraglia2025camelot,
+  author       = {Miraglia, Gaetano and Civera, Marco and Dragonetti, Pierpaolo},
+  title        = {{CAMELOT} benchmark for Structural Health Monitoring},
+  howpublished = {Zenodo, conjunto de datos, versi{\'o}n 2},
+  year         = {2025},
+  doi          = {10.5281/zenodo.15119038},
+  url          = {https://doi.org/10.5281/zenodo.15119038}
+}
+
+@article{bobbia2019skin,
+  author  = {Bobbia, Serge and Macwan, Richard and Benezeth, Yannick and Mansouri, Alamin and Dubois, Julien},
+  title   = {Unsupervised skin tissue segmentation for remote photoplethysmography},
+  journal = {Pattern Recognition Letters},
+  volume  = {124},
+  pages   = {82--90},
+  year    = {2019},
+  doi     = {10.1016/j.patrec.2017.10.017},
+  url     = {https://doi.org/10.1016/j.patrec.2017.10.017}
+}
+
+@article{yang2024vessels,
+  author  = {Yang, Yuanzhao and Jiang, Qi},
+  title   = {Magnification and localization of vessels in robotic surgical videos based on accuracy high-order phase-based video magnification},
+  journal = {Biomedical Signal Processing and Control},
+  volume  = {96},
+  pages   = {106575},
+  year    = {2024},
+  doi     = {10.1016/j.bspc.2024.106575}
 }

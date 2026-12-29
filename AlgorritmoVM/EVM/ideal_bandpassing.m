@@ -19,17 +19,21 @@ function filtered = ideal_bandpassing(input, dim, wl, wh, samplingRate)
         error('Exceed maximum dimension');
     end
 
-    input_shifted = shiftdim(input,dim-1);
+    % Keep the permutation even when a single channel becomes a trailing
+    % singleton dimension and MATLAB omits it from size(input_shifted).
+    order = [dim:ndims(input), 1:dim-1];
+    input_shifted = permute(input,order);
     Dimensions = size(input_shifted);
     
     n = Dimensions(1);
-    dn = size(Dimensions,2);
     
     
-    Freq = 1:n;
-    Freq = (Freq-1)/n*samplingRate;
-    Freq = min(Freq, samplingRate-Freq); % conjugate-symmetric two-sided mask
-    mask = Freq >= wl & Freq <= wh;
+    % Use the same integer bin for each conjugate pair. Allow roundoff
+    % in the two inclusive cutoffs without rounding to the nearest bin.
+    bins = min(0:n-1, n:-1:1);
+    limits = double([wl wh])*n/double(samplingRate);
+    tol = 8*eps(max(1,abs(limits)));
+    mask = bins >= ceil(limits(1)-tol(1)) & bins <= floor(limits(2)+tol(2));
     
     Dimensions(1) = 1;
     mask = mask(:);
@@ -42,6 +46,6 @@ function filtered = ideal_bandpassing(input, dim, wl, wh, samplingRate)
     
     filtered = real(ifft(F,[],1));
     
-    filtered = shiftdim(filtered,dn-(dim-1));
+    filtered = ipermute(filtered,order);
     
 end

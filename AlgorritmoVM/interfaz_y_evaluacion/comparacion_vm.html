@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlgorritmoVM · Comparar métodos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#183249;font:15px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e47;color:white}main,.top{max-width:1500px;padding:16px 3%;margin:auto}
+.top,.line,.tools,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top,.line{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:20px}h1 span{font-weight:400;color:#a9cddf;margin-left:12px}h2{font-size:17px}
+a,select,button{font:inherit;font-weight:600;border:1px solid #c4d3dd;background:white;color:#153950;border-radius:7px;padding:7px 11px;max-width:100%;text-decoration:none}
+button,select{cursor:pointer}a:hover,button:hover{background:#e8f4f5}.top a{background:#146c64;border-color:#43a89d;color:white}.top a:hover{background:#11534f}
+.sub,.foot,small{color:#49647a;font-size:13px}.sub{margin:4px 0 12px}small{display:block}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:16px;align-items:stretch}section{min-width:0;padding:16px;border:1px solid #d6e1e9;background:white;border-radius:13px}
+.player{display:flex;flex-direction:column;align-items:stretch;justify-content:center;background:#0d1e30;padding:6px;overflow:hidden}
+video{display:block;width:100%;height:clamp(365px,56vh,675px);object-fit:contain}
+.controls{justify-content:space-between;gap:6px;margin-bottom:7px}.controls select{font-size:13px;padding:6px 8px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}td,th{padding:5px 7px;white-space:nowrap}tr{border-bottom:1px solid #e7edf2}
+th{font-weight:600;color:#446077}td:first-child,th:first-child{text-align:left;padding-left:2px}tbody tr:last-child{border:0}
+.plot{width:30%;position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#b9cbd7 50%,transparent calc(50% + .5px))}
+.plot i{display:block;height:10px;border-radius:2px;position:absolute;top:calc(50% - 5px)}
+.positive{color:#aa3912}.negative{color:#047260}.peak{background:#fff5e9;font-weight:600}
+#note{margin-top:10px;font-size:14px;line-height:1.45;padding:10px 12px;border-left:4px solid #138276;background:#eef8f8}
+#resources,#profile{margin-top:16px}.scroll{overflow:auto}#cost td{padding-top:8px;padding-bottom:8px}
+#profile table{table-layout:fixed;min-width:600px}#profile th:first-child{width:144px}
+#profile td{padding-block:6px}#profile td:nth-child(n+2){padding-left:14px}
+#profile .bar{display:inline-block;vertical-align:middle;width:calc(100% - 91px);margin-right:8px;background:#f2f5f8;border-radius:2px}
+#profile .bar i{display:block;height:9px;border-radius:2px}#profile .value{display:inline-block;width:80px}
+#profile .missing{color:#607589}#profile .line{gap:8px}#profile .tools{gap:8px}
+#stageInfo,#sensor{margin-top:9px}
+#cost .metric{min-width:102px;font-weight:700}.progress{display:block;margin-top:4px;background:#edf2f5;height:5px;border-radius:3px}.progress i{display:block;height:100%;border-radius:3px}
+.foot{margin-top:12px}#scene{min-width:235px}.tools{max-width:100%}
+@media(max-width:950px){.grid{grid-template-columns:1fr}video{height:min(85vw,65vh)}.top{gap:9px}h1{font-size:18px}.tools{gap:6px}section{padding:12px}}
+@media(max-width:560px){.top,.tools{justify-content:center}h1 span{margin-left:5px}header select,#scene{font-size:14px;min-width:0;flex:1}.top a{font-size:13px}main{padding:12px 2.5%}td,th{font-size:12px;padding:5px 3px}.plot{width:21%}h2{font-size:16px}#note{font-size:13px}.controls select{max-width:55%}.sub{font-size:12px}}
+.selector{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:6px}
+.selector button{font-size:13px;color:#c3d6e7;border-color:#36536a;background:transparent;padding:5px 10px}
+.selector button[aria-pressed=true]{background:#e7f6f3;color:#103b4b;border-color:#d6e5ed}
+#panel,#video{width:100%;height:clamp(365px,50vh,610px);object-fit:contain}
+#transport{display:flex;gap:10px;padding:6px;align-items:center;color:#fff;font-size:13px}
+#transport input{flex:1;min-width:38px;accent-color:#55c9ba}
+#transport button{font-size:13px;width:100px}#transport span{min-width:60px}
+#downloads{display:grid;gap:9px;margin:14px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#downloads div{background:#fff;border:1px solid #d6e1e9;border-radius:8px;padding:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#downloads b{margin-right:auto}#downloads a{font-size:13px;padding:5px 8px}
+#capture{font-size:14px;margin:6px 0;color:#693e13}
+@media(max-width:780px){#downloads{grid-template-columns:1fr}#panel,#video{height:min(84vw,56vh)}}
+[hidden]{display:none!important}
+</style>
+<header><div class="top">
+<h1>AlgorritmoVM <span>Comparar métodos</span></h1>
+<div class="tools"><button id="prev" aria-label="Escena anterior">‹</button>
+<select id="scene" aria-label="Video"></select><button id="next" aria-label="Escena siguiente">›</button></div>
+<div class="tools"><a href="Comparacion_VM.csv" download>CSV consolidado</a>
+<a hidden id="excel" href="Resultados_Evaluacion/Rendimiento_por_ejecucion_v2.xlsx" download>Excel general</a></div></div></header>
+<main>
+<div class="line"><h2 id="name"></h2><div class="tools">
+<a id="csvEVM" download>CSV EVM</a><a id="csvPVM" download>CSV PVM</a>
+<a id="csvRiesz" download>CSV Riesz</a><a id="mp4" download>Guardar MP4</a></div></div>
+<p class="sub" id="meta"></p>
+<div class="grid">
+<section class="player">
+<div class="selector" id="selector" hidden>
+<button aria-pressed="true">Comparar</button><button>Original</button><button>EVM</button><button>PVM</button><button>Riesz</button></div>
+<video id="video" controls playsinline loop preload="auto" aria-label="Original y tres métodos sincronizados"></video>
+<canvas id="panel" hidden aria-label="Panel seleccionado del montaje"></canvas>
+<div id="transport" hidden><button id="play">Reproducir</button><input type="range" id="position" min="0" max="10" step=".01" value="0" aria-label="Posición del video"><span id="seconds"></span></div>
+</section>
+<section>
+<div class="controls">
+<select id="pair" aria-label="Métodos"><option value="12">PVM y Riesz</option><option value="02">EVM y Riesz</option><option value="01">EVM y PVM</option></select>
+<select id="scope" aria-label="Alcance"><option value="0">Tiempo total</option><option value="1">Solo cálculo interno</option></select>
+</div>
+<div class="scroll"><table><thead id="labels"></thead><tbody id="stages"></tbody></table></div>
+<small><span class="positive">■ Aumenta la diferencia</span> &nbsp; <span class="negative">■ La compensa</span> · Segundos</small>
+<p id="note"></p>
+</section></div>
+<div hidden id="downloads"></div>
+<section id="resources">
+<div class="line"><h2>Costo computacional</h2><small>Una ejecución por método · Sin complementos</small></div>
+<div class="scroll"><table id="cost"><thead><tr>
+<th>Método</th><th>Total (s)</th><th>Cálculo (s)</th><th>FPS</th><th>R</th><th>CPU (%)</th><th>CPU (s)</th><th>RAM inicial</th><th>RAM máx.</th><th>Δ RAM</th><th>Muestras</th><th>Clasificación</th>
+</tr></thead><tbody id="records"></tbody></table></div>
+<p id="capture" hidden></p>
+<small>RAM del proceso en MiB. El pico observado depende de las muestras. R divide el tiempo total por la duración del clip a los fps indicados. Las barras comparan métodos dentro de cada columna.</small>
+</section>
+<section hidden id="profile">
+<div class="line"><h2>Recursos por etapa</h2>
+<div class="tools"><select id="measure" aria-label="Métrica por etapa">
+<option value="cpuSeconds">CPU acumulada (s)</option>
+<option value="cpuAveragePercent">CPU media (%)</option>
+<option value="ramMaxMiB">RAM máxima (MiB)</option>
+<option value="ramMaxGrowthMiB">Mayor aumento por visita (MiB)</option>
+<option value="ramFirstMiB">RAM al entrar por primera vez (MiB)</option>
+<option value="s">Tiempo de pared (s)</option>
+<option value="ramSamples">Muestras de RAM</option>
+<option value="visits">Visitas</option>
+</select>
+<a hidden id="csvStages" href="Resultados_Evaluacion/Recursos_por_etapa.csv" download>CSV por etapa</a></div></div>
+<p class="sub" id="stageInfo"></p>
+<div class="scroll"><table><thead id="resourceNames"></thead><tbody id="profileRows"></tbody></table></div>
+<small id="sensor"></small>
+</section>
+<p class="foot">Los cuatro paneles comparten el mismo índice de cuadro. Los rótulos indican el tiempo de procesamiento hasta el AVI. El montaje queda fuera de la medición. Esta comparación describe una pasada y no mide latencia individual ni calidad perceptual.</p>
+</main>
+<script>
+const data=/*DATOS_VM*/[];
+const el=id=>document.getElementById(id), entries=[...new Set(data.map(r=>r.Escena))], colors=['#1264a8','#bb511a','#087665'];
+const names=['Lectura','Descomposición','Fase o amplitud','Filtro temporal','Suavizado','Amplificación','Complemento','Reconstrucción','Escritura','Otros'];
+const fmt=(v,d=2)=>v.toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});
+const signed=v=>v===0?'—':(v>0?'+':'−')+fmt(Math.abs(v),Math.abs(v)<.01?3:2);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let rows=[];
+const player=el('video'),panel=el('panel'),buttons=[...el('selector').children];
+let selected=0,raf=0;
+function frame(){
+ if(!selected||player.readyState<2)return;
+ // Franjas y márgenes del mosaico generado por vmmMontajeComparativo.
+ const w=(player.videoWidth-24)/2,h=(player.videoHeight-72)/2;
+ const index=selected-1,x=8+(index%2)*(w+8),y=56+Math.floor(index/2)*(h+8);
+ if(panel.width!==w||panel.height!==h){panel.width=w;panel.height=h}
+ panel.getContext('2d').drawImage(player,x,y,w,h,0,0,w,h);
+ el('position').value=player.currentTime;
+ el('seconds').textContent=fmt(player.currentTime)+' s';
+}
+function refresh(){
+ cancelAnimationFrame(raf);frame();
+ el('play').textContent=player.paused?'Reproducir':'Pausar';
+ if(selected&&!player.paused)raf=requestAnimationFrame(refresh);
+}
+function selectPanel(i){
+ selected=i;buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ player.hidden=!!i;panel.hidden=!i;el('transport').hidden=!i;
+ refresh();
+}
+buttons.forEach((b,k)=>b.onclick=()=>selectPanel(k));
+el('play').onclick=()=>player.paused?player.play():player.pause();
+el('position').oninput=()=>{player.currentTime=Number(el('position').value)};
+player.addEventListener('loadedmetadata',()=>el('position').max=player.duration);
+for(const key of ['loadeddata','play','pause','seeked'])player.addEventListener(key,refresh);
+for(const id of entries){const r=data.find(x=>x.Escena===id);el('scene').add(new Option(id+' · '+r.Descripcion,id))}
+function choose(){
+ const id=el('scene').value;
+ rows=['EVM','PVM','Riesz'].map(m=>data.find(r=>r.Escena===id&&r.Algoritmo===m));
+ const v=rows[0];
+ el('name').textContent=v.Escena+'   /   '+v.Descripcion;
+ const canal=typeof v.Canal==='string'?' '+v.Canal:'';
+ const comun=rows.some(r=>(r.Filtro_Temporal||'').startsWith('Común'))?rows.map(r=>r.Algoritmo+' '+r.Filtro_Temporal.replace('Común · ','')).join(' · '):'';
+ el('meta').textContent=[v.Tipo_Magnificacion+canal,v.Resolucion.replace('x',' × ')+' px',v.Numero_Cuadros+' cuadros a '+v.FPS_Reproduccion+' fps',v.Desde_Hz+' a '+v.Hasta_Hz+' Hz','α = '+v.Alfa,comun].filter(Boolean).join('   ·   ');
+ el('video').src=v.Comparativo;el('mp4').href=v.Comparativo;
+ if(v.Archivos){
+  selectPanel(0);
+  el('excel').hidden=el('selector').hidden=el('downloads').hidden=false;
+  el('downloads').replaceChildren();
+  for(const r of rows){
+   el('csv'+r.Algoritmo).hidden=true;
+   const card=document.createElement('div'),b=document.createElement('b');
+   b.textContent=r.Algoritmo;card.append(b);
+   for(const ext of ['avi','json','csv','xlsx']){
+    const a=document.createElement('a');a.href=r.Archivos+'.'+ext;a.download='';
+    a.textContent=ext==='xlsx'?'Excel':ext.toUpperCase();a.setAttribute('aria-label',r.Algoritmo+' '+a.textContent);card.append(a);
+   }
+   el('downloads').append(card);
+  }
+  el('capture').hidden=id!=='O04';
+  el('capture').textContent='Para el motor, R usa los 10 s del clip. Si la captura fue a 400 Hz y se retuvo uno de cada dos cuadros, la duración física estimada es 1,25 s. Con esa duración, R sería '+rows.map(r=>fmt(r.Rcaptura)+' en '+r.Algoritmo).join(', ')+'.';
+ }
+ for(const r of rows)el('csv'+r.Algoritmo).href='Casos/'+id+'/'+id+'_'+r.Algoritmo+'.csv';
+ const cols=['Tiempo_Procesamiento_s','Calculo_interno_s','FPS_Procesamiento','Factor_R','CPU_Promedio_pct','Tiempo_CPU_s','RAM_Inicial_MiB','RAM_Maxima_MiB','RAM_Incremental_MiB','Muestras_RAM'];
+ el('records').innerHTML=rows.map((r,i)=>'<tr><td style="font-weight:700;color:'+colors[i]+'">'+r.Algoritmo+'</td>'+cols.map((c,k)=>{
+ const width=100*r[c]/Math.max(.001,...rows.map(t=>t[c]));
+ const bars=[0,4,7].includes(k);
+ return '<td class="'+(bars?'metric':'')+'">'+fmt(r[c],k===9?0:2)+(bars?'<span class="progress"><i style="background:'+colors[i]+';width:'+width+'%"></i></span>':'')+'</td>'
+ }).join('')+'<td>'+r.Clasificacion_Operativa+'</td></tr>').join('');
+ graph();profile();
+}
+function profile(){
+ const enabled=!!rows[0].visits;
+ el('profile').hidden=!enabled;
+ if(!enabled)return;
+ el('csvStages').hidden=!rows[0].Archivos;
+ const field=el('measure').value;
+ const explain={
+  cpuSeconds:'Suma de los segundos de CPU de todos los hilos durante cada etapa. Puede superar el tiempo de pared.',
+  cpuAveragePercent:'Porcentaje de la capacidad lógica total durante la etapa. En intervalos breves la resolución del contador puede producir ceros o valores superiores al 100 %.',
+  ramMaxMiB:'Mayor memoria residente observada en MATLAB durante la etapa. Incluye memoria retenida. Los máximos no se suman.',
+  ramMaxGrowthMiB:'Mayor aumento de RAM observado dentro de una visita, respecto de su entrada. Un cero indica que no se observó crecimiento.',
+  ramFirstMiB:'Memoria residente del proceso en la primera entrada a la etapa. Puede incluir memoria de etapas anteriores.',
+  s:'Suma del tiempo transcurrido en las visitas a cada etapa, incluido el registro de recursos.',
+  ramSamples:'Se incluyen las entradas, las salidas y las lecturas de progreso. Dos etapas contiguas comparten una muestra.',
+  visits:'Número de intervalos en que se ejecutó la etapa. Los avisos consecutivos de la misma etapa cuentan como una visita.'
+ };
+ const count=['ramSamples','visits'].includes(field);
+ const max=Math.max(0,...rows.flatMap(r=>r[field]).filter(Number.isFinite));
+ el('stageInfo').textContent=explain[field]+' Escala común para los tres métodos. El guion indica una etapa sin ejecutar o sin lectura.';
+ el('resourceNames').innerHTML='<tr><th>Etapa</th>'+rows.map((r,j)=>'<th style="color:'+colors[j]+'">'+r.Algoritmo+'</th>').join('')+'</tr>';
+ el('profileRows').innerHTML=names.map((name,i)=>'<tr><td>'+name+'</td>'+rows.map((r,j)=>{
+   const x=r[field][i];
+   if((!count&&!r.visits[i])||!Number.isFinite(x))return '<td class="missing">—</td>';
+   const w=max>0?100*x/max:0;
+   const value=count?fmt(x,0):x>0&&x<.001?'&lt;0,001':fmt(x,x<1?3:2);
+   return '<td><span class="bar"><i style="background:'+colors[j]+';width:'+w+'%"></i></span><span class="value">'+value+'</span></td>';
+ }).join('')+'</tr>').join('');
+ el('sensor').textContent='Tiempo de instrumentación incluido en el total · '+rows.map(r=>r.Algoritmo+' '+fmt(r.muestreo,3)+' s ('+fmt(100*r.muestreo/r.Tiempo_Procesamiento_s,1)+' %)').join('   ·   ');
+}
+el('measure').onchange=profile;
+function graph(){
+ const internal=el('scope').value==='1',indices=names.map((_,i)=>i).filter(i=>!internal||(i>=1&&i<=7));
+ const time=r=>sum(indices.map(k=>r.s[k]));
+ const [a,b]=[...el('pair').value].map(i=>rows[i]).sort((x,y)=>time(y)-time(x));
+ const d=a.s.map((x,k)=>x-b.s[k]),max=Math.max(.000001,...indices.map(i=>Math.abs(d[i])));
+ const biggest=d.indexOf(Math.max(...d.slice(1,8)),1);
+ el('labels').innerHTML='<tr><th>Etapa (s)</th><th>'+a.Algoritmo+'</th><th>'+b.Algoritmo+'</th><th></th><th>Δ (s)</th></tr>';
+ el('stages').innerHTML=indices.map(i=>{
+ const v=d[i],p=v>=0,w=48*Math.abs(v)/max;
+ return '<tr class="'+(i===biggest&&v>0?'peak':'')+'"><td>'+names[i]+'</td><td>'+fmt(a.s[i])+'</td><td>'+fmt(b.s[i])+'</td><td class="plot"><i style="background:'+(p?'#c94a17':'#087967')+';width:'+w+'%;left:'+(p?50:50-w)+'%"></i></td><td class="'+(p?'positive':'negative')+'">'+signed(v)+'</td></tr>';
+ }).join('');
+ const extra=d[0]+d[8]+d[9],color=a.Tipo_Magnificacion==='Color';
+ const why={1:color?'EVM reduce la señal de color. PVM separa bandas complejas y Riesz construye una pirámide por cuadro.':'PVM extrae bandas orientadas dos veces. EVM descompone tres canales y Riesz obtiene dos componentes por escala.',3:color?'Los tres métodos aplican el pasabanda ideal.':'EVM filtra la serie por FFT, PVM aplica FIR por banda y Riesz actualiza filtros por cuadro.',4:'PVM y Riesz suavizan la fase. EVM trabaja con intensidades.',7:'Incluye la síntesis de la imagen y su conversión a RGB.'};
+ if(a.Filtro_Temporal && b.Filtro_Temporal) why[3]=[a,b].map(r=>r.Algoritmo+' usa '+r.Filtro_Temporal.replace('Común · ','')+'.').join(' ');
+ el('note').innerHTML='<b>'+a.Algoritmo+' tarda '+fmt(time(a)-time(b))+' s más que '+b.Algoritmo+'.</b> '+(d[biggest]>0?'El mayor aporte interno proviene de '+names[biggest].toLowerCase()+' ('+signed(d[biggest])+' s). '+(why[biggest]||''):'Ninguna etapa interna añade demora.')+(internal?'':' Lectura, escritura y otros suman '+signed(extra)+' s.');
+}
+el('scene').onchange=choose;el('pair').onchange=graph;el('scope').onchange=graph;
+for (const [id,step] of [['prev',-1],['next',1]])el(id).onclick=()=>{el('scene').selectedIndex=(el('scene').selectedIndex+step+entries.length)%entries.length;choose()};
+if(entries.length)choose();
+</script></html>

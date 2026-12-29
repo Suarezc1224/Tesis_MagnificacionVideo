@@ -12,10 +12,20 @@ function resumen = resumir_rendimiento(csvPath)
     claves = {'Algoritmo','Video','Tipo_Video','Parametros','Resolucion', ...
         'FPS_Entrada','Equipo','Plataforma','Version_MATLAB'};
     campos = intersect({'Complemento','Nombre_Complemento','Filtro_Temporal', ...
-        'Tipo_Magnificacion'},tbl.Properties.VariableNames,'stable');
+        'Tipo_Magnificacion','Cuadros_Entrada','Numero_Cuadros'},tbl.Properties.VariableNames,'stable');
     claves = [claves(1),campos,claves(2:end)];
     metricas = {'Tiempo_Procesamiento_s','FPS_Procesamiento','RAM_Inicial_MiB', ...
         'RAM_Maxima_MiB','RAM_Incremental_MiB','CPU_Promedio_pct','Factor_R'};
+    etapas = vmmNombresEtapas();
+    camposEtapa = [strcat('Tiempo_',etapas,'_s'),strcat('Porcentaje_',etapas)];
+    if ismember('Visitas_Otros',tbl.Properties.VariableNames)
+        camposEtapa = [camposEtapa,{'Tiempo_CPU_s','Tiempo_Muestreo_s'}];
+        for formato=vmmCamposRecursos()
+            nuevos=cellfun(@(e) sprintf(formato{1},e),etapas,'UniformOutput',false);
+            camposEtapa = [camposEtapa,nuevos]; %#ok<AGROW>
+        end
+    end
+    metricas = [metricas,intersect(camposEtapa,tbl.Properties.VariableNames,'stable')];
     % Un dato de agrupación ausente debe conservar la fila en el informe.
     for nombre = claves
         valores = string(tbl.(nombre{1}));

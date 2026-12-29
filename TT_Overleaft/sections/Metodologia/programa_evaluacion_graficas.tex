@@ -1,26 +1,26 @@
 \section{Evaluación objetiva de las salidas y presentación de las gráficas}
 \label{sec:met_programa_evaluacion}
 
-La evaluación objetiva compara la entrada y las salidas de los algoritmos mediante una misma región de interés y un mismo procedimiento de medición. Se realiza de forma independiente de la magnificación para comprobar qué cambia realmente en los videos procesados. Antes de analizar se declaran la frecuencia de captura, la banda de búsqueda, la ventana temporal y el tipo de señal: movimiento o brillo. Cuando existe una salida ideal válida, también se incorpora como referencia.
+La evaluación objetiva se realiza sobre los videos decodificados, mediante una misma región de interés y un mismo procedimiento de medición por escena. El evaluador general permite seleccionar movimiento, brillo o color. Las secciones~\ref{sec:met_medicion} y~\ref{sec:met_videos_reales} especifican los estimadores utilizados en las figuras sintéticas y en la estructura, respectivamente. Las métricas de calidad que requieren una salida ideal se reservan para los casos con una referencia válida.
 
 \subsection{Preparación y alineación de los videos}
 
-Se comprobará que todos los archivos pertenezcan al mismo ensayo. El tiempo se obtendrá de la captura, según la ecuación~\eqref{eq:met_tiempo_captura}; la velocidad de reproducción se registrará por separado, puesto que un video en cámara lenta puede haberse capturado mucho más rápido de lo que se reproduce.
+El análisis requiere comprobar que los archivos pertenecen al mismo ensayo y distinguir el tiempo de captura del de reproducción. Cuando se conoce la cadencia física se aplica la ecuación~\eqref{eq:met_tiempo_captura}. En los fragmentos cuyo análisis se hizo sobre la reproducción se conserva esa base temporal en todas las versiones de la escena.
 
 Las salidas se alinearán mediante su correspondencia con los cuadros originales y se analizará únicamente el intervalo disponible en todas ellas. No se desplazarán artificialmente las señales para hacer coincidir sus máximos, ya que esa operación podría ocultar un retraso introducido por el algoritmo.
 
 Se excluirá de la medición cualquier franja añadida para mostrar parámetros. La información asociada a cada video permitirá identificar el área útil; si esta se desconoce o las resoluciones son incompatibles, se detendrá la comparación hasta resolverlo.
 
-\subsection{Obtención de la señal de movimiento o brillo}
+\subsection{Obtención de la señal de movimiento, brillo o color}
 \label{sec:met_programa_senal}
 
-Para medir movimiento se selecciona una \gls{ROI} del primer cuadro original y se utiliza como plantilla. En cada cuadro se busca cuánto debe desplazarse esa plantilla sobre el eje horizontal o vertical para ajustarse a la imagen observada, mediante registro local \cite{lucas1981registration}; durante el ajuste también se permite variar el contraste y el fondo para reducir su confusión con una traslación.
+Para medir movimiento por registro local, el evaluador general utiliza una \gls{ROI} del primer cuadro original como plantilla. En cada cuadro se estima cuánto debe desplazarse esa plantilla sobre el eje horizontal o vertical para ajustarse a la imagen observada \cite{lucas1981registration}. Se permite variar el contraste y el fondo para reducir su confusión con una traslación.
 
 El resultado es una posición con signo: un desplazamiento en un sentido del eje se distingue de otro en sentido contrario. La interpolación permite estimar fracciones de píxel, manteniendo la misma zona interior durante la búsqueda. Este estimador supone una traslación local, por lo que las oclusiones, los cambios de forma o la falta de textura pueden invalidar la medición.
 
 Se descartará una región sin contraste suficiente o con un ajuste ambiguo. También se revisarán el error espacial y la cantidad de cuadros que alcanzan el límite de búsqueda; sin una calibración externa, el desplazamiento permanecerá en píxeles.
 
-Para evaluar brillo se calculará la luminancia media de la región, normalizada entre cero y uno. Esta señal se informará como intensidad y no como desplazamiento. Asimismo, se evitará sustituir la posición por el valor absoluto de las diferencias entre cuadros, puesto que esa operación puede alterar la frecuencia aparente del movimiento.
+El brillo se mide mediante la luminancia media normalizada entre cero y uno. Para el color se puede seleccionar la media de un canal RGB o la diferencia entre verde y rojo. Se debe especificar la escala del indicador. En O05 y O06 se midieron niveles de ocho bits del rojo y del azul, respectivamente. En las fichas de los rostros se utilizó la diferencia $G/\overline{G}-R/\overline{R}$, donde cada canal se normalizó por su media temporal. Esta magnitud relativa se distingue de la diferencia directa $G-R$ y de las componentes de crominancia $I$ y $Q$ utilizadas en el procesamiento.
 
 \subsection{Frecuencia, amplitud y retraso temporal}
 
@@ -87,17 +87,17 @@ Espacio--tiempo & Evolución de un perfil de la región a lo largo del video. & 
 
 En las gráficas espacio--tiempo, un eje representa la posición dentro de la región y el otro el tiempo de captura. Una oscilación produce un recorrido variable de los bordes; las trazas duplicadas o discontinuas ayudan a localizar artefactos que deben contrastarse con la señal medida.
 
-El rendimiento se obtendrá de los registros de procesamiento, separándolo del tiempo dedicado a crear etiquetas, gráficas y métricas. Los cuadros por segundo indican la cantidad de imágenes procesadas durante el tiempo medido; además, se comparará ese tiempo con la duración real de la secuencia. La memoria informada será el máximo observado durante el seguimiento, sin atribuirle la condición de pico absoluto ni de consumo exclusivo del algoritmo.
+Los registros de procesamiento permiten comparar los cuadros procesados por segundo, la memoria residente y la duración de cada etapa. Para las ocho escenas de la encuesta se utilizó como referencia la duración de reproducción del fragmento, según la sección~\ref{sec:met_coste_lote}. La creación de etiquetas, gráficas y métricas se excluyó del intervalo medido.
 
-Si faltan los registros necesarios, las medidas se indicarán como no disponibles. Procesar un video en menos tiempo que su duración describe una capacidad promedio; para afirmar funcionamiento en tiempo real también deben comprobarse la latencia y la dependencia de cuadros futuros.
+La memoria máxima corresponde al mayor valor observado durante el muestreo del proceso MATLAB. En ausencia de registros, los indicadores se marcan como no disponibles.
 
 \subsection{Procedimiento de uso y conservación de resultados}
 
 La evaluación seguirá este orden:
 \begin{enumerate}
 \item Seleccionar la entrada y las salidas del mismo ensayo.
-\item Declarar la frecuencia real de captura y comprobar la alineación de cuadros.
-\item Elegir una región medible y definir si se analizará movimiento horizontal, vertical o brillo.
+\item Declarar la base temporal del análisis y comprobar la alineación de cuadros.
+\item Elegir la región y la magnitud de interés, ya sea desplazamiento horizontal o vertical, luminancia o señal cromática.
 \item Fijar la misma ventana y banda de búsqueda para todos los algoritmos.
 \item Incorporar una referencia ideal cuando exista y revisar las advertencias del ajuste.
 \item Exportar la configuración, las señales, las tablas y las gráficas con un identificador del ensayo.
@@ -105,6 +105,6 @@ La evaluación seguirá este orden:
 
 La exportación conservará los archivos numéricos, los parámetros y las huellas que identifican sus fuentes. Cada repetición tendrá su propio registro; las barras de una única corrida son descriptivas y no representan por sí solas intervalos de confianza ni superioridad estadística.
 
-El evaluador dispone de un caso analítico de comprobación: una entrada de amplitud 0.4 píxeles a 2~Hz y una salida ideal de amplitud 2 píxeles, con 150 cuadros a 30 cuadros por segundo. Este caso verifica el estimador, pero no representa la salida de un algoritmo de magnificación. Asimismo, comparar una referencia consigo misma comprueba el cálculo de las métricas y no demuestra calidad experimental.
+Para comprobar el estimador se dispuso de un caso analítico con una entrada de amplitud $0{,}4$ píxeles a 2~Hz y una salida ideal de amplitud 2 píxeles, con 150 cuadros a 30 cuadros/s. Este control comprueba el cálculo de las métricas y se excluye de las comparaciones entre algoritmos.
 
-La validación con videos reales requerirá referencias independientes y regiones compatibles con el movimiento observado. Las pruebas de consistencia del evaluador no sustituyen esa etapa ni la comparación calibrada entre algoritmos.
+En las grabaciones de la estructura se empleó la entrada para estimar cambios de amplitud, frecuencia y fase. Al carecer de una salida ideal independiente, la evaluación se limitó a estas medidas y a los diagnósticos de consistencia y deformación descritos en la sección~\ref{sec:met_videos_reales}.

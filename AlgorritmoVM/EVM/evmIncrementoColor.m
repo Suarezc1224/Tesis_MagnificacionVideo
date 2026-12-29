@@ -1,6 +1,8 @@
-function delta = evmIncrementoColor(signal,alpha,fs,filter,targetHz,parameter)
+function [delta,rango] = evmIncrementoColor(signal,alpha,fs,filter,targetHz,parameter,etapa,rango)
+    if nargin<8, rango=[]; end
 % Incremento de Y en el tercer nivel gaussiano (original = nivel 1).
 % Takeda et al. 2022, ec. 3-8 y 2018, ec. 1-6 y 10. Tiempo en cuadros.
+    if nargin<7, etapa=@(~) []; end
     validateattributes(signal,{'single','double'},{'real','finite','nonempty'});
     validateattributes(alpha,{'numeric'},{'scalar','real','finite','nonnegative'});
     validateattributes(fs,{'numeric'},{'scalar','real','finite','positive'});
@@ -8,6 +10,7 @@ function delta = evmIncrementoColor(signal,alpha,fs,filter,targetHz,parameter)
     validateattributes(parameter,{'numeric'},{'scalar','real','finite','positive'});
     filter = validatestring(filter,{'BVMF','JerkAware'});
     assert(size(signal,3)*targetHz>=fs,'Se necesita al menos un ciclo de la frecuencia objetivo.');
+    etapa('FiltradoTemporal');
     if strcmp(filter,'BVMF')
         sigma = fs*sqrt(2)/(2*pi*targetHz);
         radius = ceil(fs/targetHz);
@@ -29,19 +32,31 @@ function delta = evmIncrementoColor(signal,alpha,fs,filter,targetHz,parameter)
     if strcmp(filter,'BVMF')
         deviation = centered-temporal(centered,ones(size(t))/numel(t));
         % parameter es una diferencia de Y en [0,1]. El peso vale 1/2 en el umbral.
+        etapa('Complemento');
         weight = exp(-log(2)*(deviation./parameter).^2);
-        delta = alpha.*temporal(centered.*weight,kernel);
+        etapa('FiltradoTemporal');
+        filtered = temporal(centered.*weight,kernel);
+        etapa('Amplificacion');
+        delta = alpha.*filtered;
     else
         jerkKernel = (3*t/sigma^4-t.^3/sigma^6).*gaussian;
         jerk = abs(temporal(centered,jerkKernel));
-        minimum = min(jerk,[],'all');
-        span = max(jerk,[],'all')-minimum;
+        etapa('Complemento');
+        if isempty(rango)
+            rango=[min(jerk,[],'all') max(jerk,[],'all')];
+        end
+        if nargout>1, delta=[]; return; end % Solo estadísticos para la pasada global.
+        minimum = rango(1);
+        span = rango(2)-minimum;
         if span>0
             smoothness = max(0,1-(jerk-minimum)./span);
         else
             smoothness = ones(size(signal),'like',signal);
         end
         % Ec. 6 con dos reducciones por dos (lambda=1/4), sin propagación.
-        delta = alpha.*temporal(centered,kernel).*smoothness.^(4*parameter);
+        etapa('FiltradoTemporal');
+        filtered = temporal(centered,kernel);
+        etapa('Amplificacion');
+        delta = alpha.*filtered.*smoothness.^(4*parameter);
     end
 end

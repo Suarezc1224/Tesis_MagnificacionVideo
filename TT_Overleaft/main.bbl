@@ -324,4 +324,19 @@ K.~He, J.~Sun, y X.~Tang, ``Guided image filtering,'' \emph{IEEE Transactions
   \url{https://www.itu.int/rec/T-REC-P.910-202607-I/en}
 \BIBentrySTDinterwordspacing
 
+\bibitem{miraglia2025camelot}
+\BIBentryALTinterwordspacing
+G.~Miraglia, M.~Civera, y P.~Dragonetti, ``{CAMELOT} benchmark for structural
+  health monitoring,'' Zenodo, conjunto de datos, versi{\'o}n 2, 2025. [En
+  l\'inea]. Disponible: \url{https://doi.org/10.5281/zenodo.15119038}
+\BIBentrySTDinterwordspacing
+
+\bibitem{bobbia2019skin}
+\BIBentryALTinterwordspacing
+S.~Bobbia, R.~Macwan, Y.~Benezeth, A.~Mansouri, y J.~Dubois, ``Unsupervised
+  skin tissue segmentation for remote photoplethysmography,'' \emph{Pattern
+  Recognition Letters}, vol. 124, pp. 82--90, 2019. [En l\'inea]. Disponible:
+  \url{https://doi.org/10.1016/j.patrec.2017.10.017}
+\BIBentrySTDinterwordspacing
+
 \end{thebibliography}

@@ -8,237 +8,172 @@
 \input{sections/Metodologia/filtros_complementarios_tesis3}
 \input{sections/Metodologia/programa_evaluacion_graficas}
 
-\section{Metodología para la evaluación subjetiva de la magnificación de video}
+\section{Evaluación subjetiva mediante comparaciones por pares}
+\label{sec:met_encuesta}
 
-\subsection{Evaluación subjetiva de los resultados de magnificación}
+La encuesta se diseñó para determinar qué versión permite percibir mejor el movimiento o el cambio de color y qué alteraciones acompañan a esa preferencia. Se tomaron como antecedentes las recomendaciones de la UIT sobre evaluación subjetiva de imágenes y video \cite{BT50013,P9132021,P9102026}. Para esta investigación se adaptó una escala comparativa de cinco categorías, denominada CCR5 en el cuestionario. Las preguntas y la distribución de los ensayos se definieron para las señales de interés de la tesis.
 
-La evaluación subjetiva constituye una etapa del análisis comparativo orientada a determinar cómo perciben los observadores los resultados obtenidos mediante los algoritmos de magnificación de video. A diferencia de las mediciones computacionales, este procedimiento permite valorar características perceptuales que no necesariamente pueden describirse mediante una única métrica numérica, como la claridad del movimiento amplificado, la naturalidad de la imagen, la presencia de artefactos y la estabilidad temporal.
+\subsection{Selección y preparación de los estímulos}
 
-Para el desarrollo de esta evaluación se tomarán como referencia las recomendaciones UIT-R BT.500-13, correspondiente a la metodología para la evaluación subjetiva de la calidad de las imágenes, y UIT-T P.913 (06/2021), que describe procedimientos de evaluación de calidad de video y sus respectivas escalas de calificación. En particular, se utilizarán los métodos \gls{DSIS}, \gls{PC} y \gls{ACR}, de acuerdo con las orientaciones proporcionadas por el docente y adaptando sus criterios al objetivo específico de evaluar la magnificación de movimientos y vibraciones sutiles \cite{BT50013,P9132021}.
+% Fichas locales de O03, O04, O07 y O08: Data/resultados/EncuentaFinal/{Vibracion/01_ACR_claridad,Color/01_ACR_tono}/Pregunta.txt.
+% Para O01, O02, O05 y O06 rigen Sinteticos_AB/Entrega_web.txt y Control_MP4.csv.
+Se prepararon ocho escenas de 10~s de reproducción. En cada bloque se combinaron dos escenas sintéticas y dos reales. Cada escena contó con una referencia y tres versiones magnificadas. Las referencias se conservaron para el análisis técnico. El observador compara dos versiones procesadas de la misma escena, identificadas únicamente con las letras A y B.
 
-Asimismo, se incluye la Recomendación UIT-T P.910 (07/2026), titulada \textit{Subjective video quality assessment methods for multimedia applications}, entre las referencias normativas utilizadas para la evaluación subjetiva \cite{P9102026}.
-
-La aplicación de estos métodos permitirá estudiar los resultados desde tres perspectivas complementarias: la valoración individual de cada video magnificado, la identificación de alteraciones visuales no deseadas y la comparación directa entre los algoritmos implementados. Debido a que la magnificación modifica intencionalmente el movimiento de la secuencia original, las instrucciones de evaluación distinguirán entre el incremento esperado del movimiento y los artefactos visuales producidos durante el procesamiento.
-
-\subsection{Diseño experimental y selección de los estímulos}
-
-La evaluación se realizará mediante un diseño experimental de medidas repetidas, en el que cada participante observará los resultados generados por los tres algoritmos a partir de las mismas secuencias originales. De esta manera, se evitará que las diferencias entre los contenidos de los videos influyan directamente en la comparación entre métodos.
-
-Considerando que la Recomendación UIT-T P.913 establece que entre cuatro y seis escenas pueden ser suficientes cuando se mantiene una variedad adecuada del contenido, se propone utilizar seis secuencias de video como material de evaluación. Estas estarán distribuidas en tres secuencias sintéticas y tres secuencias reales, de modo que se puedan estudiar tanto condiciones controladas como situaciones experimentales adquiridas mediante la cámara \cite{P9132021}.
-
-Las secuencias sintéticas se seleccionarán entre los casos de movimiento y brillo conocidos validados en el capítulo~\ref{cap:desarrollo}; las pruebas adicionales de amplitud, frecuencia o ruido se identificarán como extensiones y no como condiciones ya evaluadas. Las secuencias reales corresponderán a movimientos y vibraciones registrados experimentalmente bajo las condiciones de adquisición y medición de la sección~\ref{sec:met_videos_reales}.
-
-Cada secuencia original será procesada mediante una variante previamente seleccionada y calibrada de cada familia: EVM, PVM y pirámides de Riesz. Esta selección seguirá los criterios de la sección~\ref{sec:met_criterios_comparacion} y se mantendrá para el conjunto de estímulos; por consiguiente, se prevén dieciocho videos procesados y seis originales de referencia para la evaluación subjetiva, cantidad que se distingue de las treinta salidas de la caracterización computacional inicial.
-
-La selección de las secuencias procurará representar diferentes características espaciales y temporales. En particular, se considerarán movimientos de pequeña amplitud, variaciones periódicas y situaciones en las que exista ruido o movimiento interferente.
-
-Los estímulos tendrán una duración aproximada de 8 a 10 segundos, siguiendo las recomendaciones de duración indicadas en la UIT-T P.913. Asimismo, se procurará mantener una resolución, frecuencia de cuadros, duración y formato de reproducción equivalentes para las salidas de los tres algoritmos.
-
-Los parámetros específicos de magnificación se establecerán previamente mediante pruebas de calibración. Se documentarán los factores de amplificación y las bandas temporales utilizadas por cada método, procurando que los resultados sean comparables en cuanto al movimiento que se desea destacar, sin imponer valores numéricos idénticos cuando los parámetros de los algoritmos no tengan el mismo significado físico.
-
-\subsection{Participantes y condiciones de visualización}
-
-Se buscarán 24 evaluaciones válidas de adultos, principalmente observadores no expertos con visión normal o corregida, reclutados por conveniencia. La participación será voluntaria y cada persona dará su consentimiento antes de la sesión. Se registrará un código anónimo. El tamaño de muestra se adopta para este diseño presencial tomando como referencia la UIT-T P.913 \cite{P9132021}. Un piloto de 8 a 12 personas permitirá ajustar las instrucciones, comprobar la reproducción y fijar las pausas. Las respuestas del piloto se analizarán por separado.
-
-Cada participante observará los estímulos individualmente en el mismo computador, monitor y reproductor. Se fijarán la resolución, la escala de presentación, el brillo, el contraste, la iluminación y la distancia al monitor. Se mostrará sólo la región útil del video, con identificadores neutros y sin la banda de parámetros que revelaría el algoritmo. Se verificará que todos los archivos de una misma escena tengan igual tamaño, duración y velocidad de reproducción.
-
-\subsection{Evaluación mediante el método ACR}
-
-El método \gls{ACR} se utilizará para valorar individualmente los videos generados por los algoritmos. En este procedimiento, cada secuencia procesada se presentará de manera independiente y el participante asignará una calificación sin compararla directamente con otra versión del mismo video.
-
-Se utilizará una escala de cinco categorías, de acuerdo con la Recomendación UIT-T P.913: excelente, buena, regular, pobre y mala. Para adaptar la valoración al objetivo del proyecto, se considerarán tres aspectos perceptuales:
-
-\begin{enumerate}
-\item \textbf{Claridad del movimiento magnificado:} determina qué tan claramente puede identificarse el movimiento o vibración de interés.
-
-\item \textbf{Naturalidad y presencia de artefactos:} considera la conservación de la apariencia visual y la presencia de halos, ruido, desenfoque, bordes dobles o deformaciones.
-
-\item \textbf{Estabilidad temporal:} evalúa la continuidad del movimiento magnificado y la ausencia de fluctuaciones, parpadeos o inestabilidades durante la secuencia.
-
-\end{enumerate}
-
-Para cada video se registrará una valoración por cada uno de estos aspectos. La escala de calificación se presenta en la Tabla \ref{tab:escala_acr}.
-
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption{Escala de valoración utilizada en el método ACR.}
-\label{tab:escala_acr}
-\begin{tabular}{|c|c|}
-\hline
-\textbf{Valor} & \textbf{Categoría} \\ \hline
-5 & Excelente \\ \hline
-4 & Buena \\ \hline
-3 & Regular \\ \hline
-2 & Pobre \\  \hline
-1 & Mala \\ \hline
-\end{tabular}
+\caption[Escenas de la encuesta y del ensayo de rendimiento]{Escenas de la encuesta y parámetros del ensayo de rendimiento. Las dimensiones corresponden al ancho y al alto del fragmento preparado. La banda se expresa en el tiempo de reproducción del fragmento.}
+\label{tab:met_escenas_encuesta}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcrcr@{}}
+\toprule
+Código & Escena & Píxeles & Cuadros & Banda (Hz) & $\alpha$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Movimiento}} \\
+O01 & Círculo, eje horizontal & $400\times400$ & 300 & 1--3 & 10 \\
+O02 & Cuadrado, eje vertical & $400\times400$ & 300 & 1--3 & 10 \\
+O03 & Estructura CAMELOT & $368\times656$ & 250 & 2,2--3,8 & 10 \\
+O04 & Motor de automóvil & $448\times228$ & 250 & 1,9--3,1 & 20 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Color}} \\
+O05 & Círculo, canal rojo & $400\times400$ & 300 & 0,9--2,3 & 10 \\
+O06 & Cuadrado, canal azul & $400\times400$ & 300 & 0,9--2,3 & 10 \\
+O07 & Rostro UBFC, sujeto 5 & $256\times256$ & 300 & 1,4--1,8 & 10 \\
+O08 & Rostro UBFC, sujeto 11 & $256\times256$ & 300 & 1,8--2,2 & 10 \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-Para facilitar la interpretación de las preguntas, se proporcionarán descripciones breves de cada categoría. Por ejemplo, una calificación excelente en claridad del movimiento representará que la vibración puede distinguirse de manera evidente, mientras que una calificación mala indicará que el movimiento no se logra identificar adecuadamente.
+Las figuras de O01, O02, O05 y O06 corresponden a la sección~\ref{sec:met_preparacion}. Para O03 se recortó la grabación MVI\_1977 del ensayo impulsivo de CAMELOT \cite{miraglia2025camelot} entre los segundos 4 y 14. Se pidió observar el desplazamiento lateral de la unión superior izquierda. Esta estructura pertenece a una colección externa y es distinta de la estructura de la sección~\ref{sec:met_videos_reales}.
 
-En cuanto a la naturalidad, las puntuaciones más altas corresponderán a resultados con una apariencia visual conservada y sin artefactos importantes. Para la estabilidad temporal, una puntuación alta representará un movimiento continuo y estable durante la secuencia.
+Para O04 se seleccionó el intervalo de reproducción de 1 a 11~s del video del motor de Wadhwa et al. \cite{wadhwa2013phase}. Se conservó uno de cada dos cuadros de la versión de 50 cuadros/s y se redujo la imagen a $448\times228$ píxeles. El punto de observación fue el borde inferior de la cubierta negra. La banda de la Tabla~\ref{tab:met_escenas_encuesta} se aplicó a 25 cuadros/s y describe la oscilación tal como se reproduce en el estímulo.
 
-La aplicación de este método permitirá obtener puntuaciones medias de opinión para cada algoritmo y cada aspecto evaluado, identificando cuál proporciona una mayor claridad del movimiento, una mejor conservación visual y una mayor estabilidad temporal.
+O07 y O08 proceden del segundo conjunto de UBFC-rPPG \cite{bobbia2019skin}. Se extrajeron los intervalos de 41 a 51~s del sujeto 5 y de 12 a 22~s del sujeto 11. Para facilitar la observación de las mejillas se estabilizó la presentación facial, se mantuvieron fijas la textura y la luminancia y se aplicó una escala cromática de visualización de $8\times$ a la referencia y a los tres resultados. Este factor de presentación es independiente de $\alpha$. El atributo evaluado es la visibilidad del cambio de tono.
 
-\subsection{Evaluación mediante el método DSIS}
+\subsection{Presentación, criterios y escala de respuesta}
 
-El método \gls{DSIS} se empleará para analizar las alteraciones visuales no deseadas introducidas por el procesamiento. En este procedimiento, el participante observará primero la secuencia original y posteriormente la versión magnificada generada por uno de los algoritmos.
+El diseño es de medidas repetidas. Cada persona compara EVM con PVM, EVM con Riesz y PVM con Riesz en cada escena. El cuestionario presenta primero el bloque de movimiento y después el de color. Dentro de cada bloque se aleatoriza el orden de los doce pares. El código del participante determina si se conserva o se invierte la posición de los métodos en todos los pares de la sesión. La asignación queda registrada y permite comprobar el equilibrio entre posiciones.
 
-La valoración se realizará mediante una escala de cinco niveles de degradación, en la que una puntuación alta representa una alteración menos perceptible o menos molesta. Las categorías utilizadas se muestran en la Tabla \ref{tab:escala_dsis}.
+Antes de cada par se indica dónde mirar. Los dos videos se reproducen juntos y pueden repetirse. En el modo de aplicación normal se exige completar la reproducción y responder las cinco preguntas antes de avanzar. La Tabla~\ref{tab:estructura_subjetiva} resume los criterios. La claridad del movimiento y la conservación de la forma se califican por separado. En las escenas cromáticas se distingue percibir el cambio de tono de observar variaciones de brillo.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption{Escala de valoración del método DSIS.}
-\label{tab:escala_dsis}
-\begin{tabular}{|c|p{8cm}|}
-\hline
-\textbf{Valor} & \textbf{Categoría de alteración} \\ \hline
-5 & Imperceptible \\ \hline
-4 & Perceptible, pero no molesta \\ \hline
-3 & Ligeramente molesta \\ \hline
-2 & Molesta \\ \hline
-1 & Muy molesta \\ \hline
-\end{tabular}
-\end{table}
-
-Para su aplicación en magnificación de movimiento, se especificará a los participantes que no deben calificar como degradación el incremento intencional del movimiento. La valoración deberá concentrarse únicamente en las alteraciones no deseadas que puedan afectar la interpretación visual, como halos, bordes dobles, ruido amplificado, desenfoque, parpadeos o deformaciones.
-
-Por cada video original se realizarán tres comparaciones: original frente a EVM, original frente a Phase-Based y original frente a Riesz. De esta manera, se obtendrán dieciocho evaluaciones de doble estímulo.
-
-Debido a que esta aplicación se concentra en los artefactos introducidos por la magnificación y no en una degradación convencional de transmisión, la adaptación de las instrucciones se documentará como parte de las modificaciones del procedimiento de evaluación.
-
-\subsection{Evaluación mediante el método PC}
-
-El método \gls{PC} se utilizará para comparar directamente los resultados de dos algoritmos que hayan procesado la misma secuencia original. A diferencia de ACR, este procedimiento permitirá establecer una preferencia relativa entre dos versiones de un mismo contenido.
-
-Para cada video original se realizarán las siguientes comparaciones:
-
-\begin{enumerate}
-\item EVM frente a Phase-Based.
-\item EVM frente a Riesz.
-\item Phase-Based frente a Riesz.
-\end{enumerate}
-
-Considerando las seis secuencias originales, se obtendrán dieciocho comparaciones por pares. El orden de presentación de los dos resultados será aleatorizado, procurando equilibrar la presentación de cada algoritmo en primera y segunda posición entre los participantes.
-
-La pregunta planteada al observador será:
-
-\begin{quote}
-¿Cuál de los dos resultados permite observar de mejor manera el movimiento o vibración de interés, conservando la naturalidad de la imagen y evitando la presencia de artefactos visuales excesivos?
-\end{quote}
-
-Se utilizará la escala de siete niveles descrita en la Recomendación UIT-T P.913, presentada en la Tabla \ref{tab:escala_pc}.
-
-\begin{table}[H]
-\centering
-\caption{Escala de valoración del método PC.}
-\label{tab:escala_pc}
-\begin{tabular}{|c|p{8cm}|}
-\hline
-\textbf{Valor} & \textbf{Preferencia del segundo resultado respecto al primero} \\ \hline
-$-3$ & Mucho peor \\ \hline
-$-2$ & Peor \\ \hline
-$-1$ & Ligeramente peor \\ \hline
-$0$ & Igual \\ \hline
-$+1$ & Ligeramente mejor \\ \hline
-$+2$ & Mejor \\ \hline
-$+3$ & Mucho mejor \\ \hline
-\end{tabular}
-\end{table}
-
-Las respuestas se procesarán considerando el orden aleatorio de presentación, de manera que las puntuaciones finales representen correctamente la preferencia por cada algoritmo. De esta forma, será posible establecer comparaciones entre los tres métodos sin que la posición en la que aparece cada video influya sistemáticamente en los resultados.
-
-\subsection{Aplicación y registro de las sesiones}
-
-Antes de cada sesión se anotarán la fecha, el código del observador, el equipo, la resolución del monitor, el brillo y contraste, la distancia de observación y las condiciones de iluminación. Tras explicar las escalas, se presentarán ejemplos de familiarización distintos de los estímulos puntuados. El observador podrá practicar cómo distinguir el movimiento amplificado de halos, parpadeos o deformaciones.
-
-Cada participante completará los bloques ACR, DSIS y PC con pausas entre bloques. Se aleatorizará el orden de las escenas dentro de cada bloque. En DSIS se conservará la secuencia original seguida de la procesada. En PC se equilibrará entre participantes qué algoritmo aparece primero. Para cada respuesta se registrarán estímulo, método y orden efectivo. Se documentarán interrupciones, fallos de reproducción y respuestas ausentes. Los criterios de exclusión se fijarán antes de la recogida definitiva.
-
-\subsection{Distribución de las evaluaciones por participante}
-
-Considerando los seis videos originales y los tres algoritmos, la evaluación estará compuesta por las pruebas indicadas en la Tabla \ref{tab:estructura_subjetiva}.
-
-\begin{table}[H]
-\centering
-\caption{Distribución de las evaluaciones subjetivas por participante.}
+\caption{Distribución de las comparaciones y valoraciones previstas por participante.}
 \label{tab:estructura_subjetiva}
-\begin{tabular}{|l|c|c|}
-\hline
-\textbf{Método} & \textbf{Pruebas} & \textbf{Respuestas} \\ \hline
-ACR & 18 videos & 54 \\ \hline
-DSIS & 18 pares & 18 \\ \hline
-PC & 18 pares & 18 \\ \hline
-\textbf{Total} & \textbf{54 pruebas} & \textbf{90 respuestas} \\ \hline
-\end{tabular}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Bloque & Criterios por par & Pares & Valoraciones \\
+\midrule
+Movimiento & Claridad, trayectoria, naturalidad, conservación de la forma y preferencia general. & 12 & 60 \\
+Color & Constancia del brillo, visibilidad del cambio de color, naturalidad, estabilidad temporal y preferencia general. & 12 & 60 \\
+\midrule
+Total & Ocho escenas, tres pares por escena y cinco criterios por par. & 24 & 120 \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-En el método ACR se presentarán dieciocho videos procesados y se registrarán tres valoraciones por cada uno, correspondientes a claridad del movimiento, naturalidad y estabilidad temporal. En DSIS se realizarán dieciocho comparaciones entre el video original y cada uno de los resultados procesados. Finalmente, en PC se realizarán dieciocho comparaciones entre los diferentes algoritmos.
+En cada criterio se utiliza la misma escala ordinal. Los valores $-2$ y $-1$ indican que A es mucho mejor o mejor que B, respectivamente. El cero indica igualdad en ese aspecto. Los valores $+1$ y $+2$ indican que B es mejor o mucho mejor que A. La preferencia general se pregunta directamente, sin calcularla como promedio de las otras cuatro respuestas.
 
-Cada participante completará 54 pruebas y emitirá 90 respuestas. Con 24 sesiones completas se prevén $24\times90=2160$ respuestas. La unidad independiente del estudio es el participante.
+\subsection{Comprobación del instrumento y aplicación prevista}
 
-\subsection{Análisis de los resultados subjetivos}
+Se identificó el \href{https://github.com/Sebas03Ch/Encuesta-magnificacion/blob/bf35ca39e2493aa921472726c6864289e8fb2ef1/Evaluacion_tesis/index.html}{cuestionario web CCR5} mediante la revisión \texttt{bf35ca39} para distinguir la selección de círculos y cuadrados de versiones anteriores. Se cotejaron las instrucciones, la asignación de escenas y métodos y la disponibilidad de los 24 archivos procesados en el sitio publicado. En una prueba previa con los estímulos sintéticos sustituidos localmente se recorrieron los doce pares en modo evaluador y se reprodujo un par completo por escena. Quedan pendientes la confirmación de recepción de una sesión completa y el piloto con observadores.
 
-Para el algoritmo $m$, la escena $v$ y el atributo $k$, sea $r_{i,m,v,k}$ la respuesta ACR del participante $i$. Sea $d_{i,m,v}$ su puntuación DSIS. Las medias se calcularán con los observadores que aporten respuesta válida en cada condición, cuyos conjuntos se denotan por $V_r$ y $V_d$,
-\begin{equation}
- \mathrm{MOS}_{m,v,k}=\frac{\sum_{i\in V_r}r_{i,m,v,k}}{|V_r|},
- \qquad
- \overline d_{m,v}=\frac{\sum_{i\in V_d}d_{i,m,v}}{|V_d|}.
-\end{equation}
-Una media ACR mayor indica una valoración más favorable del atributo. En DSIS, una puntuación mayor indica menor molestia visual. En PC, si $q_i$ es la preferencia por el segundo video respecto al primero, se usará $q_i$ cuando el orden sea A--B y $-q_i$ cuando sea B--A. Un valor positivo favorecerá siempre a B. Se informarán la preferencia media y los porcentajes a favor de A, a favor de B y de empate.
+Se prevé realizar el piloto con 8 a 12 adultos para comprobar la comprensión de las preguntas, la perceptibilidad de las señales y la duración de la sesión. Se comprobará en el destino que el código de sesión, los métodos asignados a A y B y las 120 respuestas se hayan registrado correctamente. Los datos de prueba y del piloto se mantendrán separados de la muestra definitiva.
 
-Se presentarán medias, desviaciones estándar e intervalos de confianza del 95\,\% por escena y atributo, distinguiendo escenas sintéticas y reales. Para resumir varias escenas se mantendrán juntas las respuestas de cada observador al calcular la incertidumbre. Para las puntuaciones relacionadas de los tres algoritmos se considerará Friedman y, cuando proceda, comparaciones pareadas de Wilcoxon con corrección de Holm.
+Para la aplicación presencial se mantiene como meta inicial obtener 24 sesiones válidas de adultos con visión normal o corregida, reclutados por conveniencia. La participación será voluntaria, con consentimiento previo y código de participante. Se emplearán el mismo equipo y monitor y se registrarán la resolución, el brillo, el contraste, la iluminación, la escala de reproducción y la distancia de observación. El piloto permitirá fijar las pausas y los criterios de exclusión antes de la recogida definitiva.
+
+\subsection{Análisis previsto de las respuestas}
+
+Para cada par de métodos $m_1$ y $m_2$ se fijará un orden de referencia. Si $q$ es la respuesta tal como aparece en pantalla, se recodificará como $s=q$ cuando $m_2$ ocupe la posición B y como $s=-q$ cuando ocupe la posición A. De esta manera, $s>0$ siempre favorecerá a $m_2$. Los empates se conservarán como ceros y las ausencias se identificarán por separado.
+
+Por escena, par y criterio se presentarán los recuentos válidos, la distribución de las cinco categorías y las proporciones de preferencia por cada método y de empate. La unidad independiente será el participante. Para resumir distintas escenas se mantendrán juntas sus respuestas al estimar los intervalos de confianza del 95\,\%. Se distinguirán los dos bloques y la procedencia real o sintética de las escenas. La interpretación tendrá en cuenta la amplificación alcanzada por cada versión cuando se disponga de esa medida.
 
 \section{Evaluación del rendimiento computacional}
 \label{sec:met_coste_lote}
 
-La evaluación computacional comprenderá seis configuraciones de magnificación. Se seleccionará una variante calibrada de cada algoritmo principal (EVM, PVM y Riesz) y se evaluarán también BVMF, Jerk-Aware y Handheld. Cada configuración se aplicará cinco veces a cada una de las seis secuencias sintéticas y reales seleccionadas, por lo que se prevén 180 registros individuales. La comparación subjetiva se limitará a los tres algoritmos principales.
-
-\paragraph*{Tiempo y velocidad.} Se mide el tiempo de pared $T_{\mathrm{proc}}=t_f-t_i$ desde el inicio del procesamiento hasta disponer del video temporal. Incluye la lectura, la reconstrucción y la escritura interna necesaria para obtener ese video. La selección de la entrada y de la región, el recuento posterior de cuadros, la etiqueta y la exportación final quedan fuera del intervalo. Se cuentan por decodificación los cuadros de entrada $N_{\mathrm{in}}$ y de salida $N_{\mathrm{out}}$. Los indicadores de lote son
-\begin{equation}
- \mathrm{FPS}_{\mathrm{proc}}=\frac{N_{\mathrm{out}}}{T_{\mathrm{proc}}},
- \qquad T_{\mathrm{video}}=\frac{N_{\mathrm{in}}}{f_s},
- \qquad R=\frac{T_{\mathrm{proc}}}{T_{\mathrm{video}}}.
-\end{equation}
-La duración corresponde al tiempo físico de captura. En un archivo de cámara lenta se registrará por separado la frecuencia de reproducción del contenedor. Con igual número de cuadros de entrada y salida, $R\leq1$ se clasifica como procesamiento dentro de la duración del video, $1<R\leq2$ como cuasi-tiempo real y $R>2$ como procesamiento fuera de línea. El umbral 2 es una decisión de este estudio. La latencia individual y el cumplimiento de plazos requerirían mediciones por cuadro.
-
-\paragraph*{Memoria y CPU.} En Windows se muestrea la memoria residente del proceso MATLAB al inicio, durante las notificaciones de progreso separadas al menos 0,25~s y al finalizar. Si $M_0$ es la lectura inicial y $M_j$ son las lecturas disponibles, se registran
-\begin{equation}
- M_{\max}=\max_j M_j,\qquad
- \Delta M=M_{\max}-M_0,\qquad
- U_{\mathrm{CPU}}=100\,\frac{C_f-C_i}{T_{\mathrm{proc}}N_{\mathrm{log}}}.
-\end{equation}
-La memoria se expresa en MiB ($2^{20}$ bytes). $M_{\max}$ es el máximo observado y puede omitir picos entre muestras. $C_i$ y $C_f$ son los segundos de CPU acumulados por el proceso y $N_{\mathrm{log}}$ es el número de procesadores lógicos disponibles. $U_{\mathrm{CPU}}$ expresa el porcentaje medio de esa capacidad.
+% Mediciones3/AlgorritmoVM: Protocolo.md, Verificacion_metodologia.md y Resultados_Evaluacion.
+Se midió el costo de producir cada video y la contribución de sus etapas de procesamiento. Las ocho entradas de la Tabla~\ref{tab:met_escenas_encuesta} se procesaron con los tres métodos base sin complementos, una vez por combinación, para un total de 24 ejecuciones.
 
 \subsection{Procedimiento experimental}
 \label{sec:met_procedimiento_rendimiento}
 
-Para cada combinación de algoritmo y video se utilizarán el mismo equipo, la misma versión de MATLAB y condiciones de carga comparables.
+El 22 de diciembre de 2026 se ejecutó AlgorritmoVM en MATLAB R2024a en un equipo Windows de 64 bits con ocho procesadores lógicos. Las escenas se procesaron en el orden O07, O05, O08, O06, O04, O01, O03 y O02. En cada una se ejecutaron en serie EVM, PVM y Riesz sobre los mismos cuadros y con la misma banda e incremento nominal.
 
-\begin{enumerate}
-    \item \textbf{Preparar la entrada.} Se ejecutará \texttt{iniciar\_vm} en MATLAB y se seleccionará el video original. Se comprobarán su resolución, el número de cuadros y la frecuencia de captura.
+En movimiento se usaron el filtro ideal de EVM, el FIR con ventana de Hamming de PVM y el Butterworth pasabanda de Riesz. En color se filtraron $I$ y $Q$ con el filtro ideal tras reducir cada dimensión por cuatro. Se utilizó la gestión automática de memoria. En O01 y O02, EVM procesó los 300 cuadros completos. El bloque de 30 cuadros de la sección~\ref{sec:met_matriz} se empleó exclusivamente al preparar los estímulos sintéticos.
 
-    \item \textbf{Fijar la configuración.} Se seleccionarán el algoritmo, el filtro y la ganancia. Según el método, se especificarán la banda de frecuencias o la frecuencia objetivo y la región de interés. Estos ajustes se mantendrán durante las cinco repeticiones.
+En los rostros se midió una nueva ejecución sobre la referencia facial ya preparada. El tiempo de estabilización y preparación de las mejillas quedó fuera de la medición.
 
-    \item \textbf{Iniciar la medición.} Al comenzar el procesamiento, el programa registrará la memoria residente inicial y el tiempo de CPU acumulado por MATLAB. Durante la ejecución se medirá el tiempo transcurrido y se tomarán muestras de memoria.
+\subsection{Tiempo de procesamiento y velocidad}
 
-    \item \textbf{Comprobar la salida.} Al finalizar, el programa calculará los FPS, el uso medio de CPU, la memoria máxima observada, su incremento y el factor $R$. Se contrastarán los recuentos de cuadros de entrada y salida. Si difieren, la clasificación operativa quedará como \textit{No verificable} y se revisará la incidencia.
+Un mismo reloj midió el tiempo de pared $T_{\mathrm{proc}}$ desde el inicio del algoritmo hasta el cierre del AVI temporal. Se incluyeron la lectura, el procesamiento y la escritura interna. Quedaron fuera del intervalo el recuento de verificación por decodificación, la franja de identificación, los montajes y la exportación de tablas y gráficas.
 
-    \item \textbf{Guardar la ejecución.} Se pulsará \textit{Guardar resultado}, se indicará si la secuencia es \textit{Sintética} o \textit{Real} y se comprobará la confirmación del registro en el archivo \gls{CSV}. La vista previa por sí sola no añade una fila.
+Con los recuentos de entrada y salida $N_{\mathrm{in}}$ y $N_{\mathrm{out}}$ y la frecuencia de reproducción $f_{\mathrm{rep}}$ se calcularon la velocidad de procesamiento, la duración del fragmento y la razón de tiempos
+\begin{equation}
+ \mathrm{FPS}_{\mathrm{proc}}=\frac{N_{\mathrm{out}}}{T_{\mathrm{proc}}},\qquad
+ T_{\mathrm{rep}}=\frac{N_{\mathrm{in}}}{f_{\mathrm{rep}}},\qquad
+ R_{\mathrm{rep}}=\frac{T_{\mathrm{proc}}}{T_{\mathrm{rep}}}.
+ \label{eq:met_tiempo_lote}
+\end{equation}
 
-    \item \textbf{Completar las repeticiones.} Se procesará y guardará el mismo video cuatro veces más. Se verificarán los cinco identificadores y los parámetros de cada registro.
-\end{enumerate}
+La duración de reproducción fue de 10~s para las ocho entradas. En O04, si se adopta la captura de 400~Hz descrita en la ficha de origen y se conserva uno de cada dos cuadros, los 250 cuadros corresponden a $1{,}25$~s de captura. En ese supuesto, $R_{\mathrm{cap}}=8R_{\mathrm{rep}}$. Se mantuvo este cálculo condicional separado del indicador registrado para la reproducción.
 
-\subsection{Registro de resultados en formato CSV}
+La clasificación operativa requiere que coincidan los recuentos de entrada y salida. Se distinguió entre procesamiento dentro de la duración del fragmento ($R_{\mathrm{rep}}\leq1$), cuasi-tiempo real ($1<R_{\mathrm{rep}}\leq2$) y procesamiento fuera de línea ($R_{\mathrm{rep}}>2$). El umbral de 2 es una convención de este estudio. Para establecer la viabilidad en tiempo real quedan por medir la latencia por cuadro y la dependencia de imágenes futuras.
+
+\subsection{Uso del procesador y memoria residente}
+
+Se consultaron el tiempo de CPU acumulado por el proceso MATLAB y su memoria residente al inicio, en cada transición entre etapas y al finalizar. Los avisos de progreso permitieron lecturas adicionales de memoria cuando habían transcurrido al menos $0{,}25$~s desde la muestra anterior. El instante que cierra una etapa abre la siguiente.
+
+Para una duración de pared $T$, un incremento de tiempo de CPU $\Delta C$ en segundos y $N_{\mathrm{log}}$ procesadores lógicos, la utilización media se calculó como
+\begin{equation}
+ U_{\mathrm{CPU}}=100\,\frac{\Delta C}{T N_{\mathrm{log}}}.
+\end{equation}
+Por etapa se sumaron los incrementos de CPU de todas sus intervenciones y se dividió por la duración acumulada de esa etapa y la capacidad del equipo. En intervalos breves, la resolución del contador puede producir un incremento de cero aun cuando se haya ejecutado la operación.
+
+La memoria se expresó en MiB ($2^{20}$ bytes). A partir de la lectura inicial $M_0$ y las muestras $M_j$ se obtuvieron el máximo observado $M_{\max}=\max_j M_j$ y el incremento global $\Delta M=M_{\max}-M_0$. Por etapa se registraron la memoria al primer ingreso, el máximo observado y el mayor aumento dentro de una intervención, medido respecto de su propio inicio. Los máximos de las etapas pueden incluir memoria retenida por MATLAB y se comparan sin sumarlos. El muestreo puede omitir picos entre lecturas.
+
+\subsection{Registro y verificación de las ejecuciones}
 \label{sec:met_registro_csv}
 
-Al guardar el primer resultado, el programa principal de AlgoritmoVM genera automáticamente el archivo \texttt{Rendimiento\_por\_ejecucion\_v2.csv} en la carpeta \texttt{resultados/Resultados\_Evaluacion} del proyecto. Si existe un registro de una versión anterior, el programa lo conserva e inicia otro archivo con las 36 columnas actuales. Cada ejecución se identifica mediante un código único para evitar registros duplicados.
+Cada ejecución se vinculó mediante un identificador único con su video, parámetros, equipo y mediciones. El registro CSV de \texttt{Mediciones3} contiene 128 campos por ejecución. Conserva los 57 campos de identificación, configuración, rendimiento y duración de las etapas, añade el tiempo de muestreo e incorpora siete campos por cada una de las diez etapas. Estos últimos recogen segundos y porcentaje de CPU, tres indicadores de memoria, número de muestras y número de intervenciones.
 
-Las columnas \textit{Complemento} y \texttt{Nombre\_Complemento} identifican si se aplicó una técnica adicional y cuál se utilizó. La configuración base se registra como \textit{No} y \textit{Ninguno}. Cuando se selecciona un complemento, se registra \textit{Sí} junto con su nombre (Guided Filter 2D, \mbox{GDGIF}, BVMF, Jerk-Aware o Handheld).
+Se contrastaron los 24 identificadores en los registros CSV, JSON y Excel. Se verificaron por decodificación las dimensiones, la frecuencia de reproducción y los recuentos de los 24 AVI, con 6900 cuadros de salida en total. Se comprobó que las duraciones de las etapas y sus tiempos de CPU sumaran los totales correspondientes y que la mayor lectura de memoria coincidiera con el máximo global.
 
-La columna \texttt{Filtro\_Temporal} identifica el filtro aplicado a la secuencia. Por ejemplo, en Riesz con Guided Filter 2D, el filtro temporal de movimiento es Butterworth pasabanda y el complemento actúa sobre cada imagen. La columna \texttt{Tipo\_Magnificacion} distingue entre \textit{Movimiento} y \textit{Color}, que incluye luminancia y crominancia.
+De las 240 combinaciones de ejecución y etapa, 192 correspondieron a operaciones realizadas. En las 48 restantes se registraron cero intervenciones y cero segundos de pared. El uso de CPU y la memoria quedaron sin valor para esas etapas. También se mantuvieron sin evaluar las métricas de calidad que requerían una salida ideal.
 
-Cada fila vincula el identificador y la fecha de guardado con el video, el tipo de escena, el algoritmo, sus parámetros y el entorno de ejecución. Se conservan por separado las frecuencias de captura y reproducción, los recuentos de cuadros de entrada y salida y la duración de captura.
+\subsection{Contribución de las etapas al tiempo de procesamiento}
+\label{sec:met_tiempo_etapas}
 
-El registro incluye el tiempo de procesamiento en segundos, los FPS, el factor $R$ y la clasificación operativa, junto con las lecturas de memoria inicial, máxima e incremental en MiB, el número de muestras de memoria, el tiempo de CPU, el número de procesadores lógicos y el porcentaje medio de utilización. Las observaciones permiten identificar incidencias y mediciones ausentes. Los indicadores que no puedan calcularse se conservarán como datos no disponibles (\texttt{NaN}), sin sustituirlos por ceros.
+Las diez etapas se cronometraron sin superponer intervalos. Cada una acumuló el tiempo de todos los cuadros, canales, escalas y orientaciones. La Tabla~\ref{tab:met_tiempo_etapas} relaciona las operaciones de movimiento con la descripción de la sección~\ref{sec:des_correspondencia}.
 
-La función \texttt{resumir\_rendimiento} agrupa las ejecuciones por video, algoritmo, complemento, filtro, tipo de magnificación, parámetros y entorno de cómputo. Se informarán el número de ejecuciones por grupo y, para cada indicador, la media, la desviación estándar muestral y el número de datos válidos. Si solo cuatro de cinco ejecuciones aportan lecturas de CPU, se promediarán esas cuatro. El análisis incorporará las valoraciones perceptuales y, cuando exista una referencia ideal, las métricas de calidad.
+En PVM se extrae cada banda para calcular su fase y se vuelve a extraer al amplificarla. Ambas extracciones cuentan en la descomposición. En color, EVM filtra los canales reducidos y PVM y Riesz modifican la amplitud y el residuo conservando la fase (sección~\ref{sec:des_internas_color}).
+
+\begin{table}[H]
+\centering
+\caption{Operaciones internas de las rutas base de movimiento en MATLAB.}
+\label{tab:met_tiempo_etapas}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}l*{3}{>{\raggedright\arraybackslash}X}@{}}
+\hline
+\textbf{Etapa} & \textbf{EVM} & \textbf{PVM} & \textbf{Riesz} \\ \hline
+Descomposición & Pirámide laplaciana de Y, I y Q & FFT espacial y bandas orientadas complejas de Y & Pirámide real y dos componentes de Riesz en Y \\
+Fase o amplitud & Se utilizan las intensidades & Diferencia de fase respecto al primer cuadro & Diferencias entre cuadros y acumulación en dos ejes \\
+Filtrado temporal & Filtro ideal de las intensidades & FIR de la fase por subbanda & Butterworth pasabanda en ambos ejes \\
+Suavizado & Sin paso separado & Ponderación por amplitud si $\sigma>0$ & Ponderación por amplitud en ambos ejes \\
+Amplificación & Ganancia limitada por escala & Rotación compleja de los coeficientes & Desplazamiento de fase de la banda real \\
+Reconstrucción & Síntesis laplaciana y suma del incremento & Suma de bandas en frecuencia y FFT inversa & Síntesis de la pirámide real \\ \hline
+\end{tabularx}
+\end{table}
+
+Las otras cuatro categorías son lectura y preparación, complemento, escritura y otras operaciones. La etapa de complemento permaneció inactiva en las 24 ejecuciones.
+
+Sea $T_{m,j}$ el tiempo acumulado por el método $m$ en la etapa $j$. Su participación porcentual es $100\,T_{m,j}/T_{\mathrm{proc},m}$. Para dos métodos $A$ y $B$ aplicados a la misma entrada, la diferencia de tiempos se descompuso en segundos mediante
+\begin{equation}
+ T_{\mathrm{proc},A}-T_{\mathrm{proc},B}
+ = \sum_{j=1}^{10}\left(T_{A,j}-T_{B,j}\right).
+ \label{eq:met_diferencia_etapas}
+\end{equation}
+Si $A$ tarda más que $B$, la mayor diferencia positiva identifica la etapa que más contribuye a la demora. Las diferencias negativas la compensan. Una etapa de larga duración en ambos métodos puede aportar poco a la diferencia total.
+
+El costo de consultar los contadores se registró por separado y se incluyó en el tiempo total. La instrumentación, el orden fijo y la inicialización pueden influir en los tiempos. Se mantuvieron separadas las sesiones con distinta instrumentación. La comparación es descriptiva. Queda pendiente la campaña de cinco repeticiones con seis configuraciones y seis secuencias para estimar la variabilidad entre ejecuciones equivalentes.

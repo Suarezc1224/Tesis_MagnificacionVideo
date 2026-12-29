@@ -58,7 +58,10 @@ function app = gui_evaluacion_videos(visibility)
     scale.Tooltip='Escala física por píxel, aplicable al desplazamiento en X o Y.';
     start=number(18,'Inicio captura (s)',0);
     finish=number(19,'Final (0 = comun)',0);
-    button(20,'Generar ensayo sintetico',@makeDemo);
+    ejemplos=fullfile(fileparts(fileparts(root)),'Reportes','PruebasVM','Ejemplos');
+    if isfile(fullfile(ejemplos,'vmmCreateEvaluationDemo.m'))
+        button(20,'Generar ensayo sintetico',@makeDemo);
+    end
     button(21,'Abrir guia metodologica',@openGuide);
     actions=uigridlayout(side,[3 1]); actions.RowHeight={34,34,'1x'};
     actions.Padding=[12 6 12 8]; actions.BackgroundColor=[0.94 0.97 0.99];
@@ -232,6 +235,9 @@ function app = gui_evaluacion_videos(visibility)
         folder=uigetdir(fileparts(root),'Guardar videos sinteticos de verificacion');
         if isequal(folder,0), return; end
         try
+            rutaAnterior=path;
+            restaurarRuta=onCleanup(@()path(rutaAnterior));
+            addpath(ejemplos,'-begin');
             files=vmmCreateEvaluationDemo(folder);
             uialert(app,['Ensayo creado en:' newline files.folder newline ...
                 'Use fs=30 Hz, eje X, f0=2 Hz y ganancia objetivo=5.'], ...

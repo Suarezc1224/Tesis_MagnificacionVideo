@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnificación de video · Comparación de referencia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#142e3c;font:16px/1.5 'Segoe UI',sans-serif}main{max-width:1050px;margin:auto;padding:32px 20px 48px}article{background:white;border:1px solid #d8dfdb;padding:24px;border-radius:14px;margin:20px 0}small,.caption{color:#4d6470;font-size:14px}h1,h2,p{margin:0 0 12px}h1{line-height:1.12;font-size:clamp(28px,4vw,46px);letter-spacing:-.03em}h2{font-size:22px}.tag{letter-spacing:2px;text-transform:uppercase;font-size:12px;font-weight:700;color:#176e65;margin:0 0 15px}
+nav,.legend{display:flex;flex-wrap:wrap;gap:15px;margin:18px 0}select{font:inherit;display:block;border:1px solid #a7bdbb;border-radius:6px;padding:7px 9px;color:inherit;background:#fff;max-width:100%}label{font-size:14px;font-weight:600;max-width:100%}.legend b:before{display:inline-block;content:"";width:12px;height:12px;margin-right:7px;background:#495f91;border-radius:2px}.legend b+b:before{background:#007b70}.legend b{font-size:14px}.row{display:grid;grid-template-columns:minmax(110px,160px) 1fr 80px;gap:16px;border-top:1px solid #e4e9e9;align-items:center;padding:12px 0}.row strong{font-size:15px}.line{display:flex;align-items:center;height:24px;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}.line i{background:#495f91;height:10px;border-radius:0 2px 2px 0;min-width:1px}.line+.line i{background:#007b70}.delta{font-size:14px;font-weight:700;text-align:right}.less{color:#006b5d}.more{color:#974127}a{color:#075f76}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}td,th{white-space:nowrap;padding:8px;border-bottom:1px solid #e4e9e9}td:first-child,th:first-child{text-align:left}th{background:#eef3f3}footer{font-size:14px} @media(max-width:560px){main{padding:16px 10px}article{padding:15px}.row{grid-template-columns:1fr 70px;gap:2px}.row strong{grid-column:1 / -1}.legend{gap:10px}}@media print{main{padding:0}article{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<main>
+<div class="tag">Tesis · Visión por computador &nbsp; / &nbsp; MATLAB R2024a</div>
+<h1>¿Qué cambia al magnificar el mismo video?</h1>
+<p>Una rejilla se desplaza a 2,4 Hz. La meta es multiplicar por cinco ese movimiento y conservar las demás frecuencias. Se compara el código distribuido por los autores con AlgorritmoVM, sin complementos.</p>
+<article><h2>Fidelidad del desplazamiento</h2>
+<nav><label>Señal de entrada<select id="scene"><option value="Mixta">Mixta · 1,2 + 2,4 + 7,2 Hz</option><option value="Pura">Pura · 2,4 Hz</option></select></label>
+<label>Medida<select id="metric"><option value="RMSE">Error frente al objetivo (px)</option><option value="RMSE_norm">Error con incremento igualado (px)</option><option value="Ganancia">Ganancia a 2,4 Hz (×)</option><option value="Fase_deg">Desfase absoluto a 2,4 Hz (°)</option><option value="Cambio_1p2">Alteración a 1,2 Hz (px)</option><option value="Cambio_7p2">Alteración a 7,2 Hz (px)</option></select></label></nav>
+<div class="legend"><b>Código de los autores</b><b>AlgorritmoVM</b></div>
+<div id="plot" aria-live="polite"></div><p class="caption" id="note"></p>
+</article><article>
+<h2>¿Cambió el filtro o cambió la configuración?</h2>
+<p>En PVM se fijaron el motor original, la escena mixta y la calidad de compresión 90. La tabla compara el error en píxeles. La última columna incluye todos los cambios de la tesis, incluida la calidad 95.</p>
+<div class="scroll"><table><thead><tr><th>PVM · RMSE (px)</th><th>Original</th><th>Original con<br>cortes equivalentes</th><th>Solo cambia<br>el filtro</th><th>Tesis completa</th></tr></thead>
+<tbody><tr><td>FIR</td><td>0,010920</td><td>—</td><td>0,010920</td><td>0,007254</td></tr><tr><td>Butterworth</td><td>0,399372</td><td>0,342529</td><td>0,342529</td><td>0,340726</td></tr><tr><td>IIR</td><td>0,436101</td><td>0,360057</td><td>0,360057</td><td>0,359926</td></tr></tbody></table></div>
+<p><strong>Butterworth e IIR.</strong> Ajustar los argumentos del código original reproduce el RMSE del filtro modificado con el mismo escritor. El aporte de la tesis es la interpretación de los cortes en Hz.</p>
+<p><strong>FIR.</strong> Cambiar solo la función temporal dio el mismo error a 120 cuadros. En una prueba separada con 121 muestras a 2,3802 Hz, el desfase del filtro pasó de −17,85° a prácticamente 0°.</p>
+<p class="caption">Al recodificar la entrada mixta sin magnificación se midieron errores de 0,01941 px con calidad 75, 0,00765 px con 90 y 0,00394 px con 95. No se restaron de los resultados.</p>
+</article>
+<article><h2>Qué se puede concluir</h2>
+<p><strong>EVM ideal</strong> conservó más amplitud y redujo el desfase. En la escena mixta alcanzó 1,68× frente a 1,29× de la referencia, aún lejos de la meta de 5×. En EVM con diferencia de pasabajos no se aprecia una ventaja consistente.</p>
+<p><strong>PVM con FIR</strong> fue la ruta más próxima a la referencia ideal para la rejilla en ambas versiones. La escena mixta también muestra el coste de la mayor respuesta de PVM IIR. La alteración a 7,2 Hz creció de 0,0044 a 0,0407 px.</p>
+<p><strong>Incidencia en el corte inferior.</strong> La función ideal laplaciana actual descartó la sinusoide de 1,8 Hz en una serie de 1200 muestras. El redondeo dejó ambas frecuencias computadas ligeramente por debajo del límite. El resultado a 2,4 Hz no depende de ese caso de borde.</p>
+<p class="caption">Son pruebas sintéticas locales. No establecen superioridad en videos reales ni reproducen los resultados publicados. El color de PVM y el controlador completo de Riesz carecen de una referencia directamente equivalente en el código disponible.</p>
+</article><article>
+<h2>Dos controles para interpretar la ganancia</h2>
+<div class="scroll"><table><thead><tr><th>Prueba</th><th>Meta</th><th>Autores</th><th>Tesis</th><th>RMSE autores</th><th>RMSE tesis</th></tr></thead>
+<tbody><tr><td>EVM ideal · α = 0</td><td>1×</td><td>0,656×</td><td>1,014×</td><td>0,0922 px</td><td>0,0039 px</td></tr>
+<tr><td>EVM color · α = 4</td><td>5×</td><td>3,042×</td><td>4,942×</td><td>11,121 niveles</td><td>0,689 niveles</td></tr></tbody></table></div>
+<p class="caption">El primer control comprueba si el video conserva su movimiento al desactivar la ganancia añadida. El segundo mide R − G en una superficie de color uniforme. Las unidades son distintas.</p>
+</article>
+<article><h2>Tiempo de procesamiento en la escena mixta</h2>
+<div class="scroll"><table><thead><tr><th>Ruta</th><th>Autores (s)</th><th>Tesis (s)</th><th>Autores (fps)</th><th>Tesis (fps)</th><th>Cuadros A / T</th></tr></thead><tbody>
+<tr><td>EVM · Ideal</td><td>7,07</td><td>6,61</td><td>15,43</td><td>18,14</td><td>109 / 120</td></tr>
+<tr><td>EVM · Butterworth</td><td>7,89</td><td>5,62</td><td>13,94</td><td>21,35</td><td>110 / 120</td></tr>
+<tr><td>EVM · IIR</td><td>4,64</td><td>6,62</td><td>23,70</td><td>18,13</td><td>110 / 120</td></tr>
+<tr><td>PVM · FIR</td><td>7,12</td><td>9,95</td><td>16,85</td><td>12,06</td><td>120 / 120</td></tr>
+<tr><td>PVM · Butterworth</td><td>7,71</td><td>9,48</td><td>15,57</td><td>12,65</td><td>120 / 120</td></tr>
+<tr><td>PVM · IIR</td><td>7,72</td><td>10,46</td><td>15,54</td><td>11,47</td><td>120 / 120</td></tr></tbody></table></div>
+<p class="caption">Una ejecución por caso, con lectura y escritura. El orden, la compilación inicial y la compresión pueden afectar estos tiempos. Los fps se calculan con los cuadros escritos. No son cifras de los artículos.</p>
+</article>
+<footer>96 × 96 px · 120 cuadros a 24 fps · ROI central de 64 × 64 · cuadros 41–100 · α = 4 · 1,8–3 Hz, salvo EVM IIR con coeficientes 0,4 y 0,05. Se ajustaron tres sinusoides y una constante mediante mínimos cuadrados. El RMSE compara señales centradas en el tiempo, no imágenes.<p><a href="PROTOCOLO.md">Protocolo</a> · <a href="videos.csv">Videos medidos (CSV)</a> · <a href="filtros.csv">Filtros aislados (CSV)</a> · <a href="controles.csv">Controles (CSV)</a></p></footer>
+</main><script>
+const data={"Pura":[["EVM · Ideal",{"RMSE":0.413083752,"RMSE_norm":0.253479,"Ganancia":1.249530027,"Fase_deg":-4.938112253,"Cambio_1p2":0,"Cambio_7p2":0.013007708},{"RMSE":0.364863756,"RMSE_norm":0.017179175,"Ganancia":1.680603398,"Fase_deg":0,"Cambio_1p2":0,"Cambio_7p2":0.000251471}],["EVM · Butterworth",{"RMSE":0.420756582,"RMSE_norm":0.276834884,"Ganancia":1.173550965,"Fase_deg":0.11819399,"Cambio_1p2":0,"Cambio_7p2":0.013068585},{"RMSE":0.421603879,"RMSE_norm":0.276349814,"Ganancia":1.165717399,"Fase_deg":-0.345311745,"Cambio_1p2":0,"Cambio_7p2":0.015257886}],["EVM · IIR",{"RMSE":0.407295258,"RMSE_norm":0.208860544,"Ganancia":1.303070992,"Fase_deg":-5.290000869,"Cambio_1p2":0.00021707,"Cambio_7p2":0.01149079},{"RMSE":0.404505238,"RMSE_norm":0.247326371,"Ganancia":1.340984942,"Fase_deg":-8.656187676,"Cambio_1p2":0.000376139,"Cambio_7p2":0.006229522}],["PVM · FIR",{"RMSE":0.008633689,"RMSE_norm":0.007110831,"Ganancia":5.043509297,"Fase_deg":0,"Cambio_1p2":0,"Cambio_7p2":0.009300775},{"RMSE":0.002579056,"RMSE_norm":0.002390298,"Ganancia":4.991069708,"Fase_deg":0,"Cambio_1p2":0,"Cambio_7p2":0.001381975}],["PVM · Butterworth",{"RMSE":0.37069809,"RMSE_norm":0.284808688,"Ganancia":1.745106868,"Fase_deg":-17.174572995,"Cambio_1p2":0,"Cambio_7p2":0.002327216},{"RMSE":0.323844936,"RMSE_norm":0.02428871,"Ganancia":2.054544578,"Fase_deg":-0.954840283,"Cambio_1p2":0,"Cambio_7p2":0.004040848}],["PVM · IIR",{"RMSE":0.41631448,"RMSE_norm":0.366594802,"Ganancia":1.244752996,"Fase_deg":-11.262939759,"Cambio_1p2":0,"Cambio_7p2":0.001812829},{"RMSE":0.342065411,"RMSE_norm":0.089142167,"Ganancia":1.900901097,"Fase_deg":5.112410906,"Cambio_1p2":0,"Cambio_7p2":0.005634205}]],"Mixta":[["EVM · Ideal",{"RMSE":0.426333134,"RMSE_norm":0.269623566,"Ganancia":1.287491015,"Fase_deg":-6.527596303,"Cambio_1p2":0.006582536,"Cambio_7p2":0.010963809},{"RMSE":0.379790108,"RMSE_norm":0.019660344,"Ganancia":1.681514223,"Fase_deg":-0.043207546,"Cambio_1p2":0.001065512,"Cambio_7p2":0.002802606}],["EVM · Butterworth",{"RMSE":0.444209622,"RMSE_norm":0.60595787,"Ganancia":1.122103187,"Fase_deg":-1.006703748,"Cambio_1p2":0.014590479,"Cambio_7p2":0.011795493},{"RMSE":0.438675666,"RMSE_norm":0.357379587,"Ganancia":1.169135886,"Fase_deg":-0.308825538,"Cambio_1p2":0.017585538,"Cambio_7p2":0.006206725}],["EVM · IIR",{"RMSE":0.425125988,"RMSE_norm":0.480565586,"Ganancia":1.309771753,"Fase_deg":-6.34650391,"Cambio_1p2":0.04610219,"Cambio_7p2":0.014262349},{"RMSE":0.422212114,"RMSE_norm":0.456782637,"Ganancia":1.346133832,"Fase_deg":-8.698627701,"Cambio_1p2":0.050367078,"Cambio_7p2":0.012263386}],["PVM · FIR",{"RMSE":0.010919602,"RMSE_norm":0.010895827,"Ganancia":4.991070603,"Fase_deg":0.14242552,"Cambio_1p2":0.004787978,"Cambio_7p2":0.00232334},{"RMSE":0.007253784,"RMSE_norm":0.007248408,"Ganancia":5.001635271,"Fase_deg":0.028703548,"Cambio_1p2":0.004798403,"Cambio_7p2":0.006014267}],["PVM · Butterworth",{"RMSE":0.399371878,"RMSE_norm":0.481421017,"Ganancia":1.66924246,"Fase_deg":-16.518237714,"Cambio_1p2":0.099650727,"Cambio_7p2":0.016239633},{"RMSE":0.340726399,"RMSE_norm":0.238367887,"Ganancia":2.076670633,"Fase_deg":-1.40696135,"Cambio_1p2":0.084279875,"Cambio_7p2":0.03033819}],["PVM · IIR",{"RMSE":0.436101213,"RMSE_norm":0.654162498,"Ganancia":1.259347561,"Fase_deg":-13.661841913,"Cambio_1p2":0.066219094,"Cambio_7p2":0.004443114},{"RMSE":0.359925534,"RMSE_norm":0.269296441,"Ganancia":1.908418633,"Fase_deg":4.90071263,"Cambio_1p2":0.071912489,"Cambio_7p2":0.040732956}]]};
+const $=id=>document.getElementById(id), fmt=(x,d=4)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+function draw(){
+ const k=$('metric').value, gain=k==='Ganancia', norm=k==='RMSE_norm', sc=$('scene').value;
+ const rows=data[sc], series=rows.map(([name,a,b])=>[name,Math.abs(a[k]),Math.abs(b[k])]);
+ const max=Math.max(...series.flatMap(r=>r.slice(1)),0.00001);
+ const digits=k==='Fase_deg'?2:gain?3:4;
+ const line=x=>'<div class="line"><i style="width:'+x*71/max+'%"></i>'+fmt(x,digits)+'</div>';
+ $('plot').innerHTML=series.map(([name,a,b])=>{
+  const d=100*(b-a)/a, delta=gain||a<.0001?'':(d>0?'+':'')+fmt(d,1)+' %';
+  return '<div class="row"><strong>'+name+'</strong><div>'+line(a)+line(b)+'</div><div class="delta '+(d<=0?'less':'more')+'">'+delta+'</div></div>';
+ }).join('');
+ $('note').textContent=(gain?'El objetivo es 5×. Una barra más larga solo ayuda si se acerca a ese valor.':'Menor es mejor. El porcentaje expresa el cambio relativo al código de los autores. Se omite si la referencia es inferior a 0,0001.')+(norm?' Se reescala solo el incremento medido, sin corregir la fase. El cálculo puede amplificar el ruido cuando el incremento es pequeño.':'')+(k.startsWith('Cambio')?' Esta medida incluye los cambios de amplitud y fase. En la señal pura, una componente nueva indica distorsión.':'');
+}
+$('scene').onchange=draw;$('metric').onchange=draw;draw();
+</script></html>

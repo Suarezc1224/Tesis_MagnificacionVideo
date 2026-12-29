@@ -111,10 +111,3 @@ fclose(fid);
 if (count ~= size(mtx,1)*size(mtx,2))
   fprintf(1,'Warning: File output terminated early!');
 end
-	  
-%%% TEST:
-% foo = 257*rand(100)-1;
-% pgmWrite(foo,'foo.pgm',[0 255]);
-% foo2=pgmRead('foo.pgm');
-% size(find((foo2-round(foo))~=0))
-% foo(find((foo2-round(foo))~=0))

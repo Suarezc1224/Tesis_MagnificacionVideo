@@ -6,7 +6,9 @@ Las claves corresponden a las 43 referencias citadas en los capítulos incluidos
 
 ## Traducciones al español
 
-Los diez PDF incluyen 49 resaltados con notas de lectura. El **amarillo** identifica el método y sus parámetros, el **verde** señala resultados de los autores y el **naranja** marca limitaciones o riesgos de artefactos. Abra el panel de comentarios del lector de PDF para recorrer los pasajes. Los resultados corresponden a los artículos, no a ensayos de la tesis.
+Las diez traducciones iniciales incluyen 49 resaltados con notas de lectura. El **amarillo** identifica el método y sus parámetros, el **verde** señala resultados de los autores y el **naranja** marca limitaciones o riesgos de artefactos. Abra el panel de comentarios del lector de PDF para recorrer los pasajes. Los resultados corresponden a los artículos, no a ensayos de la tesis.
+
+- **Riesz para movimiento y color** · Fontanari y Oliveira. [Traducción al español](02_Complementos/Espanol/2021_Fontanari_Oliveira_Riesz_ES.pdf) · [Prepublicación original](02_Complementos/2021_Fontanari_Oliveira_Riesz.pdf) · [Fuente UFRGS, página 7 del PDF](https://www.inf.ufrgs.br/~oliveira/pubs_files/MCM_Riesz/Fontanari_Oliveira_Simultaneous_Motion_and_Intensity_Magnification_low_res.pdf#page=7). El año del archivo corresponde a la prepublicación. La sección 5 empieza en la página impresa 8.
 
 - **Algoritmos base** · [EVM](01_Algoritmos_base/Espanol/2012_Wu_EVM_ES.pdf) · [PVM](01_Algoritmos_base/Espanol/2013_Wadhwa_PVM_ES.pdf) · [Riesz](01_Algoritmos_base/Espanol/2014_Wadhwa_Riesz_ES.pdf)
 - **Complementos** · [Guided Filter 2010](02_Complementos/Espanol/2010_He_Guided_Filter_ECCV_ES.pdf) · [Guided Filter 2013](02_Complementos/Espanol/2013_He_Guided_Filter_TPAMI_ES.pdf) · [Jerk-Aware](02_Complementos/Espanol/2018_Takeda_Jerk_Aware_ES.pdf) · [BVMF](02_Complementos/Espanol/2022_Takeda_BVMF_ES.pdf) · [GDGIF](02_Complementos/Espanol/2024_Yang_Jiang_GDGIF_ES.pdf) · [Handheld](02_Complementos/Espanol/2026_Zang_Handheld_RGOMP_ES.pdf)
@@ -39,6 +41,44 @@ La [interfaz MATLAB](../AlgorritmoVM/README.md) reúne las tres familias. Para c
 | Handheld (RGOMP) | [Zang et al. (2026)](02_Complementos/2026_Zang_Handheld_RGOMP.pdf) | [`zang2026phase`](https://doi.org/10.1016/j.cviu.2026.104806) | [Cámara en mano](../AlgorritmoVM/PVM/metodos/handheld_phase_magnification/handheldPhaseMagnification.m) |
 
 Los dos trabajos de He, Sun y Tang describen el mismo filtro. En EVM, la [adaptación de Jerk-Aware y BVMF al canal Y](../AlgorritmoVM/EVM/evmIncrementoColor.m) actúa sobre intensidad. En PVM, las variantes de movimiento actúan sobre fase.
+
+La [revisión de complementos y dependencias numéricas](../AlgorritmoVM/COMPLEMENTOS.md) distingue los cinco métodos disponibles de seis candidatos. Documenta las etapas publicadas para Wiener 2D, wavelets y laplaciano local rápido, las variantes bilaterales y las operaciones que dependen de MATLAB. Las nuevas fichas bibliográficas del 21 de diciembre de 2026 quedan disponibles para consulta, sin añadir citas a los capítulos.
+
+### Preprocesamiento de ruido de cámara
+
+| Artículo y clave | Relación con el [perfil de video](../AlgorritmoVM/COMPLEMENTOS.md#preprocesamiento-de-ruido-iso) |
+| --- | --- |
+| [Jin et al., CVPR 2025](https://doi.org/10.1109/CVPR52734.2025.00200), `jin2025classic` | [Sección 3.2 y tabla 2](https://openaccess.thecvf.com/content/CVPR2025/papers/Jin_Classic_Video_Denoising_in_a_Machine_Learning_World_Robust_Fast_CVPR_2025_paper.pdf#page=4). Alineación y fusión de cinco cuadros, seguidas de filtrado espacial. Evalúan CRVD convertido a sRGB entre ISO 1600 y 25 600. |
+| [Dewil et al., WACV 2021](https://doi.org/10.1109/WACV48630.2021.00277), `dewil2021self` | [Figura 7](https://openaccess.thecvf.com/content/WACV2021/papers/Dewil_Self-Supervised_Training_for_Blind_Multi-Frame_Video_Denoising_WACV_2021_paper.pdf#page=8). Video real de exteriores de CRVD a ISO 12 800. La tabla 3 corresponde a datos simulados. MF2F queda como antecedente. |
+| [Hasinoff et al., 2016](https://doi.org/10.1145/2980179.2980254), `hasinoff2016burst` | [Ecuaciones 6–7 y ventanas solapadas](https://people.csail.mit.edu/hasinoff/pubs/HasinoffEtAl16-hdrplus.pdf#page=6). Fuente de la fusión Wiener citada por Jin. El trabajo original estudia ráfagas fotográficas. |
+
+#### Perfil fotográfico conservado
+
+Tamer Rabie (2004), [Adaptive hybrid mean and median filtering of high-ISO long-exposure sensor noise for digital photography](https://doi.org/10.1117/1.1668279), *Journal of Electronic Imaging*, 13(2), 264–277. Clave `rabie2004adaptive`. El [texto del autor, sección 5](https://www.cs.toronto.edu/~tamer/papers/Rabie_JEI_13%282%29_264_277_April_04.pdf#page=5) describe HM-ACWMF y muestra una comparación fotográfica entre ISO 400 y 6400 en las figuras 8 y 9. La [adaptación a video](../AlgorritmoVM/COMPLEMENTOS.md#preprocesamiento-de-ruido-iso) conserva el tratamiento por canal y documenta el uso del perfil de esa escena. El enlace remite al original externo.
+
+### Artículos sobre aplicaciones en magnificación
+
+Se incorporaron los siguientes cuatro artículos originales el 21 de diciembre de 2026. La columna de procedencia enlaza la fuente del PDF guardado.
+
+| Artículo local | Aplicación descrita | Clave y DOI | Procedencia |
+|---|---|---|---|
+| [Kooij y van Gemert (2016)](02_Complementos/2016_Kooij_Bilateral_profundidad.pdf) | El filtro bilateral usa profundidad RGB+D para separar movimientos a distintas distancias y tratar oclusiones. | [`kooij2016depth`](https://doi.org/10.1007/978-3-319-46484-8_28) | [Jan van Gemert](https://jvgemert.github.io/pub/depthAwareMotionMagnificationECCV16.pdf) |
+| [Shahadi et al. (2020)](02_Complementos/2020_Shahadi_Wavelets.pdf#page=5) | Daubechies 4 y umbral suave entre la amplificación y la síntesis espacial. | [`shahadi2020denoising`](https://doi.org/10.11591/ijece.v10i5.pp4701-4711) | [IJECE](https://ijece.iaescore.com/index.php/IJECE/article/download/20617/14181) |
+| [Valente et al. (2022)](02_Complementos/2022_Valente_Wiener_TVD.pdf#page=4) | Wiener 2D y variación total como alternativas para mejorar la imagen tras la magnificación por fase. | [`valente2022quantification`](https://doi.org/10.1016/j.measurement.2021.110508) | [NSF Public Access Repository](https://par.nsf.gov/servlets/purl/10348110) |
+| [Shahadi et al. (2023)](02_Complementos/2023_Shahadi_Wavelets_Lanczos.pdf) | Combinación de remuestreo Lanczos y reducción de ruido por wavelets. El original confirma cuatro autores y páginas 399–414. | [`shahadi2023performance`](https://doi.org/10.12785/ijcds/130133) | [Universidad de Baréin](https://journal.uob.edu.bh/server/api/core/bitstreams/a8bdaea4-34dd-4298-9caf-d25a1c1cba0f/content) |
+
+Dos referencias se mantienen en línea. [Verma y Raman (2018)](https://doi.org/10.1007/978-981-10-7898-9_10), `verma2018edge`, describen el laplaciano local rápido antes de EVM en el [resumen del capítulo](https://www.researchgate.net/publication/318055014_Edge-Aware_Spatial_Filtering_Based_Motion_Magnification). [Yang y Jiang (2024)](https://doi.org/10.1016/j.bspc.2024.106575), `yang2024vessels`, describen un bilateral temporal para pulsaciones vasculares en el [resumen publicado](https://www.sciencedirect.com/science/article/pii/S1746809424006335). Se verificaron los resúmenes. Los sitios consultados no entregaron un PDF descargable durante la revisión. El artículo sobre vasos sanguíneos es distinto del de GDGIF.
+
+### Fundamentos de filtrado de imágenes
+
+Estos cuatro artículos sustentan los operadores de imagen. Su aplicación a las señales de EVM, PVM o Riesz necesita una justificación específica.
+
+| Artículo local | Fundamento | Procedencia del PDF |
+|---|---|---|
+| [Perona y Malik (1990)](02_Complementos/1990_Perona_Malik_Difusion_anisotropica.pdf) | [Difusión anisotrópica](https://doi.org/10.1109/34.56205) | [Caltech](https://authors.library.caltech.edu/records/1p8h5-5x870/files/PERieeetpami90.pdf?download=1) |
+| [Tomasi y Manduchi (1998)](02_Complementos/1998_Tomasi_Manduchi_Bilateral_espacial.pdf) | [Bilateral espacial por distancia y semejanza de intensidad](https://doi.org/10.1109/ICCV.1998.710815) | [Carlo Tomasi, Duke](https://users.cs.duke.edu/~tomasi/papers/tomasi/tomasiIccv98.pdf) |
+| [Buades, Coll y Morel (2011)](02_Complementos/2011_Buades_Medias_no_locales.pdf) | [Medias no locales](https://doi.org/10.5201/ipol.2011.bcm_nlm) | [IPOL, revisión de 2022](https://www.ipol.im/pub/art/2011/bcm_nlm/revisions/2022-01-01/article.pdf) |
+| [Aubry et al. (2014)](02_Complementos/2014_Aubry_Laplaciano_local_rapido.pdf) | [Laplaciano local rápido](https://doi.org/10.1145/2629645) | [Manuscrito de los autores, MIT CSAIL](https://people.csail.mit.edu/sparis/publi/2014/tog/Aubry_14-Fast_Local_Laplacian_Filters.pdf) |
 
 ## 03 · Paneles solares
 

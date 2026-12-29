@@ -1,5 +1,6 @@
-function csvPath = vmmGuardarRendimiento(evaluationFolder,evaluation,videoType)
+function [csvPath,row] = vmmGuardarRendimiento(evaluationFolder,evaluation,videoType)
 % Una fila por ejecución, con los parámetros capturados al procesar.
+% [~,fila] = vmmGuardarRendimiento([],e,tipo) devuelve la fila para un lote.
     [nombre,filtroTemporal,tipo] = identificarConfiguracion( ...
         jsondecode(evaluation.parameters),string(evaluation.algorithm));
     indicador = "No";
@@ -49,18 +50,39 @@ function csvPath = vmmGuardarRendimiento(evaluationFolder,evaluation,videoType)
     row.Equipo = string(getenv('COMPUTERNAME'));
     row.Plataforma = string(computer);
     row.Version_MATLAB = string(version);
+    columnas36 = row.Properties.VariableNames;
+    segundos = [];
+    if isfield(evaluation,'stageSeconds'), segundos = evaluation.stageSeconds; end
+    row = [row vmmColumnasEtapas(segundos,evaluation.processingSeconds)];
+    columnas57 = row.Properties.VariableNames;
+    if isfield(evaluation,'stageResources')
+        [plantillas,campos]=vmmCamposRecursos();
+        etapas=vmmNombresEtapas();
+        row.Tiempo_Muestreo_s=evaluation.samplingSeconds;
+        for i=1:numel(etapas)
+            recurso=evaluation.stageResources.(etapas{i});
+            for j=1:numel(campos)
+                row.(sprintf(plantillas{j},etapas{i}))=recurso.(campos{j});
+            end
+        end
+    end
+    if isempty(evaluationFolder) && nargout==2
+        csvPath = '';
+        return
+    end
     [csvPath,versionCSV] = vmmRutaRendimiento(evaluationFolder);
     if isfile(csvPath)
         previousRows = readtable(csvPath,'TextType','string');
         expectedNames = row.Properties.VariableNames;
         % Conservar las cabeceras históricas sin modificar sus filas.
-        columnas34 = setdiff(expectedNames,{'Filtro_Temporal','Tipo_Magnificacion'},'stable');
+        columnas34 = setdiff(columnas36,{'Filtro_Temporal','Tipo_Magnificacion'},'stable');
         columnas33 = setdiff(columnas34,{'Nombre_Complemento'},'stable');
         columnas32 = setdiff(columnas33,{'Complemento'},'stable');
         nombres = previousRows.Properties.VariableNames;
         anterior = isequal(nombres,columnas32) || isequal(nombres,columnas33) || ...
-            isequal(nombres,columnas34);
-        if ~isequal(nombres,expectedNames) && ~(anterior && versionCSV < 5)
+            isequal(nombres,columnas34) || isequal(nombres,columnas36) || ...
+            (isequal(nombres,columnas57) && ~isequal(nombres,expectedNames));
+        if ~isequal(nombres,expectedNames) && ~(anterior && versionCSV < 7)
             error('GUI:EvaluationCsvSchema', ...
                 'El CSV existente no coincide con el esquema esperado; no se modificó.');
         end
@@ -101,12 +123,12 @@ function [nombre,filtro,tipo] = identificarConfiguracion(p,algoritmo)
     elseif metodo == "Bilateral Video Magnification Filter" || filtro == "BVMF"
         nombre = "BVMF";
         filtro = "Bilateral (BVMF)";
-    elseif metodo == "Jerk-Aware Acceleration" || filtro == "JerkAware"
-        nombre = "Jerk-Aware";
-        filtro = "Jerk-Aware";
     elseif metodo == "Handheld Phase (RGOMP)"
         nombre = "Handheld";
         % Handheld aplica el filtrado Jerk-Aware antes de la reconstrucción RGOMP.
+        filtro = "Jerk-Aware";
+    elseif metodo == "Jerk-Aware Acceleration" || filtro == "JerkAware"
+        nombre = "Jerk-Aware";
         filtro = "Jerk-Aware";
     elseif metodo == "Phase-Based + Guided Filter" || ...
             (isfield(p,'GuidedRadius') && p.GuidedRadius > 0) || ...
@@ -120,9 +142,16 @@ function [nombre,filtro,tipo] = identificarConfiguracion(p,algoritmo)
             filtro = "Diferencia de Butterworth";
         case {"IIR","differenceOfIIR"}
             filtro = "Diferencia de IIR";
-        case "FIRWindowBP"
+        case {"FIRWindowBP","FIR"}
             filtro = "FIR (Hamming)";
+        case "ButterworthBP"
+            filtro = "Butterworth pasabanda";
+        case "IIRHz"
+            filtro = "IIR diferencial (Hz)";
         case ""
             filtro = "Sin registrar";
+    end
+    if isfield(p,'PerfilTemporal') && strcmp(p.PerfilTemporal,'Comun')
+        filtro = "Común · " + filtro;
     end
 end

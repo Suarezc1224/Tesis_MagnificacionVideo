@@ -16,7 +16,7 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
     ,alpha, lambda_c, fl, fh ...
     ,samplingRate, chromAttenuation, progressFcn, varargin)
     % Opcionales tras progressFcn: radio GF en píxeles (0 = apagado) y epsilon.
-    [guidedRadius,guidedEpsilon,suffix] = evmGuidedOptions(varargin{:});
+    [guidedRadius,guidedEpsilon,suffix,etapa] = evmGuidedOptions(varargin{:});
 
     if nargin < 9
         progressFcn = [];
@@ -32,6 +32,7 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
         '-chromAtn-' num2str(chromAttenuation) suffix '.avi']);
 
     % Read video
+    etapa('Lectura');
     vid = VideoReader(vidFile);
     % Extract video info
     vidHeight = vid.Height;
@@ -46,6 +47,7 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
     startIndex = 1;
     endIndex = len;
 
+    etapa('Escritura');
     vidOut = VideoWriter(outName);
     vidOut.FrameRate = fr;
 
@@ -54,21 +56,26 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
     writerCleanup = onCleanup(@() close(vidOut)); %#ok<NASGU>
 
     % firstFrame
+    etapa('Lectura');
     temp.cdata = read(vid, startIndex);
     [rgbframe,~] = frame2im(temp);
     rgbframe = im2double(rgbframe);
     frame = rgb2ntsc(rgbframe);
 
+    etapa('Descomposicion');
     [pyr,pind] = buildLpyr(frame(:,:,1),'auto');
     pyr = repmat(pyr,[1 3]);
     [pyr(:,2),~] = buildLpyr(frame(:,:,2),'auto');
     [pyr(:,3),~] = buildLpyr(frame(:,:,3),'auto');
+    etapa('FiltradoTemporal');
     lowpass1 = pyr;
     lowpass2 = pyr;
     pyr_prev = pyr;
     
     output = rgbframe;
+    etapa('Escritura');
     writeVideo(vidOut,im2uint8(output));
+    etapa('Otros');
     reportProgress(progressFcn, 0, 'Preparando filtro Butterworth');
 
     nLevels = size(pind,1);
@@ -77,17 +84,20 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
         
             progmeter(i-startIndex,endIndex - startIndex + 1);
         
+            etapa('Lectura');
             temp.cdata = read(vid, i);
             [rgbframe,~] = frame2im(temp);
 
             rgbframe = im2double(rgbframe);
             frame = rgb2ntsc(rgbframe);
             
+            etapa('Descomposicion');
             [pyr(:,1),~] = buildLpyr(frame(:,:,1),'auto');
             [pyr(:,2),~] = buildLpyr(frame(:,:,2),'auto');
             [pyr(:,3),~] = buildLpyr(frame(:,:,3),'auto');
 
             %% temporal filtering
+            etapa('FiltradoTemporal');
             lowpass1 = (-high_b(2) .* lowpass1 + high_a(1).*pyr + ...
 			high_a(2).*pyr_prev)./high_b(1);
             lowpass2 = (-low_b(2) .* lowpass2 + low_a(1).*pyr + ...
@@ -98,6 +108,7 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
             pyr_prev = pyr;     
             
             %% amplify each spatial frequency bands according to Figure 6 of our paper
+            etapa('Amplificacion');
             ind = size(pyr,1);
 
             delta = lambda_c/8/(1+alpha);
@@ -134,6 +145,7 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
             
             
             %% Render on the input video
+            etapa('Reconstruccion');
             output = zeros(size(frame));
             
             output(:,:,1) = reconLpyr(filtered(:,1),pind);
@@ -144,8 +156,10 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
             output(:,:,3) = output(:,:,3)*chromAttenuation;
 
             if guidedRadius > 0
+                etapa('Complemento');
                 output(:,:,1) = vmmGuidedFilter2D(frame(:,:,1), output(:,:,1), guidedRadius, guidedEpsilon);
             end
+            etapa('Reconstruccion');
             output = frame + output;
             
             output = ntsc2rgb(output); 
@@ -154,12 +168,16 @@ function outName = amplify_spatial_lpyr_temporal_butter(vidFile, outDir ...
             output(output > 1) = 1;
             output(output < 0) = 0;
 
+            etapa('Escritura');
             writeVideo(vidOut,im2uint8(output));
+            etapa('Otros');
             reportProgress(progressFcn, min(0.99, (i-startIndex)/max(1,endIndex-startIndex)), ...
                 'Filtrando y escribiendo fotogramas');
                   
     end
+    etapa('Escritura');
     clear writerCleanup;
+    etapa('Otros');
     reportProgress(progressFcn, 1, 'Procesamiento terminado');
 end
 

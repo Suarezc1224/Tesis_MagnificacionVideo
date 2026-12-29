@@ -1,0 +1,61 @@
+{
+  "nombre": "C0036",
+  "fuente": "Data\\Sin_identificar\\Grabaciones\\Originales_camara\\C0036.MP4",
+  "fs": 1000,
+  "alpha": 2,
+  "n": 324,
+  "banda": [
+    43.125,
+    56.875
+  ],
+  "recorte": [
+    777,
+    577,
+    192,
+    256
+  ],
+  "objeto": [
+    813,
+    605,
+    112,
+    51,
+    2
+  ],
+  "control": [
+    808,
+    728,
+    131,
+    64,
+    2
+  ],
+  "fondo": [
+    851,
+    797,
+    60,
+    16
+  ],
+  "jin": {
+    "method": "Jin2025-adapted",
+    "doi": "10.1109/CVPR52734.2025.00200",
+    "temporal": true,
+    "radius": 2,
+    "timeBoundary": "available",
+    "colorSpace": "YCbCr-full-255",
+    "alignment": "Farneback",
+    "scale": 0.25,
+    "tile": 8,
+    "stride": 4,
+    "sigmaYCbCr": [
+      1,
+      1,
+      1
+    ],
+    "noise": "MAD-HH-first-frame",
+    "levels": 3,
+    "spatialSigma": 1,
+    "rangeFactor": 1.5,
+    "cutFloor": 24,
+    "cutFactor": 4
+  },
+  "matlab": "24.1.0.2537033 (R2024a)"
+}

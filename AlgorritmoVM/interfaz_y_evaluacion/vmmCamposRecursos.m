@@ -1,0 +1,9 @@
+function [plantillas,campos,largos]=vmmCamposRecursos()
+% Correspondencia entre encabezados CSV, campos JSON y tabla por etapa.
+    plantillas={'Tiempo_CPU_%s_s','CPU_Promedio_%s_pct','RAM_PrimeraEntrada_%s_MiB', ...
+        'RAM_Maxima_%s_MiB','RAM_AumentoMaximoVisita_%s_MiB','Muestras_RAM_%s','Visitas_%s'};
+    campos={'cpuSeconds','cpuAveragePercent','ramFirstMiB','ramMaxMiB', ...
+        'ramMaxGrowthMiB','ramSamples','visits'};
+    largos={'Tiempo_CPU_s','CPU_Promedio_pct','RAM_PrimeraEntrada_MiB','RAM_Maxima_MiB', ...
+        'RAM_AumentoMaximoVisita_MiB','Muestras_RAM','Visitas'};
+end

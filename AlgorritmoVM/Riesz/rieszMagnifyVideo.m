@@ -16,7 +16,9 @@ addParameter(p,'SamplingRate',[],@(v) isempty(v)|| ...
 addParameter(p,'Overwrite',false,@(v) islogical(v)&&isscalar(v));
 addParameter(p,'Verbose',true,@(v) islogical(v)&&isscalar(v));
 addParameter(p,'ProgressFcn',[],@(v) isempty(v)||isa(v,'function_handle'));
+addParameter(p,'Etapa',@(~) [],@(f) isa(f,'function_handle'));
 parse(p,varargin{:});
+etapa = p.Results.Etapa;
 radius = p.Results.GuidedRadius;
 epsilon = p.Results.GuidedEpsilon;
 validateattributes(radius,{'numeric'},{'real','scalar','finite','integer','nonnegative'});
@@ -30,6 +32,7 @@ outPath = char(java.io.File(outputFile).getCanonicalPath());
 assert(~strcmpi(inPath,outPath),'Riesz:SameFile','Input and output must differ.');
 [folder,~,extension] = fileparts(outputFile);
 assert(isempty(folder)||isfolder(folder),'Riesz:Folder','Output folder does not exist.');
+etapa('Lectura');
 reader = VideoReader(inputFile);
 samplingRate = p.Results.SamplingRate;
 if isempty(samplingRate)
@@ -38,6 +41,7 @@ end
 assert(hasFrame(reader),'Riesz:EmptyVideo','Input video contains no frames.');
 first = readFrame(reader);
 [luminance,chroma] = splitFrame(first);
+etapa('Descomposicion');
 state = rieszInitialize(luminance,samplingRate,alpha,lowHz,highHz, ...
     'Sigma',p.Results.Sigma,'Levels',p.Results.Levels);
 switch lower(extension)
@@ -50,6 +54,7 @@ switch lower(extension)
     otherwise
         error('Riesz:Extension','Output must be .avi, .mp4 or .m4v.');
 end
+etapa('Escritura');
 writer = VideoWriter(outputFile,profile);
 writer.FrameRate = reader.FrameRate;
 writer.Quality = 95;
@@ -57,16 +62,24 @@ open(writer);
 cleanup = onCleanup(@() close(writer));
 timer = tic;
 % Preserve frame count; first frame uses the same spatial synthesis baseline.
+etapa('Reconstruccion');
 baseline = reconNewPyr(state.previous.coefficients,state.previous.sizes);
-writeVideo(writer,mergeFrame(baseline,chroma,luminance,radius,epsilon));
+frame = mergeFrame(baseline,chroma,luminance,radius,epsilon,etapa);
+etapa('Escritura');
+writeVideo(writer,frame);
+etapa('Otros');
 count = 1;
 totalFrames = max(1, ceil(reader.Duration*reader.FrameRate));
 reportProgress(p.Results.ProgressFcn, min(0.99, count/totalFrames), ...
     'Procesando fotogramas con la piramide de Riesz');
 while hasFrame(reader)
+    etapa('Lectura');
     [luminance,chroma] = splitFrame(readFrame(reader));
-    [magnified,state] = rieszProcessFrame(luminance,state);
-    writeVideo(writer,mergeFrame(magnified,chroma,luminance,radius,epsilon));
+    [magnified,state] = rieszProcessFrame(luminance,state,etapa);
+    frame = mergeFrame(magnified,chroma,luminance,radius,epsilon,etapa);
+    etapa('Escritura');
+    writeVideo(writer,frame);
+    etapa('Otros');
     count = count+1;
     reportProgress(p.Results.ProgressFcn, min(0.99, count/totalFrames), ...
         'Procesando fotogramas con la piramide de Riesz');
@@ -74,8 +87,10 @@ while hasFrame(reader)
         fprintf('Riesz: %d frames processed\n',count);
     end
 end
+etapa('Escritura');
 clear cleanup; % Close before returning; the callback also runs on errors.
-info = struct('inputFile',inPath,'outputFile',outPath, ...
+etapa('Otros');
+info = struct('inputFile',inPath,'outputFile',outPath,...
     'frames',count,'fps',reader.FrameRate,'samplingRate',samplingRate,'alpha',alpha, ...
     'bandHz',[lowHz highHz],'sigma',p.Results.Sigma,'levels',state.levels, ...
     'guidedRadius',radius,'guidedEpsilon',epsilon,'elapsedSeconds',toc(timer),'profile',profile);
@@ -100,10 +115,12 @@ else
 end
 end
 
-function frame = mergeFrame(y,chroma,guide,radius,epsilon)
+function frame = mergeFrame(y,chroma,guide,radius,epsilon,etapa)
 if radius > 0
+    etapa('Complemento');
     y = guide + vmmGuidedFilter2D(guide,y-guide,radius,epsilon);
 end
+etapa('Reconstruccion');
 if isempty(chroma)
     frame = y;
 else
