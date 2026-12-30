@@ -59,7 +59,9 @@ function descripcion=evm1080(fuente,destino,f,avance)
         for i=1:numel(js)
             p=rgb2ntsc(im2double(readFrame(v)));
             p(:,:,1)=p(:,:,1)+reshape(planos(:,i),alto,ancho);
-            writeVideo(w,im2uint8(min(max(ntsc2rgb(p),0),1)));
+            rgb=im2uint8(min(max(ntsc2rgb(p),0),1));
+            if isfield(f,'medirRGB'), f.medirRGB(rgb); end
+            writeVideo(w,rgb);
             avance(.5+js(i)/(2*n),'EVM reconstruccion');
         end
     end

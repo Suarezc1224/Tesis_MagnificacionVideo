@@ -64,7 +64,7 @@ summary{cursor:pointer;color:var(--muted)}
 <main>
 <header>
 <div><p class="kicker">Magnificación de video · Encuesta</p><h1>Sintéticos a 30 y 1000 fps</h1></div>
-<div class="links"><a href="Analisis_1000fps.pdf" class="file">Análisis técnico en PDF</a><a href="../informe.html">Resultados nativos</a></div>
+<div class="links"><!--INICIO--><a href="Analisis_1000fps.pdf" class="file">Análisis técnico en PDF</a><a href="../informe.html">Resultados nativos</a></div>
 </header>
 <nav aria-label="Elegir montaje">
 <div class="options scenes" role="group" aria-label="Escena">
@@ -116,17 +116,11 @@ summary{cursor:pointer;color:var(--muted)}
 </details>
 </main>
 <script>
-const datos=/*DATOS*/{}, escenas=/*ESCENAS*/{};
+const datos=/*DATOS*/{}, escenas=/*ESCENAS*/{}, notas=/*NOTAS*/{};
 const el=s=>document.querySelector(s), all=s=>document.querySelectorAll(s), v=el('video');
 let escena='O01', alpha='10', actual='';
 const clave=(s,a)=>s+'_a'+String(a).padStart(2,'0');
 const num=(x,signo=false)=>(signo&&x>0?'+':'')+x.toFixed(2).replace('.',',').replace('-','−');
-function nota(){
-  if(escena==='O01')return 'PVM logra la mayor ganancia de movimiento. La entrada de 1000 fps ya tiene una relación armónico/residuo 20,06 dB mayor. Observa cuánto queda en D.';
-  if(escena==='O02')return 'Los tres métodos desplazan más píxeles a 1000 fps. La ganancia baja porque la amplitud del original también aumenta, de 0,173 a 0,196 px.';
-  if(escena==='O05')return alpha==='20'?'A 1000 fps, EVM y Riesz superan 36 dB en el canal rojo. PVM alcanza 30,78 dB. La ganancia de los tres baja al cambiar de tasa.':'Los tres métodos reducen la ganancia a 1000 fps. El original ya mejora 3,92 dB en la relación armónico/residuo.';
-  return alpha==='20'?'En el canal azul, los tres métodos acercan más píxeles a los extremos de nivel. El ajuste empeora frente a α = 10 a ambas tasas.':'El canal azul presenta mayor ganancia a 1000 fps en los tres métodos. Con α = 10 se obtiene el mejor ajuste de los tres valores evaluados a ambas tasas.';
-}
 function reproducir(t){
   function ir(){v.currentTime=t;v.play().catch(()=>{});}
   if(v.readyState>=1)ir();else v.onloadedmetadata=ir;
@@ -144,7 +138,7 @@ function mostrar(s,a){
   el('#title').textContent=escenas[s];
   el('#g').innerHTML=datos[k].map(([m,g,h,x])=>'<tr><td>'+m+'</td><td>'+num(g)+'×</td><td>'+num(h)+'×</td><td>'+num(x,true)+' %</td></tr>').join('');
   el('#r').innerHTML=datos[k].map(([m,g,h,x,r,d])=>'<tr><td>'+m+'</td><td>'+num(r,true)+'</td><td>'+num(d,true)+'</td></tr>').join('');
-  el('#note').textContent=nota();
+  el('#note').textContent=notas[k];
   el('#link').href=k+'.mp4';el('#link').textContent='Abrir '+k+'.mp4';
   el('#err').hidden=true;
   el('#seek').max=color?1133:799;

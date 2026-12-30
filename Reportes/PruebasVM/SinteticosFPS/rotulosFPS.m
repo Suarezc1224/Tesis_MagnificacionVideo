@@ -1,4 +1,5 @@
-function [panel,digitos]=rotulosFPS(id,a,datos,lento)
+function [panel,digitos]=rotulosFPS(id,a,datos,lento,esControl)
+if nargin<5, esControl=false; end
 % Las zonas de video empiezan en x=224,644,1064,1484 e y=144,614 (base cero).
 W=1920; H=1080;
 lienzo=java.awt.image.BufferedImage(W,H,1);
@@ -21,6 +22,10 @@ texto(titulo,153,57,35,1,claro,'l');
 texto(objetivo,935,56,30,0,suave,'c');
 caja(1066,19,158,52,'223D50',12);
 texto(sprintf('α = %d',a),1145,55,30,1,claro,'c');
+if esControl
+    caja(1246,19,209,52,'164448',12);
+    texto('Originales MJ2',1350,53,23,1,tintas{2},'c');
+end
 if lento
     modo='Cámara lenta'; detalle='1 ms por cuadro  ·  Un ciclo desde 5 s';
 else

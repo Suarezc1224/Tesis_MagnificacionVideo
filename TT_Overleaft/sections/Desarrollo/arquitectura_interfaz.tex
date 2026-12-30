@@ -1,0 +1,138 @@
+En este capítulo se describe la implementación de los métodos de magnificación de video en MATLAB. Inicialmente, se presentan la arquitectura del sistema y la interfaz gráfica desarrollada. A continuación, se analiza la respuesta de EVM, PVM y Riesz ante movimientos y cambios de color de amplitud y frecuencia conocidas.
+
+\section{Arquitectura del sistema de magnificación de video}
+\label{sec:des_arquitectura}
+
+Con el fin de comparar los tres métodos a partir de una misma secuencia, se integraron en la aplicación AlgorritmoVM. La \fig{fig:des_arquitectura} presenta las etapas comprendidas entre la lectura del video y su reconstrucción.
+
+% AlgorritmoVM/iniciar_vm.m e interfaz_y_evaluacion/gui_magnification.m.
+% Rutas de referencia de movimiento y crominancia, sin complementos opcionales.
+\begin{figure}[H]
+\centering
+\begingroup
+\definecolor{vmAzul}{RGB}{15,58,94}
+\definecolor{vmVerde}{RGB}{0,99,102}
+\definecolor{vmLinea}{RGB}{50,85,108}
+\setstretch{1}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  every node/.style={align=center,font=\fontsize{10}{11.5}\selectfont,inner sep=0pt},
+  paso/.style={rectangle,rounded corners=2pt,draw=vmAzul!65,line width=0.6pt,
+    fill=vmAzul!5,text=vmAzul,minimum height=1.12cm,text width=15.15cm},
+  metodo/.style={paso,draw=vmVerde!80,fill=vmVerde!6,text=vmVerde,
+    text width=4.83cm,minimum height=2.92cm},
+  salida/.style={paso,text width=7.39cm,minimum height=1.28cm},
+  enlace/.style={draw=vmLinea,line width=0.8pt},
+  flujo/.style={enlace,-{Stealth[length=2mm,width=1.6mm]}}
+]
+  \node[paso,fill=vmAzul,text=white] (entrada) at (0,0)
+    {\textbf{Adquisición de la secuencia}\\Lectura del archivo, dimensiones y frecuencia de reproducción};
+  \node[paso] (pre) at (0,-1.60)
+    {\textbf{Preprocesamiento}\\Verificación de la frecuencia de captura y conversión de los cuadros de RGB a YIQ};
+  \node[paso,draw=vmVerde,fill=vmVerde,text=white,minimum height=0.64cm]
+    (descomp) at (0,-2.96) {\textbf{Descomposición según el método y el modo de magnificación}};
+  \node[metodo] (evm) at (-5.16,-4.84)
+    {\textbf{EVM}\\[2pt]\textit{Movimiento}\\Intensidad en las\\bandas laplacianas\\[2pt]\textit{Color}\\Crominancia reducida};
+  \node[metodo] (pvm) at (0,-4.84)
+    {\textbf{PVM}\\[2pt]\textit{Movimiento}\\Fase de las bandas\\orientadas\\[2pt]\textit{Color}\\Amplitud y residuo};
+  \node[metodo] (riesz) at (5.16,-4.84)
+    {\textbf{Riesz}\\[2pt]\textit{Movimiento}\\Diferencias de fase\\entre cuadros sucesivos\\[2pt]\textit{Color}\\Amplitud y residuo};
+  \node[paso] (filtro) at (0,-7.41)
+    {\textbf{Filtrado temporal y amplificación}\\Selección de la banda de interés y aplicación del incremento nominal $\alpha$};
+  \node[paso] (recon) at (0,-9.01)
+    {\textbf{Reconstrucción}\\Síntesis de la señal modificada y composición de los cuadros RGB};
+  \node[salida] (vista) at (-3.88,-10.77)
+    {\textbf{Video y parámetros}\\Vista previa y guardado del video AVI\\con su ficha de parámetros en JSON};
+  \node[salida] (coste) at (3.88,-10.77)
+    {\textbf{Registro de la ejecución}\\Tiempo de procesamiento, uso de CPU\\y memoria del proceso en el archivo CSV};
+  \draw[flujo] (entrada) -- (pre);
+  \draw[flujo] (pre) -- (descomp);
+  \foreach \rama in {evm,pvm,riesz}{
+    \draw[flujo] (\rama.south) -- (\rama.south |- filtro.north);
+  }
+  \draw[flujo] (filtro) -- (recon);
+  \foreach \fin in {vista,coste}{
+    \draw[flujo] (recon.south -| \fin.north) -- (\fin.north);
+  }
+\end{tikzpicture}
+\endgroup
+\caption[Arquitectura del sistema de magnificación en MATLAB]{Etapas del procesamiento de video en AlgorritmoVM y señales empleadas por cada método para magnificar el movimiento y el color. Elaboración propia.}
+\label{fig:des_arquitectura}
+\end{figure}
+
+Para magnificar el movimiento, EVM emplea las variaciones de intensidad, mientras que PVM y Riesz utilizan las de fase. Al magnificar el color, estos dos últimos métodos incorporan el residuo de baja frecuencia espacial para recuperar la variación en regiones uniformes.
+
+\clearpage
+\section{Interfaz gráfica de usuario}
+\label{sec:des_interfaz}
+
+En MATLAB R2024a se desarrolló una \gls{GUI} que integra el procesamiento, la evaluación y la comparación de los videos. Se accede a ella mediante la función \texttt{iniciar\_vm}.
+
+\subsection{Configuración y ejecución del procesador}
+\label{sec:des_gui_procesador}
+
+Como se observa en la \fig{fig:des_gui_procesador}, se destinó una pestaña a cada método para conservar su configuración al modificar los parámetros de los demás.
+
+% Capturas de las ventanas de AlgorritmoVM mediante exportapp. El recorte
+% se aplica al componer la página y conserva las imágenes originales.
+\begin{figure}[H]
+\centering
+\includegraphics[trim={0 113bp 0 0},clip,width=\linewidth]{figures/desarrollo/gui_procesador.png}
+\caption[Configuración del procesador de video]{Ventana de procesamiento con los parámetros iniciales de EVM para la magnificación de movimiento, antes de seleccionar el video. Captura propia.}
+\label{fig:des_gui_procesador}
+\end{figure}
+
+Al cargar el video, el campo de la frecuencia de captura $f_s$ toma inicialmente el valor de la frecuencia de reproducción. En grabaciones a cámara lenta, ambas frecuencias pueden diferir, por lo que es necesario verificar $f_s$ antes de establecer la banda de interés.
+
+En la magnificación de movimiento se utilizaron las funciones \texttt{amplify\_spatial\_lpyr\_temporal\_ideal}, \texttt{phaseAmplify} y \texttt{rieszMagnifyVideo} para EVM con filtrado ideal, PVM y Riesz, respectivamente. Para magnificar el color se empleó la función \texttt{magnificarColorPiramide}, que procesa las componentes de crominancia $I$ y $Q$ de acuerdo con el método seleccionado.
+
+Una vez reconstruido el video, se puede comparar cada cuadro con su correspondiente en la secuencia original. La opción \textit{Guardar resultado} permite conservar el video, sus parámetros y el registro de rendimiento descrito en la sección~\ref{sec:met_registro_csv}.
+
+\clearpage
+\subsection{Evaluación del video reconstruido}
+\label{sec:des_gui_evaluacion}
+
+Para determinar en qué medida se amplificó la señal presente en el video original, se incorporó un módulo que permite evaluar las secuencias una vez codificadas. En la \fig{fig:des_gui_evaluacion} se presentan los parámetros considerados en este análisis.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.41\linewidth}
+  \centering
+  \includegraphics[trim={4bp 42bp 348bp 40bp},clip,width=\linewidth]{figures/desarrollo/gui_evaluacion.png}
+\end{minipage}\hfill%
+\begin{minipage}[c]{0.54\linewidth}
+  \justifying\setlength{\parindent}{0pt}
+  Mediante la opción \textit{Evaluar videos y gráficas} se seleccionan el video original y las secuencias magnificadas. Sobre el primer cuadro del original se delimita una \gls{ROI}, cuyas coordenadas se conservan en todas las secuencias.
+
+  En el caso del movimiento, se estima el desplazamiento a lo largo del eje horizontal o vertical. Para los cambios de color, se analiza la variación temporal de la intensidad del canal seleccionado.
+
+  Si se dispone de una salida ideal, esta se incorpora como referencia para evaluar la fidelidad de la reconstrucción, conforme a lo descrito en la sección~\ref{sec:met_programa_evaluacion}.
+\end{minipage}
+\caption[Panel de evaluación objetiva]{Configuración del módulo de evaluación objetiva para la medición del desplazamiento horizontal. Captura propia.}
+\label{fig:des_gui_evaluacion}
+\end{figure}
+
+La ubicación de la región de interés depende del fenómeno que se desea analizar. Por ejemplo, si un círculo de color uniforme se desplaza horizontalmente, la intensidad en el centro puede permanecer constante, mientras que en los bordes laterales se aprecia el desplazamiento. En cambio, si el círculo permanece fijo y varía la intensidad del canal rojo, la región central permite cuantificar esta variación sin incluir el fondo.
+
+Para evitar que la franja de parámetros añadida al archivo AVI intervenga en la medición, la función \texttt{vmmAnalyzeVideos} recupera las dimensiones de la imagen útil del archivo JSON. Asimismo, se considera únicamente el intervalo común a los videos. De esta forma, cuando la amplitud de entrada es medible, la ganancia se obtiene a partir de señales que corresponden a la misma región y al mismo intervalo de tiempo.
+
+\clearpage
+\subsection{Comparación sincronizada y consulta del rendimiento}
+\label{sec:des_gui_comparacion}
+
+Con el propósito de relacionar los cambios observados en los videos con el costo computacional de cada método, se incorporó la opción \textit{Comparar tres métodos}. En la \fig{fig:des_gui_comparacion} se presenta, a manera de ejemplo, la escena O01, en la cual un círculo se desplaza horizontalmente. La reproducción sincronizada permite observar la posición del círculo en el mismo instante de las cuatro secuencias.
+
+% Data/Mediciones3/AlgorritmoVM/Comparacion_VM.csv, Escena=O01.
+% Tiempo_Procesamiento_s, Tiempo_Descomposicion_s y Tiempo_Reconstruccion_s.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/desarrollo/gui_comparacion.png}
+\caption[Comparación de EVM, PVM y Riesz en la interfaz]{Comparación de la secuencia original y los videos magnificados de O01. A la derecha se presenta la diferencia de tiempo entre PVM y Riesz por etapa. Captura propia a partir de los registros de \texttt{Mediciones3}.}
+\label{fig:des_gui_comparacion}
+\end{figure}
+
+Como se observa en la tabla inferior, al procesar los 300 cuadros de O01 con una banda de 1 a 3~Hz y $\alpha=10$, PVM requirió $169{,}79$~s y Riesz $35{,}51$~s. De los $134{,}28$~s de diferencia, los mayores aportes correspondieron a la descomposición ($43{,}26$~s) y a la reconstrucción ($42{,}30$~s), de acuerdo con la ecuación~\eqref{eq:met_diferencia_etapas}. Estos valores corresponden a una ejecución por método en las condiciones de la sección~\ref{sec:met_coste_lote}.
+
+Por su parte, para la evaluación subjetiva se diseñó la presentación por pares descrita en la sección~\ref{sec:met_encuesta}. En la plataforma web, los videos se identifican con las letras A y B, de manera que el observador pueda valorar la diferencia visual sin conocer el algoritmo empleado ni su tiempo de procesamiento.
+
+\clearpage

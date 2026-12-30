@@ -1,30 +1,30 @@
 \section{Diseño metodológico y alcance experimental}
 \label{sec:met_diseno_experimental}
 
-Se compararon la \gls{EVM}, la \gls{PVM} y la magnificación mediante pirámides de Riesz en MATLAB R2024a. Los tres métodos se aplicaron a una misma entrada por escena. Para interpretar las diferencias se distinguieron la amplitud de la señal, la facilidad con que una persona puede percibirla y los recursos necesarios para obtener el video. El capítulo~\ref{cap:MarcoTeorico} presenta los fundamentos de los tres métodos \cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz}.
+A partir de los fundamentos expuestos en el capítulo~\ref{cap:MarcoTeorico}, se implementaron en MATLAB R2024a la \gls{EVM}, la \gls{PVM} y la magnificación mediante pirámides de Riesz~\cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz}. Para determinar en qué medida varía la respuesta de un método a otro, se procesó una misma secuencia con cada uno de ellos.
 
-La caracterización de cuatro escenas sintéticas permitió comprobar el comportamiento de los métodos ante señales conocidas. En las grabaciones propias de una estructura de tres niveles se estudió el movimiento a partir de referencias visibles en la imagen. Para preparar la encuesta y medir el rendimiento se utilizaron las cuatro escenas sintéticas y cuatro fragmentos de colecciones externas. Las grabaciones propias se analizaron por separado.
+La selección de las secuencias dependió de la magnitud que se deseaba analizar. En las cuatro escenas sintéticas se conocían las características de la señal que debía amplificarse. En cambio, en las grabaciones propias de la estructura de tres niveles fue necesario estimar el movimiento a partir de puntos de referencia visibles en la imagen. Por esta razón, las grabaciones de la estructura se analizaron por separado. Para preparar la encuesta y medir el rendimiento computacional se emplearon las cuatro escenas sintéticas y cuatro fragmentos de colecciones externas.
 
-En cada comparación base se mantuvo el mismo incremento nominal $\alpha$ para los tres métodos. La ganancia observada se midió respecto de la entrada cuando la señal era identificable. La encuesta quedó preparada para un piloto y las mediciones de rendimiento corresponden a una ejecución por combinación de escena y método.
+En cada comparación inicial se fijó el mismo incremento nominal $\alpha$ para los tres métodos. Puesto que este parámetro por sí solo no indica cuánto se amplificó la señal, se calculó la ganancia observada siempre que fue posible medir la oscilación de entrada. Para estudiar la percepción de los cambios se preparó una encuesta, cuya prueba piloto queda pendiente. Las mediciones de rendimiento corresponden a una ejecución por escena y método.
 
 \section{Preparación de las secuencias y registro de parámetros}
 \label{sec:met_preparacion}
 
-Para cada entrada se registraron la procedencia, las dimensiones, la cantidad de cuadros, el formato y la frecuencia de reproducción. Se distinguió esta última de la frecuencia de captura y se documentó el eje temporal empleado en el filtro y en la medición. Cada salida se vinculó con su entrada y sus parámetros de procesamiento.
+Una misma secuencia puede reproducirse a una velocidad distinta de aquella a la que se capturó. Esta diferencia interviene en la selección de la banda de paso y en la interpretación de la frecuencia medida. Por ello, para cada video se distinguió la frecuencia de captura de la de reproducción y se especificó cuál se utilizó en el filtrado y en el análisis. Además, se registraron la procedencia, las dimensiones, el número de cuadros y el formato de la entrada, así como los parámetros empleados para obtener cada salida.
 
 Cuando la captura fue uniforme y su frecuencia $f_s$ era conocida, el tiempo del cuadro de índice $n$, contado desde cero, se calculó en segundos mediante
 \begin{equation}
  t_n=\frac{n}{f_s}.
  \label{eq:met_tiempo_captura}
 \end{equation}
-Para los fragmentos derivados se conservó la correspondencia con los cuadros de origen cuando pudo establecerse. Si solo se conocía la reproducción, las frecuencias se expresaron sobre esa escala temporal y se indicó la limitación en cada caso.
+En los fragmentos se mantuvo, cuando fue posible, la correspondencia con los cuadros del video de origen. En aquellos casos en los que únicamente se conocía la frecuencia de reproducción, se expresaron las frecuencias respecto de esta escala de tiempo y se indicó la limitación correspondiente.
 
-El conjunto sintético comprende cuatro escenas de $400\times400$ píxeles, con 300 cuadros a 30 cuadros por segundo y una duración de 10~s. En O01 y O02 se modifica la posición de una figura gris, mientras que en O05 y O06 se modifica su color manteniendo fijo el contorno. Se conservan los identificadores de los videos para relacionar cada medición con su estímulo y con el modelo de la sección~\ref{sec:des_entradas}.
+Las cuatro secuencias sintéticas tienen una resolución de $400\times400$ píxeles y constan de 300 cuadros. A razón de 30 cuadros por segundo, cada secuencia tiene una duración de 10~s. En las escenas O01 y O02 se desplaza una figura gris, mientras que en O05 y O06 se modifica el color de la figura y se mantiene fijo su contorno. En lo que sigue se emplean estos identificadores para relacionar las mediciones con el modelo descrito en la sección~\ref{sec:des_entradas}.
 
 \section{Configuración de los algoritmos por tipo de señal}
 \label{sec:met_matriz}
 
-Para cada escena sintética se conservó un original y se generaron tres salidas con $\alpha=10$, sin filtros complementarios. El análisis comprende así cuatro referencias y doce videos procesados. La Tabla~\ref{tab:met_matriz_variantes} distingue las operaciones de movimiento de las de color, ya que el mismo algoritmo modifica magnitudes distintas según el modo seleccionado.
+Para cada una de las cuatro escenas se conservó el video original y se obtuvieron tres versiones magnificadas con $\alpha=10$, sin aplicar filtros complementarios. De esta manera se dispuso de cuatro videos de referencia y doce videos procesados. En la Tabla~\ref{tab:met_matriz_variantes} se indica qué componente se modificó en cada método según se tratara de magnificar el movimiento o el color.
 
 \begin{table}[htbp]
 \centering
@@ -42,35 +42,39 @@ Riesz & Fase orientada, filtro Butterworth pasabanda causal y suavizado de 2 pí
 \end{tabularx}
 \end{table}
 
-Para las dos vibraciones, EVM procesó un bloque de 30 cuadros que contiene dos ciclos completos y se repitió su salida diez veces. El generador produce exactamente la misma entrada en cada bloque, lo que permite aplicar el filtro ideal periódico con menor consumo de memoria. PVM y Riesz procesaron los 300 cuadros consecutivos. En color, los tres métodos trabajaron sobre las componentes $I$ y $Q$ del espacio YIQ, reducidas a $100\times100$ muestras, y añadieron los incrementos reconstruidos a la resolución de entrada.
+En las escenas de movimiento, cada bloque de 30 cuadros contiene dos ciclos completos de la vibración y es idéntico al siguiente. Esta periodicidad permitió procesar un solo bloque con el filtro ideal de EVM y repetir diez veces la salida, con lo cual se redujo la memoria requerida. En PVM y Riesz se procesaron los 300 cuadros consecutivos.
+
+Para magnificar el color se redujeron las componentes $I$ y $Q$ del espacio YIQ a $100\times100$ muestras. En los tres métodos, los incrementos obtenidos se reconstruyeron a la resolución original antes de sumarlos a la entrada.
 
 \section{Extracción de señales y estimación de las magnitudes}
 \label{sec:met_medicion}
 
 \subsection{Posición del contorno y color interior}
 
-Cada MP4 se decodificó cuadro a cuadro. En O01 se promediaron las filas 196 a 205 de la imagen en escala de grises para obtener un perfil horizontal y en O02 se promediaron las columnas del mismo intervalo para obtener un perfil vertical. En cada perfil se calculó el nivel medio entre el fondo, estimado en las posiciones 30 a 60, y el interior, estimado entre 181 y 220. Mediante interpolación lineal se localizaron los dos cruces con ese nivel, cuyo punto medio estima la posición del centro y cuya separación permite comprobar la dimensión aparente de la figura.
+Para determinar el desplazamiento de la figura se localizó su contorno en cada cuadro decodificado del archivo MP4. En O01 se obtuvo un perfil horizontal al promediar las filas 196 a 205 de la imagen en escala de grises. De manera análoga, en O02 se promediaron las columnas del mismo intervalo para obtener un perfil vertical.
 
-En O05 y O06 la región de interés (\gls{ROI}) abarcó las filas y columnas 181 a 220. Se promedió el canal rojo en el círculo y el azul en el cuadrado, ambos en niveles de ocho bits. Asimismo, se midieron la luminancia central, el canal seleccionado en el fondo entre las filas y columnas 21 y 60 y la posición de los dos ejes, a fin de detectar cambios ajenos a la modulación programada.
+En cada perfil se estimó la intensidad del fondo entre las posiciones 30 y 60 y la del interior de la figura entre las posiciones 181 y 220. El valor medio de ambas intensidades se empleó como umbral. Mediante interpolación lineal se determinaron los dos puntos de cruce con dicho umbral. El punto medio entre los cruces permitió estimar la posición del centro y la distancia entre ellos, la dimensión aparente de la figura.
+
+En las escenas O05 y O06, la variación de color se midió en una región de interés (\gls{ROI}) comprendida entre las filas y columnas 181 y 220. En el círculo se promedió el nivel del canal rojo y en el cuadrado, el del canal azul. Ambas mediciones se expresaron en niveles de ocho bits. Para identificar cambios ajenos a la modulación programada, se examinó también la luminancia central, la posición de la figura en ambos ejes y el nivel del canal seleccionado en el fondo, entre las filas y columnas 21 y 60.
 
 \subsection{Amplitud, frecuencia y ganancia observada}
 
-La frecuencia dominante se comprobó mediante el máximo del espectro de la señal una vez retirada su media. Con 300 muestras a 30~Hz, la separación entre frecuencias es de $0{,}1$~Hz. Para estimar la amplitud se ajustó por mínimos cuadrados una constante y dos componentes en cuadratura a la frecuencia programada $f_0$, común al original y a sus tres salidas. Si $z_n$ representa la posición o el nivel del canal medido, se obtiene
+Una vez sustraído el valor medio de la señal, se localizó el máximo de su espectro para identificar la frecuencia dominante. Para los 300 cuadros muestreados a 30~Hz, la separación entre frecuencias consecutivas es de $0{,}1$~Hz. Dado que los instantes de muestreo pueden no coincidir con los extremos de la oscilación, se estimó su amplitud mediante un ajuste por mínimos cuadrados. Para ello se empleó la misma frecuencia programada $f_0$ en el original y en las tres salidas. Si $z_n$ representa la posición de la figura o el nivel del canal seleccionado, se tiene
 \begin{equation}
  z_n=\bar z+b\sin(2\pi f_0t_n)+c\cos(2\pi f_0t_n)+e_n,
  \qquad A=\sqrt{b^2+c^2},
  \label{eq:met_ajuste_estimulos}
 \end{equation}
-donde $\bar z$ es el nivel medio y $e_n$ es el residuo. Así se estima la amplitud aunque los cuadros no coincidan con los extremos de la oscilación. La ganancia observada se calculó mediante
+donde $\bar z$ corresponde al valor medio de la señal, $b$ y $c$ son los coeficientes de las componentes en cuadratura y $e_n$ es el residuo del ajuste. A partir de la amplitud $A$ estimada en cada video se calculó la ganancia observada
 \begin{equation}
  G=\frac{A_{\mathrm{salida}}}{A_{\mathrm{entrada}}},
  \label{eq:met_amplitud_ganancia}
 \end{equation}
-tomando como denominador la amplitud del MP4 original de cada escena. Esta razón es adimensional y requiere una entrada medible. Las amplitudes de movimiento se expresan en píxeles y las de color en niveles del canal correspondiente.
+en la que $A_{\mathrm{entrada}}$ corresponde a la amplitud medida en el MP4 original de la escena. El desplazamiento se expresa en píxeles y la variación de color en niveles del canal analizado. En ambos casos, la ganancia es adimensional y su cálculo requiere que la amplitud de entrada sea medible.
 
 \subsection{Comprobación espacial y temporal}
 
-Se revisaron la frecuencia, el movimiento en el eje perpendicular, las dimensiones del contorno y la saturación. Para localizar los cambios se restaron dos cuadros próximos a extremos opuestos del ciclo de entrada, con los mismos índices en las cuatro versiones. La ganancia se estimó con los 300 cuadros para limitar el efecto del desfase.
+Para determinar en qué zonas de la imagen se produjo la variación, se seleccionaron dos cuadros cercanos a extremos opuestos del ciclo de entrada y se obtuvo su diferencia. Se utilizaron los mismos índices en las cuatro versiones. En cambio, para calcular la ganancia se emplearon los 300 cuadros, a fin de reducir la influencia del desfase entre las señales. Se revisaron, además, la frecuencia, el movimiento en el eje perpendicular al desplazamiento, las dimensiones del contorno y la saturación.
 
 \section{Análisis de las grabaciones propias de la estructura}
 \label{sec:met_videos_reales}
@@ -78,7 +82,7 @@ Se revisaron la frecuencia, el movimiento en el eje perpendicular, las dimension
 \subsection{Procedencia y escala de tiempo}
 
 % Evidencia: Reportes/PruebasVM/CamaraPropia/PROTOCOLO.md y Data/resultados/CamaraPropia/{inventario,metricas}.csv.
-Se analizaron 17 archivos de una estructura de tres niveles, con un total de 6918 cuadros de entrada. La Tabla~\ref{tab:met_camara_propia} distingue las tomas de cámara de los fragmentos derivados. Los dos recortes de la Sony conservan cuadros de las grabaciones C0075 y C0078, por lo que se excluyeron del recuento de observaciones independientes.
+Para estudiar el movimiento de la estructura de tres niveles se analizaron 17 archivos que, en conjunto, contienen 6918 cuadros de entrada. En la Tabla~\ref{tab:met_camara_propia} se diferencian las tomas de cámara de los fragmentos obtenidos a partir de ellas. Los dos recortes de la cámara Sony proceden de las grabaciones C0075 y C0078, por lo que no se contabilizaron como observaciones independientes.
 
 \begin{table}[htbp]
 \centering
@@ -96,15 +100,15 @@ Celular & 7 & 2216 & Se aproximó una cadencia uniforme mediante el inverso de l
 \end{tabularx}
 \end{table}
 
-Los 588 cuadros de C0075 representan $0{,}588$~s de captura y $23{,}52$~s de reproducción. El filtro y el análisis espectral se calcularon con la frecuencia de captura. En las exportaciones del celular se desconoce la cadencia física original. Tampoco se verificaron la sincronía entre dispositivos, la sensibilidad ISO ni el tiempo de exposición. Se interpretaron los resultados por toma, sin atribuir las diferencias observadas al tipo de cámara.
+La importancia de distinguir las dos escalas de tiempo se aprecia en la grabación C0075. Sus 588 cuadros corresponden a $0{,}588$~s de captura y a $23{,}52$~s de reproducción. En este caso se utilizó la frecuencia de captura tanto para el filtrado como para el análisis espectral. En las exportaciones del celular se desconoce la frecuencia de captura original. Puesto que tampoco se verificaron la sincronización entre dispositivos, la sensibilidad ISO ni el tiempo de exposición, se analizó cada toma por separado y se evitó atribuir las diferencias al tipo de cámara.
 
 \subsection{Regiones de medida y selección de la banda}
 
-En la primera evaluación se extrajo un área de $1024\times1024$ píxeles de cada cuadro y se promediaron bloques de $8\times8$ píxeles por canal. Sobre la imagen resultante de $128\times128$ se delimitaron dos regiones de la columna derecha y una de pared. La posición horizontal de la región superior fue la señal principal. La región inferior permitió examinar el movimiento común a ambas alturas y la pared sirvió para medir fluctuaciones de luminancia.
+Inicialmente, se seleccionó un área de $1024\times1024$ píxeles en cada cuadro y se promediaron, por canal, bloques de $8\times8$ píxeles. En la imagen de $128\times128$ píxeles así obtenida se delimitaron dos regiones de la columna derecha y una de la pared. Se tomó como señal principal la posición horizontal de la región superior de la columna. La región inferior permitió examinar el movimiento común a ambas alturas, mientras que en la pared se midieron las fluctuaciones de luminancia.
 
-El desplazamiento se estimó con los gradientes de la imagen media de entrada. Se compensaron los cambios de brillo y contraste con la misma plantilla para todos los videos de la toma. Sin calibración espacial ni referencia de excitación, se informó el desplazamiento proyectado en píxeles de la escala analizada \cite{hartley2004multiple}.
+Para estimar el desplazamiento se utilizaron los gradientes de la imagen media de entrada. Los cambios de brillo y contraste se compensaron con una misma plantilla para todos los videos de cada toma. Al carecer de una calibración espacial y de una referencia de excitación, el desplazamiento proyectado se expresó en píxeles de la imagen analizada~\cite{hartley2004multiple}.
 
-La banda se fijó antes de magnificar. Se retiró la tendencia lineal de la señal de entrada en el 80\,\% central del registro y se aplicó una ventana de Hann. Se buscó el máximo espectral $f_0$ entre 10 y 200~Hz en la Sony y entre $0{,}6$ y 14~Hz de reproducción en el celular. Para $N$ cuadros totales y una frecuencia de análisis $f_a$, el semiancho $w$ y los cortes inferior y superior fueron
+Con la finalidad de seleccionar la banda de paso a partir del movimiento original, se analizó la señal de entrada antes de magnificarla. Para ello se eliminó la tendencia lineal en el 80\,\% central del registro y se aplicó una ventana de Hann. En las grabaciones de la cámara Sony se buscó la frecuencia del máximo espectral $f_0$ entre 10 y 200~Hz. En los videos del celular, la búsqueda se efectuó entre $0{,}6$ y 14~Hz de reproducción. Para un registro de $N$ cuadros y una frecuencia de análisis $f_a$, se determinaron el semiancho $w$ y las frecuencias de corte $f_l$ y $f_h$ mediante las siguientes expresiones.
 \begin{equation}
  w=\max\left(\frac{2f_a}{N},\,0{,}08 f_0\right),\quad
  f_l=\max\left(\frac{f_a}{N},\,f_0-w\right),\quad
@@ -113,25 +117,29 @@ La banda se fijó antes de magnificar. Se retiró la tendencia lineal de la señ
 \end{equation}
 Así, en C0075 se empleó una frecuencia de ajuste de $11{,}92$~Hz y una banda de $8{,}52$ a $15{,}32$~Hz. Se conservaron los valores sin redondear durante el procesamiento.
 
-Para una ventana de $N_v$ cuadros, la separación espectral fue $\Delta f=f_a/N_v$. El relleno con ceros permitió buscar el máximo con paso $\Delta f/8$. Para estimar amplitud y fase se añadió una tendencia lineal al modelo de la ecuación~\eqref{eq:met_ajuste_estimulos} y se ajustó la misma $f_0$ en la entrada y en cada salida. Se examinaron también el residuo, el desfase, la ganancia y la proporción de muestras próximas a los extremos de luminancia.
+La separación entre las frecuencias del espectro de una ventana de $N_v$ cuadros es $\Delta f=f_a/N_v$. Mediante el relleno con ceros se evaluó el espectro a intervalos de $\Delta f/8$ para localizar el máximo. A continuación, se incorporó una tendencia lineal al modelo de la ecuación~\eqref{eq:met_ajuste_estimulos} y se estimaron la amplitud y la fase a la misma frecuencia $f_0$ en la entrada y en cada salida. Se examinaron también el residuo, el desfase, la ganancia y la proporción de muestras próximas a los extremos de luminancia.
 
-Se consideró consistente una entrada cuando la relación entre el valor eficaz del armónico y el del residuo alcanzó al menos 0~dB, los picos de las dos mitades y $f_0$ difirieron entre sí como máximo $2\Delta f$ y $f_0$ quedó a más de $\Delta f/8$ de los límites de búsqueda. Este control permite identificar estimaciones sensibles al intervalo elegido. La identificación de una frecuencia modal requeriría evidencia adicional sobre la excitación y la respuesta de la estructura.
+Para comprobar si la frecuencia estimada dependía del intervalo seleccionado, se compararon los máximos espectrales de las dos mitades del registro con $f_0$. Se consideró consistente la entrada cuando las tres frecuencias diferían entre sí a lo sumo $2\Delta f$, la distancia de $f_0$ a los límites de búsqueda era mayor que $\Delta f/8$ y la relación entre los valores eficaces del armónico y del residuo era de al menos 0~dB. La identificación de una frecuencia modal requeriría, además, información sobre la excitación y la respuesta de la estructura.
 
 \subsection{Procesamiento y controles por resolución}
 
-Se procesó cada secuencia reducida completa con $\alpha=4$. EVM utilizó el filtro ideal, longitud de corte de 16 píxeles y contribución cromática nula. PVM empleó una pirámide de octava, un filtro FIR con ventana de Hamming y suavizado de 3 píxeles. Riesz utilizó un pasabanda Butterworth causal y suavizado de 2 píxeles. Se analizaron los 51 AVI individuales decodificados, con compresión Motion JPEG de calidad 95. Los montajes se reservaron para la inspección visual.
+Una vez seleccionada la banda de paso, se procesó cada secuencia reducida en su totalidad con $\alpha=4$. En EVM se utilizó el filtro ideal, con una longitud de corte de 16 píxeles y una contribución cromática nula. Para PVM se empleó una pirámide de octava, un filtro FIR con ventana de Hamming y un suavizado de 3 píxeles. En Riesz se aplicó un filtro pasabanda Butterworth causal y un suavizado de 2 píxeles. Las mediciones se realizaron sobre los 51 archivos AVI individuales, una vez decodificados, y se reservaron los montajes para la inspección visual. Los archivos AVI se codificaron en Motion JPEG con calidad 95.
 
-En C0070, M86 y M90 se contrastó cada salida base con otra obtenida tras aplicar un filtro de Wiener espacial de $3\times3$ a la entrada. Para seleccionar las tomas se calculó el valor eficaz de las diferencias de luminancia entre cuadros en la pared, después de retirar la media espacial de cada cuadro, y se dividió por $\sqrt{2}$. Se adoptaron umbrales de 3 niveles de ocho bits en la imagen nativa o de $1{,}5$ en la reducida. Tras inspeccionar las entradas se añadió un criterio exploratorio para zonas oscuras, que incluyó C0070 cuando la fluctuación superó el 5\,\% de la media en una pared de 10 a 80 niveles.
+Para estudiar el efecto de las fluctuaciones de luminancia se seleccionaron las tomas C0070, M86 y M90. En cada una se comparó la salida de cada método con la obtenida al aplicar previamente a la entrada un filtro de Wiener espacial de $3\times3$ píxeles.
 
-Para valorar el filtro se exigió una entrada consistente y una reducción de la fluctuación de al menos el 5\,\% tanto en la entrada como en cada una de las tres salidas. Se admitieron cambios de hasta el 5\,\% en amplitud, $10^\circ$ en fase y medio intervalo espectral en frecuencia. En un ensayo independiente se exploró en C0093 una banda centrada en $4{,}24$~Hz, con solo dos ciclos en la ventana de análisis.
+El criterio de selección se estableció a partir de la región de la pared. Luego de sustraer la media espacial de cada cuadro, se calculó el valor eficaz de las diferencias de luminancia entre cuadros y se dividió por $\sqrt{2}$. Se fijaron umbrales de 3 niveles de ocho bits para la imagen nativa y de $1{,}5$ para la reducida. Tras inspeccionar las entradas, se incorporó un criterio exploratorio para las zonas oscuras. Este permitió incluir la toma C0070, en la que la fluctuación superó el 5\,\% de la media en una pared con una luminancia de entre 10 y 80 niveles.
 
-Para estudiar el efecto del muestreo temporal se tomaron las señales de las ocho grabaciones Sony y se redujo su frecuencia a 250, 100, 50 y $1000/33$~Hz, con y sin limitación previa de banda. La comparación caracteriza el efecto del submuestreo sobre una misma señal. Las diferencias de exposición, óptica y sensor entre cámaras quedan fuera de este control.
+Para valorar el efecto del filtro se exigió que la entrada fuera consistente y que la fluctuación disminuyera al menos un 5\,\% tanto en la entrada como en cada una de las tres salidas. Las variaciones admisibles fueron del 5\,\% en amplitud, de $10^\circ$ en fase y de medio intervalo espectral en frecuencia. En un ensayo independiente se exploró, para la toma C0093, una banda centrada en $4{,}24$~Hz. En este caso la ventana de análisis comprendía únicamente dos ciclos.
+
+A fin de examinar cómo influye el muestreo temporal en la medición, se redujo la frecuencia de muestreo de las señales de las ocho grabaciones de la cámara Sony a 250, 100, 50 y $1000/33$~Hz. El procedimiento se efectuó con y sin limitación previa de la banda. Al partir de una misma señal se pudo estudiar el efecto del submuestreo sin introducir las diferencias de exposición, óptica y sensor propias de una comparación entre cámaras.
 
 % Corte del 28-12-2026: Camara1080/comparacion.csv y Camara1080_a20/comparacion.csv.
 % C0078 con alfa 20 tiene EVM y Riesz con registro de lectura, sin terna de perfiles.
-En una segunda evaluación se procesaron los fotogramas completos de $1920\times1080$ píxeles, sin Wiener y con salida MPEG-4 de calidad 95. Se conservaron la banda, la ventana y la frecuencia de ajuste de cada toma. Las regiones se trasladaron a sus coordenadas nativas. Se midió cada salida a esa resolución y también después de promediar bloques de $8\times8$. Esta segunda lectura permite examinar la sensibilidad del estimador a la escala. Entre las dos evaluaciones cambiaron también el campo de imagen, la escala de los filtros y la compresión.
+En una segunda evaluación se procesaron los cuadros completos de $1920\times1080$ píxeles sin aplicar el filtro de Wiener. Para cada toma se conservaron la banda, la ventana de análisis y la frecuencia de ajuste, y se trasladaron las regiones de interés a sus coordenadas originales. Las salidas se codificaron en MPEG-4 con calidad 95.
 
-La Tabla~\ref{tab:met_cobertura_1080} delimita las comparaciones disponibles al 28 de diciembre de 2026. Para comparar los tres métodos se exigió que los tres videos correspondieran a la misma entrada y al mismo $\alpha$. Para estudiar el efecto de cambiar $\alpha$ se emparejaron únicamente las salidas disponibles del mismo método y la misma toma.
+Con el propósito de determinar en qué medida la escala de la imagen afecta a la estimación del desplazamiento, se midió cada salida a su resolución original y después de promediar bloques de $8\times8$ píxeles. Al comparar las dos evaluaciones debe considerarse que también variaron el campo de imagen, la escala de los filtros y la compresión.
+
+En la Tabla~\ref{tab:met_cobertura_1080} se presentan las salidas disponibles al 28 de diciembre de 2026. Únicamente se compararon los tres métodos cuando se disponía de videos obtenidos a partir de la misma entrada y con el mismo valor de $\alpha$. Para estudiar la influencia de este parámetro se emparejaron las salidas de un mismo método y una misma toma.
 
 \begin{table}[htbp]
 \centering
@@ -148,11 +156,13 @@ $\alpha$ & EVM & PVM & Riesz & Tomas con los tres métodos evaluados \\
 \end{tabularx}
 \end{table}
 
-Para comprobar desplazamientos grandes se contrastó el estimador por gradiente con el seguimiento de un perfil horizontal de la columna. Se promedió la luminancia sobre 112 filas y se alineó el perfil con la media temporal de la entrada. Se minimizó el error cuadrático tras compensar el brillo medio, con una búsqueda de $\pm18$ píxeles y refinamiento parabólico. Se registraron los contactos con el límite, el recorrido pico a pico $2A$ y el error eficaz de forma en niveles de luminancia de ocho bits. Cuando los estimadores discreparon, se conservaron ambas lecturas.
+En los casos de mayor desplazamiento se contrastó la estimación por gradiente con el seguimiento de un perfil horizontal de la columna. Para obtener el perfil se promedió la luminancia de 112 filas. A continuación, se compensó el brillo medio y se alineó el perfil con la media temporal de la entrada mediante la minimización del error cuadrático. La búsqueda se efectuó en un intervalo de $\pm18$ píxeles y se refinó mediante una interpolación parabólica.
+
+Se registraron las veces que se alcanzó el límite de búsqueda, el recorrido pico a pico $2A$ y el error eficaz de forma en niveles de luminancia de ocho bits. Cuando los dos procedimientos dieron lugar a estimaciones distintas, se conservaron ambas mediciones.
 
 \section{Criterios de comparación y enlace con la evaluación subjetiva}
 \label{sec:met_criterios_comparacion}
 
-La interpretación conjunta consideró la ganancia medida, la conservación de la frecuencia, el desfase y los cambios de forma, fondo y saturación. Una salida de mayor amplitud puede facilitar la detección del movimiento y, al mismo tiempo, deformar los bordes. Por ello, la encuesta distingue la claridad del movimiento de la conservación de la forma.
+Una mayor amplitud de salida puede facilitar la percepción del movimiento y, a su vez, ocasionar deformaciones en el contorno de la figura. Por esta razón, además de la ganancia, se examinó la conservación de la frecuencia, el desfase y las alteraciones en la forma, el fondo y la saturación. En la encuesta se consideraron por separado la claridad con que se percibe el movimiento y la conservación de la forma.
 
-La comparación de calidad a ganancia equivalente queda pendiente. Para realizarla se fijará una ganancia observada objetivo y se ajustará cada método en un segmento de calibración. Los parámetros se mantendrán fijos al evaluar un segmento distinto y se informará la diferencia de ganancia restante. Hasta entonces, las observaciones corresponden a las configuraciones ensayadas.
+Para comparar la calidad de las salidas a una misma ganancia observada, será necesario ajustar los parámetros de cada método en un segmento de calibración hasta alcanzar la ganancia de interés. Posteriormente, se procesará un segmento distinto con dichos parámetros y se informará la diferencia de ganancia que persista entre las salidas. Esta comparación queda pendiente, por lo que las observaciones se circunscriben a las configuraciones ensayadas.

@@ -1,35 +1,58 @@
-function montajesFPS(ids,alphas)
+function montajesFPS(ids,alphas,esControl)
 % Montajes de los cuatro sintéticos. Ejecutar desde la raíz de la tesis.
-if nargin<1, ids=["O01","O02","O05","O06"]; end
-if nargin<2, alphas=[5 10 20]; end
+if nargin<1 || isempty(ids), ids=["O01","O02","O05","O06"]; end
+if nargin<2 || isempty(alphas), alphas=[5 10 20]; end
+if nargin<3, esControl=false; end
+assert(islogical(esControl) && isscalar(esControl));
 assert(all(ismember(ids,["O01","O02","O05","O06"])) && all(ismember(alphas,[5 10 20])));
-base=fullfile(pwd,'Data','resultados','SinteticosFPS');
+coleccion="SinteticosFPS";
+if esControl, coleccion="SinteticosFPSControl"; end
+base=fullfile(pwd,'Data','ComparacionFPS',coleccion);
 destino=fullfile(base,'Comparativos');
-if ~isfolder(destino), mkdir(destino); end
 t=readtable(fullfile(base,'metricas.csv'),'TextType','string');
-assert(height(t)==72);
+assert(height(t)==72 && numel(unique(t.video))==72 && numel(unique(t.origen))==8);
+assert(all(startsWith(t.video,"resultados/"+coleccion+"/") & endsWith(t.video,".avi")));
+if esControl
+    assert(all(t.origen=="Originales/Sinteticos/FPSControl/"+t.escena+"_"+string(t.fps)+"fps.mj2"));
+end
+if ~isfolder(destino), mkdir(destino); end
+fprintf('Colección %s, MATLAB %s\n',coleccion,version('-release'));
 for id=ids
     for a=alphas
         nombre=sprintf('%s_a%02d',id,a);
         mp4=fullfile(destino,[nombre '.mp4']);
         marca=fullfile(destino,[nombre '.json']);
+        f=t(startsWith(t.escena,id+"_") & t.alpha==a,:);
+        assert(height(f)==6 && all(f.sin_seguimiento==0));
+        [rutas,medidas]=fuentes(f);
         if isfile(marca)
             r=jsondecode(fileread(marca)); info=dir(mp4);
             assert(isfile(mp4) && r.bytes==info.bytes && r.alpha==a && string(r.escena)==id);
+            if esControl
+                % jsondecode puede devolver una celda por fila de la matriz de rutas.
+                nombres=r.fuentes;
+                if iscell(nombres) && numel(nombres)==2 && iscell(nombres{1})
+                    nombres=[reshape(nombres{1},1,4);reshape(nombres{2},1,4)];
+                end
+                assert(string(r.coleccion)==coleccion && isequal(string(nombres),rutas));
+            end
             continue
         end
         assert(~isfile(mp4),'Revisar MP4 existente sin marca: %s',mp4);
         fprintf('%s inicio %s\n',nombre,string(datetime('now')));
-        f=t(startsWith(t.escena,id+"_") & t.alpha==a,:);
-        assert(height(f)==6 && all(f.sin_seguimiento==0));
         ticMontaje=tic;
-        [rutas,medidas]=fuentes(f);
-        temporal=[tempname(destino) '.mp4'];
-        ref=escribir(id,a,rutas,medidas,temporal);
+        temporal=[tempname(char(destino)) '.mp4'];
+        [ref,comunes]=escribir(id,a,rutas,medidas,temporal,esControl);
         control=validar(temporal,ref);
         clear ref
         control.escena=id; control.alpha=a;
         control.fuentes=rutas;
+        if esControl
+            control.coleccion=coleccion;
+            control.coincidencias_originales=comunes;
+            control.amplitudes=medidas(:,:,1);
+            control.ganancias=medidas(:,:,2);
+        end
         control.segundos_trabajo=toc(ticMontaje);
         assert(~isfile(mp4) && ~isfile(marca));
         movefile(temporal,mp4);
@@ -47,7 +70,7 @@ datos=zeros(2,4,2); rutas=strings(2,4); orden=["EVM","PVM","Riesz"];
 for i=1:2
     fs=30+970*(i-1);
     sub=f(f.fps==fs,:);
-    assert(height(sub)==3 && numel(unique(sub.origen))==1 && all(sub.cuadros==fs*10));
+    assert(height(sub)==3 && isscalar(unique(sub.origen)) && all(sub.cuadros==fs*10));
     rutas(i,1)=sub.origen(1);
     datos(i,1,:)=[sub.entrada(1) 1];
     for j=1:3
@@ -60,7 +83,8 @@ end
 assert(numel(unique(rutas))==8);
 end
 
-function ref=escribir(id,a,rutas,datos,archivo)
+function [ref,comunes]=escribir(id,a,rutas,datos,archivo,esControl)
+comunes=[0 0];
 esMov=ismember(id,["O01","O02"]);
 if esMov, n=500; cero=200.5; margen=.06;
 elseif id=="O05", n=834; cero=171; margen=3;
@@ -92,7 +116,7 @@ cerrar=onCleanup(@() close(escritor));
 for k=1:N
     lento=k>300;
     if k==1 || k==301
-        [lienzo,digitos]=rotulosFPS(id,a,datos,lento);
+        [lienzo,digitos]=rotulosFPS(id,a,datos,lento,esControl);
         ultimo=nan(2,1);
         if lento
             trazos=cell(2,4);
@@ -121,6 +145,14 @@ for k=1:N
             if cambia
                 img=read(origen{i,j},indice+1);
                 assert(isequal(size(img),[400 400 3]) && isa(img,'uint8'));
+                if esControl && j==1
+                    if i==1
+                        original30=img;
+                    elseif indices(1,k)*1000==indice*30
+                        assert(isequal(original30,img),'Desajuste de originales en el cuadro %d',k);
+                        comunes(1+lento)=comunes(1+lento)+1;
+                    end
+                end
                 lienzo(y+(1:400),x+(1:400),:)=img;
                 muestras{i,j}=img(iy,ix,:);
                 if lento, valor(i,j)=observar(img,id); end
@@ -148,6 +180,7 @@ for k=1:N
     if mod(k,100)==0 || k==N, fprintf('%s a%d %d/%d %s\n',id,a,k,N,string(datetime('now'))); end
 end
 clear cerrar
+if esControl, assert(isequal(comunes,[100 ceil(n/100)])); end
 end
 
 function s=observar(frame,id)

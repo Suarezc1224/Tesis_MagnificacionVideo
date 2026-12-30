@@ -4,53 +4,53 @@
 
 \section{Alcance y organización de la revisión}
 
-La literatura sobre magnificación de video ha evolucionado desde propuestas orientadas a revelar variaciones visuales sutiles hacia investigaciones que buscan mejorar la calidad de los resultados, reducir los artefactos y ampliar las condiciones de aplicación; esta evolución reúne aportes con objetivos y criterios de validación diferentes, por lo que su revisión requiere identificar tanto los avances reportados como los límites de la evidencia disponible \cite{ahmed2023overview,smieja2021motion}.
+En los primeros trabajos de magnificación de video, uno de los principales objetivos fue hacer perceptibles los movimientos y cambios de color de pequeña amplitud. Posteriormente, se estudiaron las condiciones en las que, al incrementar la magnificación, se amplifica también el ruido o se altera la apariencia de los objetos~\cite{ahmed2023overview,smieja2021motion}. Estas limitaciones motivaron el desarrollo de métodos orientados a mejorar la calidad del video y reducir el tiempo de procesamiento.
 
-En este capítulo se analizan dieciséis trabajos relacionados con los tres enfoques seleccionados para la tesis: \gls{EVM}, magnificación basada en fase y magnificación mediante pirámides de Riesz; además, se incluyen desarrollos que abordan ruido, movimientos de gran amplitud, vibraciones estructurales y aplicaciones fisiológicas. La revisión se organiza por problemas de investigación y contribuciones, tomando como referencia los fundamentos desarrollados en el Capítulo~\ref{cap:MarcoTeorico}, sin reproducir sus definiciones ni las etapas matemáticas de los algoritmos \cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz,ahmed2023overview}.
+En este capítulo se analizan dieciséis trabajos relacionados con los fundamentos descritos en el capítulo~\ref{cap:MarcoTeorico}. Inicialmente, se revisan los aportes de la \gls{EVM}, la magnificación basada en fase y la magnificación mediante pirámides de Riesz~\cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz,ahmed2023overview}. A continuación, se examinan las alternativas propuestas para atenuar el ruido y separar el movimiento de interés de otros desplazamientos presentes en la escena.
 
-El análisis de cada propuesta considera el problema abordado, el aporte frente a trabajos anteriores, los resultados que sustentan su utilidad y las condiciones que limitan su generalización; a partir de esta lectura se establece la pertinencia de los estudios para una comparación experimental, mientras que la selección de parámetros y los procedimientos de implementación se reservan para el capítulo de metodología.
+Finalmente, se presentan las aplicaciones en el análisis de vibraciones estructurales y de señales fisiológicas. A partir de las condiciones de adquisición y de los criterios de evaluación empleados en estos estudios, se identifican los aspectos que se deben considerar al comparar los tres métodos en el presente trabajo.
 
-\section{Aportes fundacionales y mejoras de los enfoques de referencia}
+\section{Métodos de magnificación de video y sus principales mejoras}
 
-\subsection{Wu et al. (2012): establecimiento de una referencia euleriana}
+\subsection{Magnificación de las variaciones de intensidad}
 
-Wu et al. introdujeron en 2012 una propuesta que permitió revelar cambios sutiles de color y movimiento en videos, convirtiéndola en una referencia para los desarrollos posteriores; su contribución consistió en demostrar la utilidad de una alternativa que evitaba el seguimiento explícito del movimiento y que podía aplicarse a diferentes escenas mediante una estructura de procesamiento relativamente sencilla. Los ejemplos presentados en el artículo respaldaron su capacidad para hacer visibles variaciones que resultaban difíciles de observar en las secuencias originales \cite{wu2012eulerian}.
+En 2012, Wu \textit{et al.}~\cite{wu2012eulerian} mostraron que, al analizar la intensidad en posiciones fijas de la imagen, era posible hacer visibles los cambios de color y los pequeños desplazamientos presentes en el video. Entre los ejemplos de aplicación se encuentra la variación de la coloración de la piel asociada al pulso. En este caso, la señal de interés se encuentra en la evolución temporal del color de una región, aun cuando su posición permanezca prácticamente fija.
 
-Sin embargo, la misma investigación delimitó condiciones en las que la amplificación pierde fidelidad, especialmente cuando aumentan los desplazamientos o la ganancia aplicada; en consecuencia, su relevancia para esta tesis reside tanto en su papel de referencia histórica como en la posibilidad de establecer un punto de comparación para calidad visual, artefactos y costo computacional. La elección de este método como referencia no supone que sus resultados sean superiores en todas las condiciones de adquisición \cite{wu2012eulerian,ahmed2023overview}.
+Al emplear este procedimiento para magnificar el movimiento, los autores observaron que la fidelidad del video dependía tanto de la amplitud del desplazamiento como de la ganancia aplicada~\cite{wu2012eulerian,ahmed2023overview}. Esta dependencia resulta de interés para la comparación, puesto que una misma ganancia puede permitir la visualización de una oscilación pequeña e introducir deformaciones en otra de mayor amplitud.
 
-\subsection{Wadhwa et al. (2013): mejora de la calidad de magnificación}
+\subsection{Magnificación a partir de la fase local}
 
-En 2013, Wadhwa et al. propusieron una alternativa basada en fase con el propósito de superar parte de las restricciones observadas en la magnificación lineal; frente al trabajo de Wu et al., los autores reportaron mayor capacidad de amplificación y un comportamiento más favorable ante el ruido en las secuencias evaluadas. Este aporte desplazó el interés desde la posibilidad de hacer visible un movimiento hacia la calidad con la que dicho movimiento podía representarse \cite{wadhwa2013phase}.
+Con el propósito de ampliar el intervalo de desplazamientos que se podían magnificar, Wadhwa \textit{et al.}~\cite{wadhwa2013phase} propusieron en 2013 modificar la fase de los coeficientes de una pirámide orientable compleja. En las secuencias analizadas, los autores reportaron mayores factores de magnificación y una menor sensibilidad al ruido en comparación con el método lineal de Wu \textit{et al.}
 
-No obstante, las mejoras visuales estuvieron acompañadas de una mayor exigencia computacional, aspecto que motivó investigaciones posteriores sobre eficiencia; por ello, el trabajo constituye un segundo referente para esta tesis, ya que permite examinar si las ventajas reportadas se mantienen cuando los métodos se ejecutan con las mismas entradas y recursos. La comparación requiere conservar las condiciones de validez de cada propuesta, en lugar de extrapolar sus resultados a escenas distintas de las estudiadas \cite{wadhwa2013phase,wadhwa2014riesz}.
+La separación por escalas y orientaciones permitió modificar la posición aparente de las estructuras conservando la amplitud de los coeficientes. Sin embargo, el cálculo de las respuestas complejas en cada orientación incrementó el costo computacional~\cite{wadhwa2013phase,wadhwa2014riesz}. Este aspecto motivó el estudio de una representación que requiriera menos canales por escala.
 
-\subsection{Wadhwa et al. (2014): reducción del costo computacional}
+\subsection{Reducción del costo computacional mediante la pirámide de Riesz}
 
-La investigación de Wadhwa et al. de 2014 abordó la carga computacional de la magnificación basada en fase mediante una representación más compacta; los autores mostraron resultados visuales comparables con los de la representación compleja orientable utilizada como referencia, junto con una reducción importante del tiempo de procesamiento en sus experimentos. Su aporte resulta relevante porque vincula la calidad de magnificación con la viabilidad de utilizarla en aplicaciones que requieren una respuesta más rápida \cite{wadhwa2014riesz}.
+En 2014, Wadhwa \textit{et al.}~\cite{wadhwa2014riesz} emplearon la pirámide de Riesz para determinar la orientación predominante en cada posición de la imagen. En los experimentos presentados, la calidad visual de las secuencias magnificadas fue comparable a la obtenida con la pirámide orientable compleja y el tiempo de procesamiento fue menor.
 
-Estos resultados justifican considerar la propuesta de Riesz como un tercer enfoque de comparación, aunque no establecen una superioridad independiente de la escena, la implementación o los parámetros utilizados; desde la perspectiva de esta tesis, la cuestión pendiente consiste en caracterizar el equilibrio entre calidad y eficiencia dentro del mismo entorno experimental. Esta valoración constituye una interpretación del alcance de la evidencia reportada, sin atribuir al estudio una validación universal \cite{wadhwa2014riesz,ahmed2023overview}.
+Dado que ambos métodos se fundamentan en las variaciones de fase, su comparación permite estudiar cómo influye la representación direccional en el costo de la magnificación~\cite{wadhwa2014riesz,ahmed2023overview}. Para ello, en esta investigación se consideran tanto el tiempo de procesamiento de la secuencia completa como el tiempo destinado a la descomposición y a la reconstrucción de los cuadros.
 
-\subsection{Wu et al. (2018): reducción de ruido mediante selección de componentes}
+\subsection{Selección de las componentes de interés en presencia de ruido}
 
-Wu et al. investigaron en 2018 una variante basada en \gls{PCA}, orientada a escenarios donde el ruido y el desconocimiento de las frecuencias relevantes dificultaban el uso de la propuesta lineal; los autores reportaron una mejor selección de las variaciones de interés y resultados con menos ruido y artefactos, así como la posibilidad de aumentar la amplificación en los casos examinados. Su contribución amplió las alternativas para trabajar con señales débiles, sin limitar la evaluación a secuencias con condiciones favorables \cite{wu2018pca}.
+Cuando se desconoce la frecuencia del fenómeno que se desea observar, la selección de la banda de paso resulta más compleja. Para abordar este problema, en 2018 Wu \textit{et al.}~\cite{wu2018pca} propusieron una variante de la magnificación euleriana basada en el \gls{PCA}. En los videos evaluados reportaron una reducción del ruido y de los artefactos, lo que permitió incrementar la amplificación en los casos estudiados.
 
-La evidencia presentada debe interpretarse en relación con las características de las secuencias utilizadas, puesto que la selección de componentes relevantes depende de la información contenida en los datos; por tanto, este antecedente permite identificar la robustez al ruido como un criterio de comparación, sin convertir una mejora reportada bajo determinadas condiciones en una garantía para cualquier video \cite{wu2018pca}.
+En este procedimiento, la selección de las componentes depende de la información contenida en la secuencia~\cite{wu2018pca}. Por ello, al evaluar su desempeño interesa conocer qué otras variaciones, además de la señal de interés, se encuentran presentes en el video original.
 
-\subsection{Yang et al. (2023): adaptación de la magnificación por escala}
+\subsection{Adaptación de la magnificación a la escala espacial}
 
-Yang et al. propusieron en 2023 una variante de magnificación euleriana con pirámide laplaciana adaptativa, evaluada mediante secuencias que contenían señales biológicas y movimientos mecánicos; los resultados reportados mostraron mejoras de nitidez y reducción de artefactos frente a la referencia lineal, además de un comportamiento computacional favorable en las pruebas realizadas. El aporte del estudio consiste en ampliar las posibilidades de mejora dentro de una familia ya establecida, atendiendo a las condiciones particulares de la representación espacial \cite{yang2023adaptive}.
+Por su parte, Yang \textit{et al.}~\cite{yang2023adaptive} propusieron en 2023 una pirámide laplaciana adaptativa para la magnificación euleriana. Los autores evaluaron el método en secuencias con señales biológicas y movimientos mecánicos. En comparación con el método lineal de referencia, reportaron una mayor nitidez y una reducción de los artefactos, además de resultados favorables en cuanto al costo computacional.
 
-Este trabajo complementa el antecedente basado en componentes principales, dado que ambos buscan mejorar la calidad de la magnificación mediante decisiones distintas; sin embargo, sus resultados provienen de diseños experimentales propios y no permiten establecer directamente cuál estrategia es preferible para las secuencias de esta tesis. Su inclusión resulta pertinente para reconocer alternativas de mejora, manteniendo diferenciados los avances de la literatura y los algoritmos que efectivamente se implementarán \cite{wu2018pca,yang2023adaptive}.
+En los dos trabajos anteriores se buscó mejorar la calidad de la magnificación mediante criterios distintos. En el primero se seleccionaron las componentes de la señal y en el segundo se adaptó el procesamiento a la escala espacial~\cite{wu2018pca,yang2023adaptive}. Para determinar el efecto de cada modificación sería necesario considerar una misma entrada y un criterio común de evaluación.
 
 \section{Investigaciones sobre movimientos interferentes y ruido}
 
-\subsection{Elgharib et al. (2015): escenas con movimientos de gran amplitud}
+\subsection{Compensación de movimientos de gran amplitud}
 
-Elgharib et al. estudiaron la magnificación de movimientos sutiles cuando estos coexisten con desplazamientos de mayor amplitud, una condición que restringía la aplicación de los enfoques iniciales; su propuesta mostró que era posible preservar el movimiento principal de una escena y realzar variaciones pequeñas mediante un tratamiento diferenciado de las regiones de interés. Los resultados visuales presentados ampliaron el conjunto de situaciones en las que podía utilizarse la magnificación \cite{elgharib2015video}.
+En una secuencia en la que un objeto se desplaza y, al mismo tiempo, presenta una pequeña vibración, ambos movimientos pueden quedar comprendidos en la banda seleccionada. En 2015, Elgharib \textit{et al.}~\cite{elgharib2015video} propusieron compensar el movimiento de mayor amplitud en la región de interés antes de magnificar las variaciones residuales. De esta manera, en los ejemplos presentados se conservó el desplazamiento principal del objeto y se hizo perceptible la vibración.
 
-Aun así, la preparación de capas, la selección de regiones y la alineación incorporan tareas adicionales que deben considerarse al valorar la utilidad práctica del procedimiento; por consiguiente, este antecedente evidencia que la calidad del resultado debe examinarse junto con el esfuerzo de preparación y procesamiento. Para la tesis, su pertinencia se encuentra en delimitar el efecto de los movimientos interferentes, sin asumir que todas las propuestas parten de entradas igualmente preparadas \cite{elgharib2015video}.
+El procedimiento requiere seleccionar la región, separar las capas de movimiento y alinear los cuadros~\cite{elgharib2015video}. La precisión de la alineación adquiere especial importancia, debido a que un desplazamiento residual ocasionado por el registro también puede amplificarse.
 
-La Figura~\ref{fig:arte_dvmag_concepto} relaciona el aporte del trabajo con sus tareas adicionales: la alineación prepara una región temporalmente estable y la composición permite devolverla a la escena; por ello, evaluar únicamente la fase de magnificación omitiría parte del esfuerzo requerido para tratar movimientos de gran amplitud \cite{elgharib2015video}.
+En la Figura~\ref{fig:arte_dvmag_concepto} se observa que, una vez magnificada la región alineada, esta se incorpora nuevamente a la escena en sus coordenadas originales. Por lo tanto, para estimar el costo del procedimiento completo se deben considerar también la preparación de las capas y la composición final~\cite{elgharib2015video}.
 
 \begin{figure}[htbp]
 \centering
@@ -59,13 +59,13 @@ La Figura~\ref{fig:arte_dvmag_concepto} relaciona el aporte del trabajo con sus 
 \label{fig:arte_dvmag_concepto}
 \end{figure}
 
-\subsection{Zhang et al. (2017): magnificación de aceleración}
+\subsection{Magnificación de la aceleración}
 
-Zhang et al. presentaron en 2017 una propuesta destinada a magnificar cambios pequeños en presencia de movimientos grandes, con resultados cualitativos y cuantitativos frente a métodos anteriores; su contribución fue ampliar las posibilidades de tratamiento de escenas dinámicas sin requerir el mismo procedimiento de anotación y alineación por regiones de otras alternativas. Este avance introdujo una nueva línea de investigación para abordar situaciones en las que las propuestas iniciales producían distorsiones \cite{zhang2017acceleration}.
+En 2017, Zhang \textit{et al.}~\cite{zhang2017acceleration} estudiaron la posibilidad de separar los movimientos a partir de su comportamiento temporal. Para ello, propusieron magnificar la aceleración, lo que permitió realzar pequeñas oscilaciones en presencia de desplazamientos de mayor amplitud sin requerir la selección y alineación de capas empleadas en el procedimiento anterior.
 
-Las ventajas reportadas están condicionadas por el comportamiento temporal del movimiento dominante, de modo que las transiciones rápidas o irregulares pueden comprometer la separación buscada; esta restricción explica la aparición de estudios posteriores orientados a mejorar la respuesta frente a cambios bruscos. En consecuencia, la presencia de movimiento grande debe describirse mediante sus características y no únicamente mediante su amplitud \cite{zhang2017acceleration,takeda2018jerk}.
+La separación depende de la forma en que varía el desplazamiento dominante. Cuando su velocidad es constante, la segunda derivada temporal se anula. Si el objeto acelera o cambia bruscamente de dirección, la respuesta de este movimiento puede interferir con la oscilación de interés~\cite{zhang2017acceleration,takeda2018jerk}.
 
-La Figura~\ref{fig:arte_aceleracion_concepto} ilustra una condición favorable para la separación temporal: un desplazamiento dominante exactamente lineal y una oscilación pequeña superpuesta; este ejemplo permite entender la importancia de la dinámica del movimiento interferente, aunque no representa la magnificación completa ni los resultados experimentales del artículo \cite{zhang2017acceleration}.
+Para ilustrar esta condición, en la Figura~\ref{fig:arte_aceleracion_concepto} se superpuso una oscilación de pequeña amplitud a una trayectoria lineal. El ejemplo permite observar el efecto de la segunda derivada sobre ambas componentes y se emplea únicamente para explicar el principio propuesto por Zhang \textit{et al.}~\cite{zhang2017acceleration}.
 
 \begin{figure}[htbp]
 \centering
@@ -74,13 +74,13 @@ La Figura~\ref{fig:arte_aceleracion_concepto} ilustra una condición favorable p
 \label{fig:arte_aceleracion_concepto}
 \end{figure}
 
-\subsection{Takeda et al. (2018): tratamiento de cambios rápidos}
+\subsection{Efecto de los cambios rápidos de movimiento}
 
-Takeda et al. desarrollaron \textit{Jerk-Aware Video Acceleration Magnification} para reducir los artefactos asociados con movimientos rápidos de gran amplitud, identificados como una dificultad para la propuesta basada en aceleración; los experimentos del artículo reportaron mejoras respecto de esta referencia en las situaciones analizadas. Su aporte debe entenderse como una respuesta a una limitación concreta, en lugar de interpretarse como una sustitución universal de los métodos anteriores \cite{takeda2018jerk}.
+En 2018, Takeda \textit{et al.}~\cite{takeda2018jerk} presentaron el método \textit{Jerk-Aware Video Acceleration Magnification} con la finalidad de reducir los artefactos generados por movimientos rápidos de gran amplitud. En las secuencias estudiadas, la incorporación de información sobre la variación temporal de la aceleración permitió atenuar las distorsiones observadas con el método de Zhang \textit{et al.}
 
-La capacidad de distinguir los movimientos depende de que sus comportamientos temporales presenten diferencias aprovechables, por lo que la evaluación necesita incluir escenarios en los que dicha separación resulte más o menos favorable; para esta tesis, el estudio aporta un antecedente sobre la importancia de documentar la dinámica de las interferencias al interpretar la aparición de artefactos \cite{takeda2018jerk}.
+La posibilidad de distinguir las dos componentes depende de las diferencias en su evolución temporal~\cite{takeda2018jerk}. En particular, interesa conocer la respuesta que produce un cambio brusco en comparación con la de una oscilación periódica.
 
-En la Figura~\ref{fig:arte_jerk_concepto}, la transición rápida genera una respuesta de tercera derivada mucho mayor alrededor del cambio, mientras que la oscilación mantiene una respuesta periódica; la ilustración ayuda a interpretar el criterio de suavidad que motiva la propuesta, sin equiparar una derivada aislada con el algoritmo completo \cite{takeda2018jerk}.
+Como se observa en la Figura~\ref{fig:arte_jerk_concepto}, la tercera derivada presenta un máximo localizado alrededor de la transición rápida, mientras que la respuesta de la oscilación conserva su periodicidad. Esta representación ilustra el criterio temporal utilizado por los autores~\cite{takeda2018jerk}.
 
 \begin{figure}[htbp]
 \centering
@@ -89,13 +89,13 @@ En la Figura~\ref{fig:arte_jerk_concepto}, la transición rápida genera una res
 \label{fig:arte_jerk_concepto}
 \end{figure}
 
-\subsection{Takeda et al. (2019): selección de variaciones significativas}
+\subsection{Selección de variaciones mediante anisotropía fraccional}
 
-En 2019, Takeda et al. abordaron la distinción entre variaciones vinculadas con fenómenos de interés y cambios atribuibles al ruido, mediante una propuesta basada en \gls{FA}; los autores presentaron resultados que favorecían la selección de señales significativas frente a métodos utilizados como referencia. La contribución se diferencia de los trabajos centrados principalmente en movimientos de gran amplitud, puesto que atiende a la relevancia de las variaciones que terminan siendo amplificadas \cite{takeda2019wild}.
+En 2019, Takeda \textit{et al.}~\cite{takeda2019wild} analizaron cómo distinguir las variaciones asociadas al fenómeno de interés de aquellas producidas por el ruido. Para ello, emplearon la \gls{FA} como criterio de selección. En los casos evaluados, los autores reportaron una mayor selectividad de las variaciones que se amplificaron.
 
-La importancia de este antecedente para el análisis comparativo reside en que una mayor visibilidad no implica necesariamente una mejor representación del fenómeno observado; en consecuencia, la valoración de los videos debe distinguir el realce de señales útiles de la amplificación del ruido. Esta lectura se deriva del problema abordado por los autores y no supone equivalencia entre su propuesta y las de aceleración o sensibilidad al jerk \cite{takeda2019wild}.
+En este caso, el análisis de la salida requiere considerar lo que ocurre tanto en el objeto como en las regiones de la escena que deberían permanecer estables~\cite{takeda2019wild}. Una fluctuación visible en el fondo puede revelar que parte del ruido también se amplificó.
 
-La Figura~\ref{fig:arte_fa_concepto} ofrece una lectura geométrica del criterio: una distribución alargada presenta una dirección predominante, mientras que otra aproximadamente circular distribuye sus variaciones de manera más uniforme; la representación bidimensional facilita la intuición, pero no sustituye la distribución temporal multiorientación utilizada en el método original \cite{takeda2019wild}.
+En la Figura~\ref{fig:arte_fa_concepto} se presenta un ejemplo bidimensional. En la distribución alargada se distingue una dirección predominante, mientras que en la distribución aproximadamente circular la dispersión es similar en ambas direcciones. En el método de Takeda \textit{et al.}~\cite{takeda2019wild}, el análisis se realiza a partir de las variaciones temporales en múltiples orientaciones.
 
 \begin{figure}[htbp]
 \centering
@@ -104,13 +104,13 @@ La Figura~\ref{fig:arte_fa_concepto} ofrece una lectura geométrica del criterio
 \label{fig:arte_fa_concepto}
 \end{figure}
 
-\subsection{Takeda et al. (2022): selectividad frente a interferencias}
+\subsection{Filtrado bilateral de las variaciones temporales}
 
-Takeda et al. presentaron el \gls{BVMF} para responder a dos dificultades observadas en videos reales: la amplificación de movimientos fuera de la frecuencia objetivo y la degradación de resultados ante aceleraciones o desaceleraciones grandes; sus experimentos con secuencias sintéticas y reales reportaron mejoras frente a métodos previos. El aporte consiste en atender conjuntamente la selección del movimiento objetivo y la exclusión de interferencias con diferentes dinámicas \cite{takeda2022bilateral}.
+Posteriormente, en 2022, Takeda \textit{et al.}~\cite{takeda2022bilateral} propusieron el \gls{BVMF} para reducir la amplificación de componentes ajenas a la frecuencia de interés y las distorsiones ocasionadas por aceleraciones o desaceleraciones de gran amplitud. Los autores evaluaron el método en secuencias sintéticas y reales, en las que reportaron mejoras con respecto a las alternativas consideradas en su estudio.
 
-Aunque los resultados amplían las condiciones de aplicación examinadas, su interpretación continúa ligada a los parámetros y secuencias del estudio; por ello, este trabajo refuerza la necesidad de evaluar la fidelidad del movimiento seleccionado y la estabilidad visual de manera conjunta. Su inclusión en la revisión permite reconocer avances posteriores a los tres enfoques principales, sin ampliar por sí misma el alcance de implementación de la tesis \cite{takeda2022bilateral}.
+En presencia de estas perturbaciones, interesa determinar qué proporción del movimiento objetivo se conserva y qué variaciones adicionales se introducen en la salida. Ambas observaciones dependen de los parámetros del filtro y de las características de la secuencia~\cite{takeda2022bilateral}.
 
-La Figura~\ref{fig:arte_bilateral_concepto} resume la combinación de criterios temporales y de semejanza que distingue esta línea de trabajo de una selección exclusivamente frecuencial; su utilidad en la revisión consiste en mostrar qué información adicional interviene al excluir variaciones no deseadas, sin atribuir al esquema una validación experimental propia \cite{takeda2022bilateral}.
+En la Figura~\ref{fig:arte_bilateral_concepto} se presentan los dos criterios que intervienen en el filtrado. Además de la selección de la frecuencia objetivo, se considera la semejanza entre las muestras de la señal local para determinar su contribución al resultado~\cite{takeda2022bilateral}.
 
 \begin{figure}[htbp]
 \centering
@@ -121,48 +121,48 @@ La Figura~\ref{fig:arte_bilateral_concepto} resume la combinación de criterios 
 
 \section{Validación aplicada y ampliación de escenarios}
 
-\subsection{Yang y Jiang (2024): microvibraciones estructurales}
+\subsection{Medición de microvibraciones en estructuras}
 
-Yang y Jiang orientaron su investigación a la visualización y medición sin contacto de vibraciones de pequeña amplitud, aportando evidencia experimental obtenida con una mesa vibratoria, un modelo de edificio de tres pisos y una viga en voladizo de aluminio; además de examinar la calidad de las imágenes, los autores analizaron desplazamientos y frecuencias dominantes, así como información relacionada con las formas modales. El estudio resulta relevante porque aproxima la evaluación de la magnificación a variables de interés para la ingeniería estructural \cite{yang2024phase}.
+En el ámbito de la ingeniería estructural, Yang y Jiang~\cite{yang2024phase} estudiaron en 2024 la visualización y medición de vibraciones de pequeña amplitud. Los ensayos se realizaron con una mesa vibratoria, un modelo de edificio de tres pisos y una viga de aluminio en voladizo. A partir de los videos se analizaron los desplazamientos, las frecuencias dominantes y la información asociada con las formas modales.
 
-A diferencia de una demostración centrada únicamente en la percepción del movimiento, esta validación vincula los resultados visuales con información dinámica cuantificable; sin embargo, su alcance depende de las condiciones de adquisición, las referencias y los escenarios utilizados. Para esta tesis, el antecedente sustenta la conveniencia de distinguir entre una imagen visualmente más clara y una estimación físicamente consistente del movimiento \cite{yang2024phase}.
+En esta aplicación resulta de particular interés la relación entre la posición de los puntos de medida y la respuesta observada en cada uno de ellos~\cite{yang2024phase}. Al comparar distintas zonas de una estructura se requiere identificar la dirección del desplazamiento, la escala de la imagen y las condiciones de adquisición.
 
-\subsection{Zang et al. (2026): adquisición con cámaras portátiles}
+\subsection{Adquisición con cámaras sostenidas a mano}
 
-Zang et al. investigaron la magnificación basada en fase en videos registrados con cámaras sostenidas a mano, abordando el efecto de las perturbaciones de adquisición sobre la identificación del movimiento objetivo; sus resultados mostraron mejoras frente a métodos de referencia en las secuencias consideradas. La contribución del artículo consiste en ampliar la investigación hacia condiciones que difieren del supuesto de una cámara fija, habitual en numerosos escenarios controlados \cite{zang2026phase}.
+Cuando la cámara se sostiene con la mano, su propio desplazamiento se superpone al movimiento del objeto. En 2026, Zang \textit{et al.}~\cite{zang2026phase} estudiaron esta condición en la magnificación basada en fase y reportaron mejoras en la identificación del movimiento de interés con respecto a los métodos de referencia utilizados en sus pruebas.
 
-Este avance permite reconocer que la movilidad de la cámara introduce un problema de aplicación específico, cuyo tratamiento requiere recursos adicionales y una validación acorde con ese contexto; por tanto, sus resultados no deben trasladarse directamente a una comparación diseñada para adquisición estable. Su papel en el presente estado del arte es delimitar una línea reciente y sus diferencias respecto del alcance principal de la tesis \cite{zang2026phase}.
+En este tipo de adquisición se requiere evaluar el efecto de las perturbaciones introducidas por la cámara y el procesamiento adicional empleado para compensarlas~\cite{zang2026phase}. Por esta razón, conviene distinguir los resultados obtenidos con una cámara móvil de los correspondientes a una cámara fija.
 
-\subsection{Mattioli et al. (2023): monitoreo respiratorio}
+\subsection{Estimación de la frecuencia respiratoria}
 
-Mattioli et al. evaluaron alternativas de magnificación de amplitud y fase para estimar la frecuencia respiratoria en videos de recién nacidos y adultos, comparando sus resultados con datos fisiológicos de referencia; el estudio reportó un mejor desempeño de la alternativa basada en fase dentro de la aplicación evaluada. Su contribución demuestra que la utilidad de la magnificación puede examinarse mediante el error de una variable estimada, además de la apariencia del video procesado \cite{mattioli2023breathing}.
+En el ámbito biomédico, Mattioli \textit{et al.}~\cite{mattioli2023breathing} compararon en 2023 la magnificación de amplitud y de fase para estimar la frecuencia respiratoria en videos de recién nacidos y adultos. Al contrastar las estimaciones con registros fisiológicos de referencia, los autores obtuvieron un mejor desempeño del método basado en fase para esta aplicación.
 
-No obstante, las características del movimiento respiratorio, los sujetos observados y las condiciones de registro delimitan el alcance de esa comparación, por lo que sus conclusiones no establecen una clasificación general para vibraciones mecánicas; desde la perspectiva de esta tesis, el valor del trabajo reside en su validación frente a una referencia independiente y en la distinción entre calidad visual y exactitud de estimación \cite{mattioli2023breathing}.
+En este estudio, el error en la estimación de la frecuencia respiratoria proporcionó un criterio cuantitativo para evaluar la utilidad del video magnificado~\cite{mattioli2023breathing}. La interpretación de este resultado se circunscribe a los sujetos, las condiciones de registro y el tipo de movimiento respiratorio analizados.
 
 \section{Estudios comparativos y revisiones de la literatura}
 
-Yadav et al. compararon en 2020 alternativas eulerianas y basadas en fase, considerando diferentes configuraciones de pirámide y factores de amplificación; los autores reportaron diferencias en tiempo de ejecución, \gls{PSNR} y comportamiento visual, con una menor exigencia computacional de la referencia lineal y mayor capacidad de amplificación del enfoque de fase en las secuencias examinadas. Estos resultados proporcionan un antecedente directamente relacionado con la selección de los enfoques de la tesis, aunque su interpretación debe permanecer circunscrita al conjunto de pruebas utilizado \cite{yadav2020performance}.
+Yadav \textit{et al.}~\cite{yadav2020performance} compararon en 2020 métodos eulerianos y basados en fase, para lo cual consideraron distintas configuraciones de pirámide y factores de amplificación. Entre los criterios de evaluación se incluyeron el tiempo de ejecución, la \gls{PSNR} y la inspección visual. En las secuencias analizadas, el método lineal requirió un menor tiempo de procesamiento, mientras que el método basado en fase permitió alcanzar mayores factores de amplificación.
 
-Por su parte, Śmieja et al. revisaron en 2021 las aplicaciones de la magnificación para examinar el estado de objetos técnicos, mostrando su interés en la observación de vibraciones y en tareas de diagnóstico; esta contribución aporta una perspectiva de aplicación que complementa los artículos centrados en mejoras algorítmicas. Al tratarse de una revisión con ejemplos de uso, su evidencia no equivale a una comparación uniforme de los tres métodos seleccionados para el presente trabajo \cite{smieja2021motion}.
+Por su parte, Śmieja \textit{et al.}~\cite{smieja2021motion} revisaron en 2021 las aplicaciones de la magnificación de movimiento en la evaluación del estado de componentes y equipos. Los ejemplos de observación de vibraciones y diagnóstico permitieron identificar las condiciones en las que resulta de interés examinar una estructura sin instalar sensores sobre su superficie.
 
-Ahmed et al. publicaron en 2023 una revisión de métodos eulerianos que integra clasificación de propuestas, discusión de aplicaciones y comparaciones de implementaciones seleccionadas; su aporte permite situar los avances dentro de una trayectoria de investigación y relacionar calidad visual, artefactos y costo computacional. Sin embargo, sus resultados experimentales responden a las decisiones de implementación y a las secuencias consideradas por los autores, por lo que constituyen un antecedente de comparación y no reemplazan la evaluación específica planteada en esta tesis \cite{ahmed2023overview}.
+En 2023, Ahmed \textit{et al.}~\cite{ahmed2023overview} presentaron una clasificación de los métodos eulerianos, junto con sus aplicaciones y una comparación de implementaciones seleccionadas. En su revisión se relacionan la calidad visual de los videos, la aparición de artefactos y el costo computacional de los algoritmos.
 
-En conjunto, estos trabajos ofrecen evidencia de naturaleza diferente: las comparaciones permiten examinar comportamientos bajo configuraciones concretas, mientras que las revisiones amplían la cobertura de aplicaciones y limitaciones; en consecuencia, su lectura conjunta resulta más útil para fundamentar criterios de evaluación que para establecer un orden absoluto de superioridad entre algoritmos \cite{yadav2020performance,smieja2021motion,ahmed2023overview}.
+En conjunto, estos trabajos permiten identificar los criterios de evaluación utilizados en la literatura~\cite{yadav2020performance,smieja2021motion,ahmed2023overview}. Para interpretar las diferencias reportadas se requiere considerar qué secuencias se procesaron, qué parámetros se mantuvieron constantes y qué magnitud se utilizó como referencia en cada estudio.
 
 \section{Análisis crítico y delimitación de la brecha de investigación}
 
-Los trabajos revisados muestran avances en tres dimensiones relacionadas: calidad de magnificación, robustez frente a interferencias y eficiencia computacional; no obstante, las mejoras se reportan mediante problemas, secuencias y condiciones de implementación diferentes. Por ello, un resultado favorable en una de esas dimensiones no demuestra necesariamente una ventaja simultánea en las demás ni permite anticipar el comportamiento bajo nuevas condiciones de adquisición \cite{wadhwa2013phase,wadhwa2014riesz,takeda2022bilateral,ahmed2023overview}.
+De la revisión realizada se desprende que la selección de un método depende de la amplitud del movimiento, de las perturbaciones presentes en la escena y de los recursos disponibles para el procesamiento~\cite{wadhwa2013phase,wadhwa2014riesz,takeda2022bilateral,ahmed2023overview}. Estos factores se relacionan entre sí. Por ejemplo, al incrementar la ganancia se puede hacer perceptible una vibración y, al mismo tiempo, acentuar las fluctuaciones del fondo.
 
-Asimismo, los estudios aplicados evidencian que una representación visual más clara y una estimación precisa de variables físicas son resultados relacionados, aunque distintos; esta diferencia adquiere relevancia cuando se pretende utilizar la magnificación para analizar vibraciones, puesto que la valoración perceptual no sustituye la contrastación de frecuencias o desplazamientos mediante referencias apropiadas \cite{yang2024phase,mattioli2023breathing}.
+En las aplicaciones de medición se añade la necesidad de comprobar si la frecuencia y la amplitud estimadas a partir del video representan el fenómeno observado. Los trabajos sobre microvibraciones estructurales y frecuencia respiratoria ilustran la importancia de contrastar la información visual con una magnitud de referencia~\cite{yang2024phase,mattioli2023breathing}.
 
-Dentro del conjunto documental revisado, la oportunidad para esta tesis consiste en caracterizar de manera conjunta los tres enfoques de referencia bajo condiciones comparables, haciendo explícitos los recursos y las configuraciones utilizados; esta delimitación se formula como una necesidad del estudio propuesto y no como la afirmación de que no existen comparaciones previas. Los antecedentes de Yadav et al. y Ahmed et al. muestran precisamente que tales comparaciones existen, mientras que sus contextos específicos justifican examinar nuevamente el desempeño en los escenarios de interés de la investigación \cite{yadav2020performance,ahmed2023overview}.
+Las comparaciones de Yadav \textit{et al.} y Ahmed \textit{et al.}~\cite{yadav2020performance,ahmed2023overview} constituyen antecedentes directos del presente trabajo. Sin embargo, para las condiciones de adquisición consideradas en esta tesis queda por determinar cómo varían la amplificación efectiva, la fidelidad temporal y el costo computacional cuando se aplican EVM, PVM y Riesz a una misma secuencia.
 
-La contribución esperada se sitúa, por tanto, en la obtención de evidencia comparativa y trazable sobre las ventajas, limitaciones y condiciones de uso de los métodos seleccionados; el diseño de los escenarios, la implementación y los procedimientos de evaluación se desarrollan en el capítulo siguiente. De este modo, la brecha identificada queda vinculada con los antecedentes analizados, sin atribuir al proyecto una novedad algorítmica que no forma parte de su alcance.
+Con este propósito, se planteó evaluar inicialmente señales sintéticas de amplitud y frecuencia conocidas y, posteriormente, analizar los métodos en grabaciones reales. En el capítulo siguiente se describen los escenarios, los parámetros de procesamiento y los procedimientos de medición seleccionados para esta comparación.
 
-\section{Tabla comparativa del estado del arte}
+\section{Síntesis de los trabajos revisados}
 \label{sec:tabla_estado_arte}
 
-La Tabla~\ref{tab:estado_arte} reúne los dieciséis trabajos revisados y distingue los aportes, los aspectos evaluados y sus límites de aplicación; en particular, los parámetros de configuración no se consideran métricas de exactitud, mientras que los resultados de cada artículo deben interpretarse dentro de sus propias condiciones experimentales.
+La Tabla~\ref{tab:estado_arte} reúne los dieciséis trabajos analizados. Para cada uno se indica el problema abordado, la contribución de los autores y las condiciones en las que se evaluó la propuesta. Se distinguen los parámetros empleados para configurar cada método de las magnitudes utilizadas para valorar sus resultados.
 
 \clearpage
 \begin{table}[p]

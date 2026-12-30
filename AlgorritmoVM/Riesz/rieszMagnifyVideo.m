@@ -16,6 +16,7 @@ addParameter(p,'SamplingRate',[],@(v) isempty(v)|| ...
 addParameter(p,'Overwrite',false,@(v) islogical(v)&&isscalar(v));
 addParameter(p,'Verbose',true,@(v) islogical(v)&&isscalar(v));
 addParameter(p,'ProgressFcn',[],@(v) isempty(v)||isa(v,'function_handle'));
+addParameter(p,'FrameObserver',[],@(v) isempty(v)||isa(v,'function_handle'));
 addParameter(p,'Etapa',@(~) [],@(f) isa(f,'function_handle'));
 parse(p,varargin{:});
 etapa = p.Results.Etapa;
@@ -66,6 +67,7 @@ etapa('Reconstruccion');
 baseline = reconNewPyr(state.previous.coefficients,state.previous.sizes);
 frame = mergeFrame(baseline,chroma,luminance,radius,epsilon,etapa);
 etapa('Escritura');
+if ~isempty(p.Results.FrameObserver), p.Results.FrameObserver(frame); end
 writeVideo(writer,frame);
 etapa('Otros');
 count = 1;
@@ -78,6 +80,7 @@ while hasFrame(reader)
     [magnified,state] = rieszProcessFrame(luminance,state,etapa);
     frame = mergeFrame(magnified,chroma,luminance,radius,epsilon,etapa);
     etapa('Escritura');
+    if ~isempty(p.Results.FrameObserver), p.Results.FrameObserver(frame); end
     writeVideo(writer,frame);
     etapa('Otros');
     count = count+1;

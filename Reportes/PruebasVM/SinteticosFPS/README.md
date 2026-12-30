@@ -1,5 +1,7 @@
 # Comparación de los cuatro sintéticos de la encuesta
 
+El [índice común](../../../Data/ComparacionFPS/00_Inicio.html) permite abrir los 24 montajes por escena y α. Los [12 montajes del control](../../../Data/ComparacionFPS/SinteticosFPSControl/Comparativos/index.html) se identifican por el rótulo «Originales MJ2». Consultar [MONTAJES.md](MONTAJES.md) para elegir la corrida y verificar las fuentes.
+
 Para estudiar el efecto de los fps con originales codificados de la misma forma, consultar el [control sin pérdidas](../../../Data/resultados/SinteticosFPSControl/informe.html) y su [protocolo](Control/PROTOCOLO.md). La comparación que sigue conserva las entradas históricas MP4 de 30 fps y AVI de 1000 fps.
 
 Los [doce montajes sincronizados](../../../Data/resultados/SinteticosFPS/Comparativos/index.html) reúnen las dos tasas y las cuatro vistas para cada escena y α. El [análisis técnico](../../../Data/resultados/SinteticosFPS/Comparativos/Analisis_1000fps.pdf) separa la ganancia, el ajuste, el cambio respecto al original y el costo. El [protocolo de montaje](MONTAJES.md) documenta los índices de reproducción, el control de los paneles y la generación del visor.

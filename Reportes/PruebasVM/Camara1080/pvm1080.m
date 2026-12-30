@@ -10,6 +10,7 @@ function descripcion=pvm1080(fuente,destino,f,avance,maxGrupo)
     bytes=24*2^20;
     libre=double(java.io.File(tempdir).getUsableSpace());
     reserva=5e9;
+    if isfield(f,'reserva'), reserva=max(reserva,f.reserva); end
     acumulado=8*h*(w/2+1)*n;
     volumen=cellfun(@numel,filt(1:end-1))*4*n;
     if nargin<5, maxGrupo=Inf; end
@@ -149,7 +150,11 @@ function procesarGrupo(fuente,destino,f,filt,idx,g,h,w,fps,bytes,parcial,primero
                 parcial.guardar(t,mitad);
             end
         end
-        if ultimo, writeVideo(out,im2uint8(ntsc2rgb(p))); end
+        if ultimo
+            rgb=im2uint8(ntsc2rgb(p));
+            if isfield(f,'medirRGB'), f.medirRGB(rgb); end
+            writeVideo(out,rgb);
+        end
         if mod(t,10)==0 || t==n, avisar(.50+.50*t/n,'sintesis'); end
     end
     assert(~hasFrame(v));

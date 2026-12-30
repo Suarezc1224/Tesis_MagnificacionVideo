@@ -1,40 +1,42 @@
 \section{Evaluación objetiva de las salidas y presentación de las gráficas}
 \label{sec:met_programa_evaluacion}
 
-La evaluación objetiva se realiza sobre los videos decodificados, mediante una misma región de interés y un mismo procedimiento de medición por escena. El evaluador general permite seleccionar movimiento, brillo o color. Las secciones~\ref{sec:met_medicion} y~\ref{sec:met_videos_reales} especifican los estimadores utilizados en las figuras sintéticas y en la estructura, respectivamente. Las métricas de calidad que requieren una salida ideal se reservan para los casos con una referencia válida.
+Para establecer cuánto se modificó la señal de interés, se analizaron los videos una vez decodificados. En cada escena se emplearon la misma región de interés y el mismo procedimiento de medición para el original y las salidas magnificadas. El programa de evaluación permite analizar el movimiento, el brillo o el color. Los estimadores empleados en las secuencias sintéticas y en las grabaciones de la estructura se describen en las secciones~\ref{sec:met_medicion} y~\ref{sec:met_videos_reales}, respectivamente.
 
 \subsection{Preparación y alineación de los videos}
 
-El análisis requiere comprobar que los archivos pertenecen al mismo ensayo y distinguir el tiempo de captura del de reproducción. Cuando se conoce la cadencia física se aplica la ecuación~\eqref{eq:met_tiempo_captura}. En los fragmentos cuyo análisis se hizo sobre la reproducción se conserva esa base temporal en todas las versiones de la escena.
+Previo a la comparación se verifica que los videos correspondan a un mismo ensayo y se establece la escala de tiempo del análisis. Cuando se conoce la frecuencia de captura se aplica la ecuación~\eqref{eq:met_tiempo_captura}. Para los fragmentos analizados a partir de la frecuencia de reproducción se conserva esta escala en todas las versiones de la escena.
 
-Las salidas se alinearán mediante su correspondencia con los cuadros originales y se analizará únicamente el intervalo disponible en todas ellas. No se desplazarán artificialmente las señales para hacer coincidir sus máximos, ya que esa operación podría ocultar un retraso introducido por el algoritmo.
+La correspondencia con los cuadros del video original permitirá alinear las salidas y delimitar el intervalo común de análisis. Se conservará la posición temporal de los máximos de cada señal, puesto que hacerlos coincidir podría ocultar un retardo introducido por el método de magnificación.
 
-Se excluirá de la medición cualquier franja añadida para mostrar parámetros. La información asociada a cada video permitirá identificar el área útil; si esta se desconoce o las resoluciones son incompatibles, se detendrá la comparación hasta resolverlo.
+A partir de la información de cada archivo se delimitará el área útil de la imagen, excluyendo las franjas que contienen los parámetros de procesamiento. Si se desconoce esta área o las resoluciones son incompatibles, será necesario resolver la discrepancia antes de efectuar la comparación.
 
 \subsection{Obtención de la señal de movimiento, brillo o color}
 \label{sec:met_programa_senal}
 
-Para medir movimiento por registro local, el evaluador general utiliza una \gls{ROI} del primer cuadro original como plantilla. En cada cuadro se estima cuánto debe desplazarse esa plantilla sobre el eje horizontal o vertical para ajustarse a la imagen observada \cite{lucas1981registration}. Se permite variar el contraste y el fondo para reducir su confusión con una traslación.
+Para estimar el movimiento mediante registro local se selecciona una \gls{ROI} en el primer cuadro del video original. Esta región se utiliza como plantilla y, en cada cuadro, se determina el desplazamiento horizontal o vertical que permite ajustarla a la imagen observada~\cite{lucas1981registration}. Durante el ajuste se admiten variaciones del contraste y del fondo para reducir la influencia de los cambios de intensidad en la estimación del desplazamiento.
 
-El resultado es una posición con signo: un desplazamiento en un sentido del eje se distingue de otro en sentido contrario. La interpolación permite estimar fracciones de píxel, manteniendo la misma zona interior durante la búsqueda. Este estimador supone una traslación local, por lo que las oclusiones, los cambios de forma o la falta de textura pueden invalidar la medición.
+El signo del desplazamiento indica el sentido del movimiento a lo largo del eje seleccionado. Mediante interpolación se estiman desplazamientos inferiores a un píxel y se mantiene la misma zona interior durante la búsqueda. Dado que se supone una traslación local de la plantilla, las oclusiones, las deformaciones y la falta de textura pueden afectar la validez de la medición.
 
-Se descartará una región sin contraste suficiente o con un ajuste ambiguo. También se revisarán el error espacial y la cantidad de cuadros que alcanzan el límite de búsqueda; sin una calibración externa, el desplazamiento permanecerá en píxeles.
+Para comprobar la validez del ajuste se examinarán el error espacial y el número de cuadros en los que se alcance el límite de búsqueda. Se descartarán las regiones de contraste insuficiente o cuyo ajuste resulte ambiguo. En ausencia de una calibración externa, el desplazamiento se expresará en píxeles.
 
-El brillo se mide mediante la luminancia media normalizada entre cero y uno. Para el color se puede seleccionar la media de un canal RGB o la diferencia entre verde y rojo. Se debe especificar la escala del indicador. En O05 y O06 se midieron niveles de ocho bits del rojo y del azul, respectivamente. En las fichas de los rostros se utilizó la diferencia $G/\overline{G}-R/\overline{R}$, donde cada canal se normalizó por su media temporal. Esta magnitud relativa se distingue de la diferencia directa $G-R$ y de las componentes de crominancia $I$ y $Q$ utilizadas en el procesamiento.
+El brillo se determina a partir de la luminancia media normalizada entre cero y uno. Para el análisis del color se puede seleccionar el valor medio de uno de los canales RGB o la diferencia entre los canales verde y rojo. La escala de la medición depende del indicador seleccionado.
+
+En O05 y O06 se midieron, respectivamente, los niveles de ocho bits del canal rojo y del azul. Por su parte, en las fichas de los rostros se empleó la expresión $G/\overline{G}-R/\overline{R}$, en la que cada canal se normaliza respecto de su media temporal. Esta operación da lugar a una medida relativa, distinta de la diferencia directa $G-R$ y de las componentes de crominancia $I$ y $Q$ empleadas durante la magnificación.
 
 \subsection{Frecuencia, amplitud y retraso temporal}
 
-La gráfica temporal mostrará la señal obtenida sin modificar su forma. Para calcular el espectro se eliminarán su valor medio y una tendencia lineal, y se aplicará una ventana Hann que reduce la dispersión de energía entre frecuencias próximas. El espectro conservará unidades de amplitud de la señal: píxeles o intensidad según el caso.
+Para examinar la evolución temporal de la señal se graficarán los valores obtenidos directamente de la medición. Para el análisis espectral se eliminarán el valor medio y la tendencia lineal y se aplicará una ventana de Hann, con la finalidad de reducir la dispersión de energía entre frecuencias próximas. La amplitud del espectro se expresará en píxeles o en unidades de intensidad, según la magnitud analizada.
 
-La frecuencia dominante se buscará únicamente dentro de la banda declarada antes de comparar las salidas. El máximo deberá distinguirse del fondo espectral; la interpolación entre muestras ayuda a localizarlo, aunque no sustituye una grabación más larga. También se advertirá cuando la ventana contenga menos de tres ciclos del fenómeno.
+La búsqueda de la frecuencia dominante se limitará a la banda definida antes de comparar las salidas. Se verificará que el máximo se distinga del fondo espectral y se indicará si la ventana de análisis comprende menos de tres ciclos de la oscilación. La interpolación entre muestras permite precisar la ubicación del máximo, aunque la resolución espectral sigue dependiendo de la duración del registro.
 
-La amplitud y el desfase se obtendrán ajustando una oscilación periódica, como se describe en la sección~\ref{sec:met_medicion}. Todas las salidas utilizarán una misma frecuencia de ajuste, tomada de la entrada o de una referencia independiente; así se evita evaluar cada algoritmo con una frecuencia distinta.
+La amplitud y el desfase se estimarán mediante el ajuste periódico descrito en la sección~\ref{sec:met_medicion}. Para que las diferencias entre métodos correspondan a una misma componente de la señal, se fijará una frecuencia de ajuste común a todas las salidas, obtenida de la entrada o de una referencia independiente.
 
-La ganancia se interpretará mediante la ecuación~\eqref{eq:met_amplitud_ganancia}. Por su parte, el desfase indicará cuánto se adelanta o retrasa la oscilación procesada respecto de la entrada. Si la señal original es demasiado pequeña para medirla de forma fiable, no se calculará una ganancia válida.
+A partir de las amplitudes se determinará la ganancia mediante la ecuación~\eqref{eq:met_amplitud_ganancia}, siempre que se pueda medir de manera fiable la señal de entrada. El desfase, por su parte, permitirá establecer si la oscilación procesada se adelanta o se retrasa con respecto a la original.
 
 \subsection{Interpretación de las medidas de calidad}
 
-La referencia de calidad debe representar la salida ideal esperada, obtenida de un movimiento conocido o respaldada por una medición independiente. El video original permite saber qué se ha amplificado, pero no equivale por sí solo a una referencia ideal del resultado magnificado. La Tabla~\ref{tab:met_metricas_interpretacion} explica qué aporta cada indicador.
+El video original permite establecer cuánto se modificó la señal durante la magnificación. Para determinar el error de la salida se requiere, además, conocer cómo debería observarse la escena una vez amplificada. Esta referencia ideal puede obtenerse a partir de un movimiento conocido o de una medición independiente. En la Tabla~\ref{tab:met_metricas_interpretacion} se indica qué aspecto de la salida se examina con cada indicador.
 
 \begin{table}[htbp]
 \centering
@@ -43,9 +45,9 @@ La referencia de calidad debe representar la salida ideal esperada, obtenida de 
 \label{tab:met_metricas_interpretacion}
 \begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}XX@{}}
 \toprule
-Indicador & Qué permite observar & Cómo se interpreta \\
+Indicador & Magnitud evaluada & Interpretación \\
 \midrule
-Error de la señal (RMSE) & Diferencia cuadrática media frente a la referencia ideal, expresada mediante su raíz. & Un valor menor indica mayor proximidad a esa referencia; se expresa en píxeles o intensidad. \\
+Error de la señal (RMSE) & Raíz del error cuadrático medio respecto de la referencia ideal, en píxeles o unidades de intensidad. & Un valor menor indica una mayor proximidad a la referencia. \\
 Error de amplitud y frecuencia & Separación entre la oscilación obtenida y la esperada. & Comprueba si la magnificación alcanza el objetivo y conserva la frecuencia. \\
 RMSE de imagen y SSIM & Diferencias visuales frente a una referencia compatible. & Un menor RMSE y un mayor SSIM indican mayor semejanza en esa comparación. \\
 Error del registro & Diferencia que queda después de ajustar la plantilla. & Un valor elevado puede señalar deformación, oclusión o una región inadecuada. \\
@@ -55,15 +57,15 @@ Armónicos y residuo periódico & Variaciones adicionales a la oscilación princ
 \end{tabularx}
 \end{table}
 
-Las medidas de imagen se calcularán sobre la luminancia del área útil, cuadro a cuadro y en el mismo intervalo temporal. El SSIM utilizará el rango normalizado y la configuración predeterminada de MATLAB \cite{mathworksSSIM}; si falta una referencia adecuada, los indicadores dependientes de ella se registrarán como no disponibles, en lugar de asignarles cero.
+Las medidas de calidad de imagen se calcularán cuadro a cuadro sobre la luminancia del área útil y en un mismo intervalo de tiempo. Para el cálculo del SSIM se utilizarán el rango normalizado y la configuración predeterminada de MATLAB~\cite{mathworksSSIM}. Cuando se carezca de una referencia adecuada, las medidas que dependan de ella se registrarán como no disponibles, ya que asignar un error nulo equivaldría a indicar una coincidencia con la referencia.
 
-El análisis armónico considera las componentes de frecuencia doble y triple de la oscilación principal, siempre que puedan representarse con la frecuencia de captura utilizada. Este diagnóstico es parcial y no describe toda la distorsión posible. Del mismo modo, una región naturalmente negra o blanca puede elevar el porcentaje de extremos sin que el algoritmo haya deteriorado la imagen.
+El análisis de la distorsión armónica se limitará a las componentes de frecuencia doble y triple de la fundamental, siempre que la frecuencia de captura permita representarlas. Para interpretar la proporción de píxeles próximos a los extremos de intensidad se examinará también la entrada. Así, una zona originalmente blanca o negra puede explicar un porcentaje elevado de estos píxeles en la salida.
 
-Se distinguirán dos relaciones señal--residuo: una compara el resultado con la referencia ideal y otra indica cuánto se aproxima la señal a una sinusoide. La primera describe el error frente al objetivo; la segunda describe el ajuste periódico y puede incluir movimiento real no sinusoidal, armónicos o errores de estimación. Ninguna se interpretará directamente como una medida del ruido físico de la cámara.
+La interpretación de la relación señal--residuo depende de la referencia utilizada para calcular el residuo. Al comparar la salida con la señal ideal, el residuo representa el error respecto del objetivo de magnificación. Al ajustar una sinusoide, en cambio, puede incluir armónicos, movimientos reales de carácter no sinusoidal y errores de estimación. En ambos casos se requiere información adicional para atribuir el residuo al ruido físico de la cámara.
 
-\subsection{Qué muestra cada gráfica}
+\subsection{Representación gráfica de las mediciones}
 
-Las gráficas se conservarán junto con sus datos y se interpretarán conjuntamente, evitando seleccionar únicamente las vistas favorables. La Tabla~\ref{tab:met_programa_graficas} indica la pregunta que responde cada una.
+Las gráficas temporal y espectral permiten examinar la misma señal desde dos perspectivas complementarias. La primera muestra la evolución de la magnitud medida y la segunda permite identificar las frecuencias que contribuyen a dicha variación. En la Tabla~\ref{tab:met_programa_graficas} se detalla la finalidad de cada representación. Las gráficas se conservarán con los datos que les dieron origen y se interpretarán en conjunto.
 
 \begin{table}[htbp]
 \centering
@@ -85,15 +87,15 @@ Espacio--tiempo & Evolución de un perfil de la región a lo largo del video. & 
 \end{tabularx}
 \end{table}
 
-En las gráficas espacio--tiempo, un eje representa la posición dentro de la región y el otro el tiempo de captura. Una oscilación produce un recorrido variable de los bordes; las trazas duplicadas o discontinuas ayudan a localizar artefactos que deben contrastarse con la señal medida.
+En la representación espacio--tiempo, uno de los ejes corresponde a la posición dentro de la región seleccionada y el otro, al tiempo de captura. De esta manera, el desplazamiento de un borde se observa en la trayectoria que describe a lo largo de los cuadros. La aparición de trazas dobles o discontinuas permite localizar posibles alteraciones que deben contrastarse con la señal medida.
 
-Los registros de procesamiento permiten comparar los cuadros procesados por segundo, la memoria residente y la duración de cada etapa. Para las ocho escenas de la encuesta se utilizó como referencia la duración de reproducción del fragmento, según la sección~\ref{sec:met_coste_lote}. La creación de etiquetas, gráficas y métricas se excluyó del intervalo medido.
+En cuanto al rendimiento computacional, se comparan el número de cuadros procesados por segundo, la memoria residente y la duración de cada etapa. Para las ocho escenas de la encuesta se tomó como referencia la duración de reproducción del fragmento, conforme se indica en la sección~\ref{sec:met_coste_lote}. La elaboración de etiquetas y gráficas, así como el cálculo de las métricas, se efectuaron fuera del intervalo cronometrado.
 
-La memoria máxima corresponde al mayor valor observado durante el muestreo del proceso MATLAB. En ausencia de registros, los indicadores se marcan como no disponibles.
+La memoria máxima corresponde al mayor valor observado durante el muestreo del proceso de MATLAB. Cuando se carece de registros, los indicadores se identifican como no disponibles.
 
 \subsection{Procedimiento de uso y conservación de resultados}
 
-La evaluación seguirá este orden:
+Para aplicar el mismo procedimiento a todas las versiones de una escena se seguirán los pasos que se detallan a continuación.
 \begin{enumerate}
 \item Seleccionar la entrada y las salidas del mismo ensayo.
 \item Declarar la base temporal del análisis y comprobar la alineación de cuadros.
@@ -103,8 +105,8 @@ La evaluación seguirá este orden:
 \item Exportar la configuración, las señales, las tablas y las gráficas con un identificador del ensayo.
 \end{enumerate}
 
-La exportación conservará los archivos numéricos, los parámetros y las huellas que identifican sus fuentes. Cada repetición tendrá su propio registro; las barras de una única corrida son descriptivas y no representan por sí solas intervalos de confianza ni superioridad estadística.
+En cada repetición se conservarán los archivos numéricos, los parámetros y las huellas que identifican las fuentes utilizadas. Cuando se disponga de una sola ejecución, las barras representarán los valores medidos en esa ocasión. Para estimar intervalos de confianza o establecer diferencias estadísticas entre métodos se requerirán repeticiones.
 
-Para comprobar el estimador se dispuso de un caso analítico con una entrada de amplitud $0{,}4$ píxeles a 2~Hz y una salida ideal de amplitud 2 píxeles, con 150 cuadros a 30 cuadros/s. Este control comprueba el cálculo de las métricas y se excluye de las comparaciones entre algoritmos.
+La comprobación del cálculo de las métricas se realizó a partir de un caso analítico de 150 cuadros a 30 cuadros/s. Se consideró una oscilación de entrada de $0{,}4$ píxeles de amplitud a 2~Hz y una salida ideal de 2 píxeles de amplitud. Este caso se utilizó exclusivamente para verificar el estimador y se excluyó de la comparación entre métodos.
 
-En las grabaciones de la estructura se empleó la entrada para estimar cambios de amplitud, frecuencia y fase. Al carecer de una salida ideal independiente, la evaluación se limitó a estas medidas y a los diagnósticos de consistencia y deformación descritos en la sección~\ref{sec:met_videos_reales}.
+En las grabaciones de la estructura se tomó como referencia la señal de entrada para determinar las variaciones de amplitud, frecuencia y fase. Debido a que se carecía de una salida ideal independiente, el análisis se limitó a estas magnitudes y a las comprobaciones de consistencia y deformación descritas en la sección~\ref{sec:met_videos_reales}.

@@ -1,5 +1,17 @@
 # Comparativos de la encuesta y análisis de 1000 fps
 
+## Montajes del control con los mismos códecs
+
+Aplicar el mismo montaje y verificación que en la corrida inicial a las 12 combinaciones de O01, O02, O05 y O06 con α = 5, 10 y 20 del [control](Control/PROTOCOLO.md). Usar exclusivamente los ocho MJ2 sin pérdidas y las 72 salidas AVI del control registradas en [metricas.csv](../../../Data/ComparacionFPS/SinteticosFPSControl/metricas.csv). Las cifras en los paneles se refieren a los archivos decodificados que se muestran. Las mediciones previas al codificador AVI están en el [informe técnico](../../../Data/ComparacionFPS/SinteticosFPSControl/informe.html).
+
+Identificar los originales MJ2 en el encabezado. Verificar su igualdad píxel por píxel en los instantes comunes de ambas filas antes de añadir los trazos. Mantener la reproducción MP4 de 30 fps y el detalle de un ciclo. Guardar solo en [Comparativos del control](../../../Data/ComparacionFPS/SinteticosFPSControl/Comparativos/), separado de los doce montajes iniciales. Esta presentación no vuelve a ejecutar los algoritmos ni altera las mediciones.
+
+Desde la raíz de la tesis, ejecutar `matlab -singleCompThread -batch "addpath('Reportes/PruebasVM/SinteticosFPS'); montajesFPS([],[],true)"` para completar los montajes de MJ2 que falten. Conservar el tercer argumento para seleccionar el control. Cada JSON registra las rutas de las ocho vistas, las amplitudes y ganancias rotuladas, los conteos de cuadros y los cotejos entre originales. El campo coincidencias_originales recoge 100 instantes del tramo normal y 5 o 9 del tramo lento, que repite parte del primero.
+
+Antes de publicar el control, ejecutar `python -B Reportes/PruebasVM/SinteticosFPS/Control/reloj_mp4.py`. En estos archivos de MATLAB R2024a la primera imagen tenía tiempo de presentación de 1/30 s y al avanzar un cuadro en Edge se podía ver la imagen anterior. El [ajuste de tiempo](Control/reloj_mp4.py) valida las tablas del contenedor, alinea el origen con la primera imagen mediante una lista de edición y fija 1000 unidades por cuadro en una escala de 30 000 por segundo. Solo modifica los metadatos finales de estos 12 MP4 y sus marcas JSON. No altera los datos de las imágenes codificadas ni las fuentes. Al repetirlo verifica el ajuste existente.
+
+Después, `python -B Reportes/PruebasVM/SinteticosFPS/comparativos.py --control` verifica las marcas y genera únicamente el [visor de los MJ2](../../../Data/ComparacionFPS/SinteticosFPSControl/Comparativos/index.html). Los valores del visor provienen de los AVI decodificados y sus originales. Para cada selección se destaca el método con mayor cambio absoluto de ganancia en los AVI y se muestra también el cambio antes del codificador de salida, leído de [efecto_fps.csv](../../../Data/ComparacionFPS/SinteticosFPSControl/efecto_fps.csv). El [índice común](../../../Data/ComparacionFPS/00_Inicio.html) incluye los dos visores y los enlaces directos a cada MP4.
+
 ## Protocolo previo al montaje
 
 Usar las entradas y los AVI existentes de O01, O02, O05 y O06 indicados en [metricas.csv](../../../Data/resultados/SinteticosFPS/metricas.csv). Una composición por escena y α, con α en 5, 10 y 20. No volver a magnificar las señales. Mantener las cuatro columnas Original, EVM, PVM y Riesz, con 30 fps arriba y 1000 fps abajo. Cada panel mide 400 × 400 px. Los textos de amplitud y ganancia proceden de las mediciones de los 10 s completos a la tasa de cada archivo.

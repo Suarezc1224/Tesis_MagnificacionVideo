@@ -1,19 +1,19 @@
 \section{Configuración de los filtros y algoritmos complementarios}
 \label{sec:met_filtros_extras_tesis3}
 
-Esta sección explica cómo se seleccionan los filtros y cómo se evaluarán los algoritmos complementarios. La comparación principal comprende EVM, PVM y Riesz; las opciones adicionales se analizarán por separado y con un algoritmo de referencia. Su disponibilidad permite utilizarlas, pero no demuestra que mejoren los resultados en todas las escenas.
+La respuesta de los métodos de magnificación depende tanto del intervalo de frecuencias seleccionado como del filtro que se emplea para aislar las variaciones de interés. A continuación, se describen los criterios de selección de los filtros de EVM, PVM y Riesz. Se detalla, además, el procedimiento previsto para evaluar por separado el efecto de los algoritmos complementarios.
 
 \subsection{Criterios comunes de configuración}
 
-Antes de procesar un video se indicarán la frecuencia real de captura, la banda temporal y la ganancia adicional. El Marco teórico describe el significado de estos parámetros; aquí interesa aplicarlos de forma consistente y registrar los valores utilizados en cada algoritmo.
+Para cada video se especificarán la frecuencia de captura, la banda de paso y la ganancia adicional. Cuando se desconozca la frecuencia de captura, se indicará la escala de tiempo utilizada. Estos parámetros se registrarán para cada algoritmo de acuerdo con la notación empleada en el Marco teórico.
 
-La banda selecciona qué oscilaciones se conservarán. Por ejemplo, un intervalo de 1 a 3~Hz permite analizar una vibración de 2~Hz, aunque también puede incluir otras variaciones presentes en ese rango. Su límite superior debe ser menor que la mitad de la frecuencia de captura; además, se comprobará la respuesta efectiva, puesto que dos filtros con los mismos límites declarados pueden producir distinta atenuación y desfase.
+Si se desea magnificar una vibración de 2~Hz, se puede seleccionar una banda comprendida entre 1 y 3~Hz. Sin embargo, cualquier otra variación situada en dicho intervalo también puede contribuir a la señal de salida. Por esta razón, además de verificar que la frecuencia de corte superior sea menor que la mitad de la frecuencia de muestreo, se examinarán la atenuación y el desfase de cada filtro dentro de la banda seleccionada.
 
-Las frecuencias se introducirán en hercios y se convertirán al formato que requiere cada filtro. Las funciones de diseño de MATLAB utilizan frecuencias normalizadas respecto al límite de Nyquist \cite{mathworksButter,mathworksFir1}; por ello, esa conversión se verificará antes de comparar algoritmos. En EVM, los parámetros IIR $r_1$ y $r_2$ son coeficientes del filtro y no frecuencias en hercios.
+Las frecuencias de corte se expresarán en hercios. En las funciones de diseño de MATLAB que emplean frecuencias normalizadas, se dividirá cada frecuencia de corte por la de Nyquist~\cite{mathworksButter,mathworksFir1}. Se verificará esta conversión antes de comparar los métodos. En el caso del filtro IIR de EVM, $r_1$ y $r_2$ corresponden a los coeficientes del filtro, por lo que se registrarán como tales.
 
 \subsection{Selección e interpretación de los filtros temporales}
 
-La Tabla~\ref{tab:met_filtros_interpretacion} resume la operación de cada opción y la comprobación que requiere. La selección dependerá de la banda de interés, del retraso admisible y de si se procesa el video completo o cuadro por cuadro.
+La elección del filtro depende de la banda de interés, del retardo admisible y de la disponibilidad de los cuadros al momento de procesar la secuencia. En la Tabla~\ref{tab:met_filtros_interpretacion} se resume el funcionamiento de cada filtro y se indican los aspectos que se verificarán en su respuesta.
 
 \begin{table}[htbp]
 \centering
@@ -22,38 +22,40 @@ La Tabla~\ref{tab:met_filtros_interpretacion} resume la operación de cada opci�
 \label{tab:met_filtros_interpretacion}
 \begin{tabularx}{\linewidth}{@{}p{0.21\linewidth}XX@{}}
 \toprule
-Filtro & Qué realiza & Qué se comprobará \\
+Filtro & Principio de funcionamiento & Aspectos por verificar \\
 \midrule
 Ideal por Fourier & Conserva las frecuencias de la banda y reconstruye la señal. & Amplitud, alineación y alteraciones en los extremos del video. \\
 Diferencia de Butterworth & Resta dos señales suavizadas con distintos cortes. & Banda efectiva, desfase y comportamiento al inicio. \\
 IIR exponencial & Actualiza suavizados utilizando cuadros anteriores y calcula su diferencia. & Relación entre coeficientes, banda seleccionada y respuesta obtenida. \\
-Butterworth de Riesz & Aplica un pasa banda a las variaciones de fase acumuladas. & Ganancia y desfase, sin asumir equivalencia con la diferencia de Butterworth. \\
+Butterworth de Riesz & Aplica un filtro pasabanda a las variaciones de fase acumuladas. & Ganancia y desfase respecto de la entrada. \\
 FIR con ventana Hamming & Combina un conjunto finito de muestras mediante pesos simétricos. & Simetría, respuesta en banda y tratamiento de los extremos. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-En el filtro ideal se conservarán las componentes positivas y negativas correspondientes a la banda para mantener correctamente una señal real. El procesamiento considera el bloque como periódico, por lo que una discontinuidad entre su inicio y final puede introducir oscilaciones artificiales \cite{wu2012eulerian}; así pues, los extremos se inspeccionarán antes de fijar la ventana de medición.
+En el filtro ideal se conservan las componentes de frecuencia positiva y negativa de la banda seleccionada, de manera que la señal reconstruida sea real. Puesto que el bloque se considera periódico, una discontinuidad entre el último cuadro y el primero puede dar lugar a oscilaciones artificiales~\cite{wu2012eulerian}. Por ello, se inspeccionarán los extremos del registro antes de definir la ventana de medición.
 
-Las diferencias de Butterworth e IIR utilizan estados anteriores y pueden introducir retraso; tampoco garantizan una ganancia igual a uno dentro de toda la banda \cite{wu2012eulerian,wadhwa2013phase,mathworksButter}. Se revisarán primero con una señal conocida y después sobre el video completo. El Butterworth de Riesz es un pasa banda diferente \cite{wadhwa2014riesz}; por tanto, compartir el nombre del filtro no basta para considerar equivalentes los resultados.
+Por su parte, los filtros por diferencia de Butterworth e IIR emplean estados anteriores. En consecuencia, pueden introducir un retardo y presentar una ganancia distinta de la unidad dentro de la banda de paso~\cite{wu2012eulerian,wadhwa2013phase,mathworksButter}. Su respuesta se examinará inicialmente con una señal conocida y luego con el video completo. En Riesz se utiliza un filtro pasabanda Butterworth~\cite{wadhwa2014riesz}, cuya respuesta se caracterizará por separado debido a que difiere de la obtenida al restar dos señales suavizadas.
 
-El FIR utiliza pesos centrados y extensión circular sobre un bloque completo. Esta realización evita el desfase asociado al centrado del núcleo, pero utiliza cuadros posteriores y corresponde a procesamiento por lotes \cite{wadhwa2013phase,mathworksFir1}; una realización causal requiere estudiar su retardo por separado.
+En el filtro FIR se centra el conjunto de pesos y se extiende el bloque de forma circular. De esta manera se compensa el retardo asociado al centrado del núcleo. Dado que se requieren cuadros posteriores al instante analizado, esta implementación procesa el bloque completo~\cite{wadhwa2013phase,mathworksFir1}. Para una implementación causal se deberá determinar el retardo correspondiente.
 
 \subsection{Suavizado espacial de la fase}
 
-En PVM y Riesz se suavizan espacialmente las variaciones de fase antes de reconstruir el cuadro. Los vecinos con mayor amplitud local reciben más peso, puesto que las fases de regiones con muy poca señal son menos fiables \cite{wadhwa2013phase,wadhwa2014riesz}; además, se evita dividir por valores prácticamente nulos durante el cálculo.
+En las regiones de baja amplitud, pequeñas variaciones de la señal pueden ocasionar cambios apreciables en la fase estimada~\cite{wadhwa2013phase,wadhwa2014riesz}. Por este motivo, antes de reconstruir cada cuadro en PVM y Riesz se suavizan espacialmente las variaciones de fase y se asigna un mayor peso a los píxeles vecinos de mayor amplitud local. Durante el cálculo se evitan las divisiones por valores cercanos a cero.
 
-El tamaño del suavizado se registrará en píxeles de cada subbanda. Se comprobará si reduce fluctuaciones sin borrar detalles ni disminuir excesivamente la magnificación; por ello, su efecto se examinará junto con el desplazamiento medido y el perfil espacial.
+La extensión del suavizado se expresará en píxeles de cada subbanda. Para determinar si la reducción de las fluctuaciones va acompañada de una pérdida de detalle o de una disminución de la magnificación, se examinarán conjuntamente el perfil espacial y el desplazamiento medido.
 
 \subsection{Filtro guiado del incremento de luminancia en EVM, PVM y Riesz}
 \label{sec:met_guided_filter}
 
-El filtro guiado de He, Sun y Tang estima una señal a partir de su relación lineal local con una imagen guía \cite{he2010guided,he2013guided}. En esta tesis se adopta como complemento espacial de la magnificación. Siguiendo la Tabla~\ref{tab:notacion_marco}, $I(\mathbf{x},t)$ representa la luminancia original, normalizada al intervalo $[0,1]$, en el píxel $\mathbf{x}=(x,y)^{\mathrm T}$ y en el instante de captura $t=t_n=n/f_s$. Para cada método $m\in\{\mathrm{EVM},\mathrm{PVM},\mathrm{Riesz}\}$, $\widehat I_m$ denota la luminancia que produce el algoritmo base antes de la conversión a RGB. La guía es $I$ y la señal que se filtra es el incremento con signo
+He, Sun y Tang propusieron un filtro que estima una señal a partir de la relación lineal que guarda localmente con una imagen guía~\cite{he2010guided,he2013guided}. En el presente trabajo se utiliza como guía la luminancia del cuadro original y se filtra el incremento de luminancia producido por cada método de magnificación.
+
+De acuerdo con la notación de la Tabla~\ref{tab:notacion_marco}, $I(\mathbf{x},t)$ representa la luminancia original normalizada al intervalo $[0,1]$ en el píxel $\mathbf{x}=(x,y)^{\mathrm T}$ y en el instante de captura $t=t_n=n/f_s$. Para cada método $m\in\{\mathrm{EVM},\mathrm{PVM},\mathrm{Riesz}\}$, se denota por $\widehat I_m$ la luminancia obtenida antes de la conversión a RGB. El incremento que se va a filtrar se determina mediante la diferencia
 \begin{equation}
     p_m(\mathbf{x},t)=\widehat I_m(\mathbf{x},t)-I(\mathbf{x},t).
     \label{eq:met_gf_incremento}
 \end{equation}
-Así se conserva el signo de los cambios de luminancia, incluidos los oscurecimientos. El origen de $p_m$ depende de la representación utilizada por cada algoritmo.
+El signo de $p_m$ permite distinguir los aumentos de luminancia de los oscurecimientos. La forma de obtener este incremento depende de la representación empleada en cada método.
 
 \begin{description}
 \item[EVM.] En cada nivel $s$ de la pirámide laplaciana se filtra la banda de luminancia $L_s$ en el tiempo y se obtiene $B_s=\mathcal{B}\{L_s\}$. La contribución que se añade en esa escala es $\alpha_s B_s$, según la ecuación~\eqref{eq:banda_euleriana_amplificada}. Por linealidad de la síntesis, el código obtiene directamente $p_{\mathrm{EVM}}=\mathcal{P}_{L}^{-1}\{\alpha_s B_s\}_{s=0}^{S}$ y lo filtra antes de sumarlo a $I$. Esta operación se aplica a las opciones temporales ideal, Butterworth e IIR. La atenuación de crominancia configurada en EVM se mantiene en sus dos canales de color.
@@ -78,7 +80,7 @@ En cada ventana se aproxima $p_m$ por $a_m I+b_m$. Al minimizar el error cuadrá
 \end{aligned}
 \label{eq:met_gf_coeficientes}
 \end{equation}
-El numerador de $a_m$ mide la covarianza local entre la guía y el incremento. Si ambos cambian juntos cerca de un borde, el ajuste puede conservar esa transición. En una ventana de luminancia constante, $a_m=0$ y la predicción es el incremento medio de la ventana. La regularización $\varepsilon>0$ se expresa en unidades de luminancia al cuadrado.
+El numerador de $a_m$ corresponde a la covarianza local entre la luminancia original y su incremento. Cuando ambas magnitudes varían de forma conjunta en las proximidades de un borde, el ajuste puede conservar dicha transición. En cambio, si la luminancia es constante en la ventana, se obtiene $a_m=0$ y el incremento estimado corresponde al promedio de $p_m$ en esa región. El parámetro de regularización $\varepsilon>0$ se expresa en unidades de luminancia al cuadrado.
 
 Al promediar los coeficientes de las ventanas que contienen a $\mathbf{x}$ se obtiene el incremento filtrado $q_m$. La luminancia de salida con el complemento activo es
 \begin{equation}
@@ -89,34 +91,38 @@ Al promediar los coeficientes de las ventanas que contienen a $\mathbf{x}$ se ob
 \end{aligned}
 \label{eq:met_gf_salida}
 \end{equation}
-Todas las medias corresponden al mismo cuadro. PVM y Riesz combinan la luminancia resultante con la crominancia original. EVM la combina con la crominancia que entrega su propia etapa de amplificación y atenuación. Con el complemento desactivado se utiliza directamente $\widehat I_m$.
+Las medias utilizadas en este cálculo se obtienen de un mismo cuadro. Para reconstruir la imagen en color, en PVM y Riesz se combina la luminancia filtrada con la crominancia original. En EVM se utiliza la crominancia obtenida luego de la amplificación y la atenuación propias del método. Cuando se desactiva el filtro guiado se emplea directamente $\widehat I_m$.
 
-En la interfaz, EVM y Riesz disponen de una casilla independiente y en PVM se selecciona la variante con filtro guiado. Al activarlo, los valores iniciales son $r=4$ píxeles y $\varepsilon=0{,}01$, con una ventana interior de $9\times9$ píxeles. Para evaluar su efecto se comparará cada método consigo mismo, con el complemento activado y desactivado sobre los mismos cuadros. Se mantendrán la ganancia, el filtro temporal, sus parámetros y los ajustes espaciales del método base. En la misma \gls{ROI} y ventana temporal se medirá la ganancia de desplazamiento y se examinarán los perfiles de luminancia en los bordes. Se registrarán el estado del complemento y, cuando esté activo, $r$ y $\varepsilon$.
+En la interfaz gráfica, el filtro guiado se activa mediante una casilla en EVM y Riesz, mientras que en PVM se selecciona la variante correspondiente. Los valores iniciales son $r=4$ píxeles y $\varepsilon=0{,}01$. Para este radio, la ventana en el interior de la imagen comprende $9\times9$ píxeles.
+
+Para determinar el efecto del filtro guiado se procesarán los mismos cuadros con y sin el filtro en cada método. Se mantendrán la ganancia, el filtro temporal, sus parámetros y los ajustes espaciales. En una misma \gls{ROI} y durante el mismo intervalo se medirá la ganancia de desplazamiento y se examinarán los perfiles de luminancia de los bordes. Se registrará si se utilizó el filtro y, de ser el caso, los valores de $r$ y $\varepsilon$.
 
 \subsection{PVM con filtrado guiado por gradientes}
 \label{sec:met_gdgif_extra}
 
-PVM con GDGIF mantiene el procesamiento temporal de fase y añade un filtrado guiado por filas a la imagen de detalle de cada escala, antes de combinarla con las demás escalas y el residuo de baja frecuencia \cite{yang2024phase}. El filtro utiliza estadísticas locales de intensidad para ajustar el suavizado y conservar las transiciones de la imagen.
+En la variante de PVM con GDGIF se conserva el procesamiento temporal de la fase. El filtrado guiado se realiza por filas sobre la imagen de detalle de cada escala, antes de combinarla con las demás escalas y con el residuo de baja frecuencia~\cite{yang2024phase}. Las estadísticas locales de intensidad permiten ajustar el suavizado en las proximidades de las transiciones de la imagen.
 
-Se registrarán el tamaño de la ventana y la intensidad de la regularización. La implementación utiliza ventanas impares, repetición de valores en los bordes y estabilización numérica; estas elecciones se declararán como adaptaciones discretas, sin atribuirles equivalencia exacta con todas las condiciones del artículo.
+En la implementación se emplean ventanas de tamaño impar, se repiten los valores en los bordes y se estabiliza numéricamente el cálculo. Al describir el ensayo se especificarán estas adaptaciones, el tamaño de la ventana y el valor de regularización, debido a que las condiciones de la implementación pueden diferir de las del artículo original.
 
-Primero se comprobará que una imagen constante permanezca constante. Después se comparará PVM con y sin GDGIF sobre la misma entrada y con idénticos parámetros temporales y espaciales; así se podrá determinar si disminuyen los artefactos y cuánto cambia la magnificación alcanzada.
+Inicialmente, se verificará que el filtrado de una imagen de intensidad constante conserve dicho valor. A continuación, se aplicará PVM con y sin GDGIF a una misma entrada, manteniendo los parámetros temporales y espaciales. De esta manera se podrá examinar la presencia de artefactos y determinar cuánto varía la magnificación al incorporar el filtro.
 
 \subsection{BVMF, Jerk-Aware y Handheld}
 
-Los algoritmos complementarios se evaluarán según la operación que añaden al procesamiento de fase:
+En el caso de los algoritmos complementarios, los criterios de evaluación se establecieron en función de la operación que cada uno incorpora al procesamiento de fase.
 \begin{description}
 \item[BVMF.] Combina un filtro temporal sensible a la aceleración con pesos que dependen de la variación del movimiento \cite{takeda2022bilateral}. Se registrarán la frecuencia objetivo y el umbral de desplazamiento, distinguiendo este último de una frecuencia temporal.
-\item[Jerk-Aware.] Utiliza la aceleración y su variación temporal, denominada \textit{jerk}, para ponderar qué componentes se amplifican \cite{takeda2018jerk}. Se mantendrán la orientación y la relación de tamaño entre escalas; como los pesos se calculan sobre el bloque completo, esta realización no se considerará causal.
-\item[Handheld.] Selecciona una \gls{ROI} y aproxima su señal mediante una combinación de oscilaciones sinusoidales para separar el movimiento de interés del movimiento dominante \cite{zang2026phase}. Se registrarán la región, el intervalo de frecuencias y el criterio de ajuste. La implementación utiliza una región rectangular y bases prefijadas, sin un diccionario aprendido; su evaluación se reservará para videos con movimiento de cámara documentado.
+\item[Jerk-Aware.] Emplea la aceleración y su variación temporal, denominada \textit{jerk}, para ponderar las componentes que se amplifican~\cite{takeda2018jerk}. Se conservarán la orientación y la relación de tamaño entre escalas. Puesto que el cálculo de los pesos requiere el bloque completo, esta implementación es de carácter no causal.
+\item[Handheld.] A partir de la señal de una \gls{ROI} se ajusta una combinación de oscilaciones sinusoidales para separar el movimiento de interés del movimiento dominante~\cite{zang2026phase}. En la implementación se emplean una región rectangular y bases prefijadas, sin recurrir a un diccionario aprendido. Se seleccionarán videos en los que se haya documentado el movimiento de la cámara y se registrarán la región, el intervalo de frecuencias y el criterio de ajuste.
 \end{description}
 
-Estas descripciones identifican la función de cada algoritmo. Su eficacia se determinará mediante resultados medidos y controles comparables, sin deducir una mejora únicamente de su nombre o de su fundamento teórico.
+En los tres casos, la magnitud del movimiento de interés y las alteraciones presentes en la salida se contrastarán con las obtenidas mediante el algoritmo de referencia.
 
 \subsection{Control de los ajustes de implementación}
 
-Los algoritmos ajustados incluyen comprobaciones de la simetría de los filtros ideal y FIR, la conversión de frecuencias de Butterworth e IIR y la conservación de los cuadros de entrada. En EVM también se evita añadir ganancias negativas cuando se solicita un control sin amplificación. En la evaluación reducida de la estructura se empleó Motion JPEG de calidad 95. Las salidas a resolución completa y los estímulos de la encuesta se identificaron por separado para conservar la trazabilidad de la codificación.
+Para verificar la implementación se incluyeron controles de la simetría de los filtros ideal y FIR, de la conversión de frecuencias en Butterworth e IIR y de la conservación de los cuadros de entrada. En EVM se evitó, además, que el ajuste sin amplificación introdujera ganancias negativas.
 
-Los resultados del ensayo inicial conservarán su identificación y sus parámetros. No se combinarán con nuevas salidas sin repetir la calibración, puesto que los ajustes del filtro o de la reconstrucción pueden modificar la ganancia observada. Esta distinción se conservará en los registros mediante la versión y configuración de cada algoritmo.
+Dado que la codificación puede modificar la señal medida, se identificaron por separado las salidas de la estructura a resolución reducida, codificadas en Motion JPEG con calidad 95, las de resolución completa y los estímulos preparados para la encuesta.
 
-Cada complemento se comparará con el algoritmo de referencia utilizando la misma entrada, banda, pirámide y ventana temporal. La decisión de conservarlo se sustentará en la magnificación medida, los artefactos, el error frente a una referencia válida cuando exista y el tiempo de procesamiento.
+Una modificación en el filtrado o en la reconstrucción puede alterar la ganancia observada. Por esta razón, se conservarán la identificación y los parámetros del ensayo inicial y se registrarán la versión y la configuración de cada algoritmo. Para comparar esos resultados con nuevas salidas será necesario repetir la calibración.
+
+En la evaluación de cada complemento se utilizarán la misma entrada, banda de paso, pirámide y ventana temporal que en el algoritmo de referencia. Para decidir si conviene incorporarlo se considerarán la magnificación medida, los artefactos y el tiempo de procesamiento. Cuando se disponga de una referencia válida, se determinará también el error con respecto a ella.
