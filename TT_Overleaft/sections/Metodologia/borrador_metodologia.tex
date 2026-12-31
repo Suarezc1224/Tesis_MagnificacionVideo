@@ -3,9 +3,11 @@
 
 A partir de los fundamentos expuestos en el capítulo~\ref{cap:MarcoTeorico}, se implementaron en MATLAB R2024a la \gls{EVM}, la \gls{PVM} y la magnificación mediante pirámides de Riesz~\cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz}. Para determinar en qué medida varía la respuesta de un método a otro, se procesó una misma secuencia con cada uno de ellos.
 
-La selección de las secuencias dependió de la magnitud que se deseaba analizar. En las cuatro escenas sintéticas se conocían las características de la señal que debía amplificarse. En cambio, en las grabaciones propias de la estructura de tres niveles fue necesario estimar el movimiento a partir de puntos de referencia visibles en la imagen. Por esta razón, las grabaciones de la estructura se analizaron por separado. Para preparar la encuesta y medir el rendimiento computacional se emplearon las cuatro escenas sintéticas y cuatro fragmentos de colecciones externas.
+La selección de las secuencias dependió de la magnitud que se deseaba analizar. En las cuatro escenas sintéticas se conocían las características de la señal que debía amplificarse. En cambio, en las grabaciones propias de la estructura de tres niveles fue necesario estimar el movimiento a partir de puntos de referencia visibles en la imagen. Estas grabaciones permitieron estudiar cómo varían la magnificación y el tiempo de procesamiento al modificar el muestreo temporal. Para preparar la encuesta y medir el rendimiento por etapas se emplearon las cuatro escenas sintéticas y cuatro fragmentos de colecciones externas.
 
-En cada comparación inicial se fijó el mismo incremento nominal $\alpha$ para los tres métodos. Puesto que este parámetro por sí solo no indica cuánto se amplificó la señal, se calculó la ganancia observada siempre que fue posible medir la oscilación de entrada. Para estudiar la percepción de los cambios se preparó una encuesta, cuya prueba piloto queda pendiente. Las mediciones de rendimiento corresponden a una ejecución por escena y método.
+En cada comparación inicial se fijó el mismo incremento nominal $\alpha$ para los tres métodos. Puesto que este parámetro por sí solo no indica cuánto se amplificó la señal, se calculó la ganancia observada siempre que fue posible medir la oscilación de entrada. Para determinar con qué claridad se percibieron los cambios se aplicó la evaluación por pares de la sección~\ref{sec:met_encuesta}. Por su parte, el rendimiento de las ocho escenas se midió en una ejecución por escena y método.
+
+\input{sections/Desarrollo/arquitectura_interfaz}
 
 \section{Preparación de las secuencias y registro de parámetros}
 \label{sec:met_preparacion}
@@ -19,9 +21,74 @@ Cuando la captura fue uniforme y su frecuencia $f_s$ era conocida, el tiempo del
 \end{equation}
 En los fragmentos se mantuvo, cuando fue posible, la correspondencia con los cuadros del video de origen. En aquellos casos en los que únicamente se conocía la frecuencia de reproducción, se expresaron las frecuencias respecto de esta escala de tiempo y se indicó la limitación correspondiente.
 
-Las cuatro secuencias sintéticas tienen una resolución de $400\times400$ píxeles y constan de 300 cuadros. A razón de 30 cuadros por segundo, cada secuencia tiene una duración de 10~s. En las escenas O01 y O02 se desplaza una figura gris, mientras que en O05 y O06 se modifica el color de la figura y se mantiene fijo su contorno. En lo que sigue se emplean estos identificadores para relacionar las mediciones con el modelo descrito en la sección~\ref{sec:des_entradas}.
+\subsection{Generación de las secuencias sintéticas}
+\label{sec:des_entradas}
 
-\section{Configuración de los algoritmos por tipo de señal}
+Para comprobar la respuesta de los métodos ante una variación conocida, se generaron cuatro secuencias de $400\times400$ píxeles mediante la función \texttt{generar\_figuras.m} de AlgorritmoVM. Cada secuencia consta de 300 cuadros a 30 cuadros por segundo y tiene una duración de 10~s. Se conservaron los identificadores O01, O02, O05 y O06 para relacionar los videos de la encuesta con las mediciones de la sección~\ref{sec:des_mediciones}.
+
+Sobre un fondo gris se generaron un círculo de 192 píxeles de diámetro y un cuadrado de 192 píxeles de lado. En O01 y O02 se desplazaron las figuras con una amplitud inferior a un píxel. En O05 y O06 se mantuvo fija su posición y se modificó el color de su interior.
+
+\subsubsection{Construcción del contorno y del fondo}
+
+Sea $\mathbf{x}=(x,y)^{\mathrm T}$ la posición de un píxel, con $x,y\in\{1,\ldots,400\}$ y el eje vertical positivo hacia abajo. Respecto del centro de la imagen se tiene $u=x-200{,}5$ y $v=y-200{,}5$. Para una traslación $\boldsymbol{\delta}_n=(\delta_{x,n},\delta_{y,n})^{\mathrm T}$ en $t_n=n/30$, las coordenadas relativas a la figura son $u_n=u-\delta_{x,n}$ y $v_n=v-\delta_{y,n}$. Las funciones de nivel del círculo y del cuadrado son
+\begin{equation}
+ z_{\mathrm{circ}}=\sqrt{u_n^2+v_n^2}-96,
+ \qquad
+ z_{\mathrm{cuad}}=\max\{|u_n|,|v_n|\}-96 .
+ \label{eq:des_geometrias}
+\end{equation}
+En ambas figuras, $z=0$ identifica el contorno y los valores negativos corresponden al interior. Para que un desplazamiento inferior a un píxel produzca una variación gradual de intensidad en el borde se empleó la máscara
+\begin{equation}
+ M_n(x,y)=\frac{1}{2}\operatorname{erfc}
+ \left(\frac{z}{\sqrt{2}\,\sigma_b}\right),
+ \qquad \sigma_b=1{,}6\ \text{píxeles},
+ \label{eq:des_transicion_entrada}
+\end{equation}
+donde $\operatorname{erfc}$ es la función de error complementaria. En el contorno se obtiene $M_n=1/2$, de ahí que se localizaran los bordes a la mitad del contraste, como se indica en la sección~\ref{sec:met_medicion}.
+
+Si $\mathbf{B}=(92,92,92)^{\mathrm T}$ es el fondo y $\mathbf{C}_n$ el color interior, en orden rojo, verde y azul, cada cuadro se obtiene mediante
+\begin{equation}
+ \mathbf{I}_n(x,y)=Q_8\!\left[\mathbf{B}
+ +M_n(x,y)(\mathbf{C}_n-\mathbf{B})\right],
+ \label{eq:des_modelos_sinteticos}
+\end{equation}
+donde $Q_8$ redondea cada canal a un entero entre 0 y 255. Esta expresión describe el cuadro previo a la codificación, por lo que se midió la amplitud de la señal en el video decodificado.
+
+\subsubsection{Vibración del círculo y del cuadrado}
+
+En O01 y O02 se fijó $\mathbf{C}_n=(181,181,181)^{\mathrm T}$, con lo cual se obtuvo un contraste de 89 niveles por canal respecto del fondo. La posición de la figura fue la única variable temporal y se definió mediante
+\begin{equation}
+ d_n=0{,}20\sin(2\pi\cdot 2\,t_n),\qquad
+ \boldsymbol{\delta}_n=
+ \begin{cases}
+  (d_n,0)^{\mathrm T} & \text{en O01},\\
+  (0,d_n)^{\mathrm T} & \text{en O02}.
+ \end{cases}
+ \label{eq:des_vibracion}
+\end{equation}
+Cada ciclo comprende 15 cuadros y el recorrido teórico entre extremos es de $0{,}40$ píxeles. Al sustituir las traslaciones en la ecuación~\eqref{eq:modelo_euleriano_bidimensional}, la variación de intensidad de primer orden antes del redondeo es proporcional a $-89d_n\,\partial M_0/\partial x$ para el círculo y a $-89d_n\,\partial M_0/\partial y$ para el cuadrado. Por el cambio de signo de estas derivadas se esperan variaciones opuestas en los bordes laterales del círculo y en los bordes superior e inferior del cuadrado. En el interior uniforme la respuesta es pequeña.
+
+\subsubsection{Modulación cromática con posición fija}
+
+Para mantener fijo el contorno en O05 y O06 se estableció $\boldsymbol{\delta}_n=\mathbf{0}$. A fin de conservar la luminancia se compensó la variación del canal rojo o azul con la del verde. Si $s_n=\sin(2\pi\cdot1{,}2\,t_n)$, las componentes de color de cada figura se expresan como
+\begin{equation}
+\begin{aligned}
+ \mathbf{C}_{n,\mathrm{O05}}^{\mathrm T}
+ &=\left(171+4s_n,\ 131-4\frac{0{,}299}{0{,}587}s_n,\ 111\right),\\
+ \mathbf{C}_{n,\mathrm{O06}}^{\mathrm T}
+ &=\left(117,\ 152-5\frac{0{,}114}{0{,}587}s_n,\ 170+5s_n\right).
+\end{aligned}
+\label{eq:des_color_programado}
+\end{equation}
+
+En el círculo, el canal rojo varía entre 167 y 175 niveles y en el cuadrado, el azul entre 165 y 175. En cada ciclo de 25 cuadros, el verde varía en sentido contrario con amplitudes aproximadas de $2{,}04$ y $0{,}97$ niveles, respectivamente. De esta manera se obtiene
+\begin{equation}
+ \Delta Y=0{,}299\,\Delta R+0{,}587\,\Delta G+0{,}114\,\Delta B=0 .
+ \label{eq:des_luminancia_constante}
+\end{equation}
+La compensación es exacta antes del redondeo. Al mantenerse fija la máscara $M_n$, la modulación cromática se distribuye en el interior de la figura y disminuye gradualmente hacia el fondo, mientras que el efecto de la vibración se concentra en los bordes.
+
+\section{Configuración e implementación de los métodos de magnificación}
 \label{sec:met_matriz}
 
 Para cada una de las cuatro escenas se conservó el video original y se obtuvieron tres versiones magnificadas con $\alpha=10$, sin aplicar filtros complementarios. De esta manera se dispuso de cuatro videos de referencia y doce videos procesados. En la Tabla~\ref{tab:met_matriz_variantes} se indica qué componente se modificó en cada método según se tratara de magnificar el movimiento o el color.
@@ -36,7 +103,7 @@ Para cada una de las cuatro escenas se conservó el video original y se obtuvier
 Método & Vibración de 1 a 3~Hz & Color de 0,9 a 2,3~Hz \\
 \midrule
 EVM & Pirámide laplaciana, filtro ideal, longitud de corte de 16 píxeles y contribución cromática nula. & Reducción gaussiana y filtrado ideal de las componentes de crominancia. \\
-PVM & Pirámide por octavas con cuatro orientaciones, filtro \gls{FIR} periódico y suavizado de 3 píxeles. & Filtrado ideal de la amplitud de cada subbanda orientada y del residuo de baja frecuencia. \\
+PVM & Pirámide por octavas con cuatro orientaciones, filtro periódico de \gls{FIR} y suavizado de 3 píxeles. & Filtrado ideal de la amplitud de cada subbanda orientada y del residuo de baja frecuencia. \\
 Riesz & Fase orientada, filtro Butterworth pasabanda causal y suavizado de 2 píxeles. & Filtrado ideal de la amplitud monogénica y del residuo de baja frecuencia. \\
 \bottomrule
 \end{tabularx}
@@ -44,7 +111,7 @@ Riesz & Fase orientada, filtro Butterworth pasabanda causal y suavizado de 2 pí
 
 En las escenas de movimiento, cada bloque de 30 cuadros contiene dos ciclos completos de la vibración y es idéntico al siguiente. Esta periodicidad permitió procesar un solo bloque con el filtro ideal de EVM y repetir diez veces la salida, con lo cual se redujo la memoria requerida. En PVM y Riesz se procesaron los 300 cuadros consecutivos.
 
-Para magnificar el color se redujeron las componentes $I$ y $Q$ del espacio YIQ a $100\times100$ muestras. En los tres métodos, los incrementos obtenidos se reconstruyeron a la resolución original antes de sumarlos a la entrada.
+\input{sections/Metodologia/implementacion_matlab}
 
 \section{Extracción de señales y estimación de las magnitudes}
 \label{sec:met_medicion}
@@ -55,7 +122,7 @@ Para determinar el desplazamiento de la figura se localizó su contorno en cada 
 
 En cada perfil se estimó la intensidad del fondo entre las posiciones 30 y 60 y la del interior de la figura entre las posiciones 181 y 220. El valor medio de ambas intensidades se empleó como umbral. Mediante interpolación lineal se determinaron los dos puntos de cruce con dicho umbral. El punto medio entre los cruces permitió estimar la posición del centro y la distancia entre ellos, la dimensión aparente de la figura.
 
-En las escenas O05 y O06, la variación de color se midió en una región de interés (\gls{ROI}) comprendida entre las filas y columnas 181 y 220. En el círculo se promedió el nivel del canal rojo y en el cuadrado, el del canal azul. Ambas mediciones se expresaron en niveles de ocho bits. Para identificar cambios ajenos a la modulación programada, se examinó también la luminancia central, la posición de la figura en ambos ejes y el nivel del canal seleccionado en el fondo, entre las filas y columnas 21 y 60.
+En las escenas O05 y O06, la variación de color se midió en una \gls{ROI} comprendida entre las filas y columnas 181 y 220. En el círculo se promedió el nivel del canal rojo y en el cuadrado, el del canal azul. Ambas mediciones se expresaron en niveles de ocho bits. Para identificar cambios ajenos a la modulación programada, se examinó también la luminancia central, la posición de la figura en ambos ejes y el nivel del canal seleccionado en el fondo, entre las filas y columnas 21 y 60.
 
 \subsection{Amplitud, frecuencia y ganancia observada}
 
@@ -74,7 +141,9 @@ en la que $A_{\mathrm{entrada}}$ corresponde a la amplitud medida en el MP4 orig
 
 \subsection{Comprobación espacial y temporal}
 
-Para determinar en qué zonas de la imagen se produjo la variación, se seleccionaron dos cuadros cercanos a extremos opuestos del ciclo de entrada y se obtuvo su diferencia. Se utilizaron los mismos índices en las cuatro versiones. En cambio, para calcular la ganancia se emplearon los 300 cuadros, a fin de reducir la influencia del desfase entre las señales. Se revisaron, además, la frecuencia, el movimiento en el eje perpendicular al desplazamiento, las dimensiones del contorno y la saturación.
+Para localizar la variación en la imagen se escogieron dos cuadros próximos a extremos opuestos de un ciclo. Se utilizaron los índices 154 y 161 en O01 y O02, y los índices 156 y 169 en O05 y O06, contando desde cero. En las cuatro versiones de cada escena se seleccionó el mismo recorte central de $248\times248$ píxeles y se restó el segundo recorte del primero. En cambio, para calcular la ganancia se emplearon los 300 cuadros, a fin de reducir la influencia del desfase. Se revisaron también la frecuencia, el movimiento en el eje perpendicular al desplazamiento, las dimensiones del contorno y la saturación.
+
+Se decodificaron los 16 archivos MP4 y se cotejaron las amplitudes y las frecuencias estimadas con el registro \texttt{Control\_MP4.csv}. Los valores obtenidos se analizaron por separado de la comprobación de dos ciclos descrita en la sección~\ref{sec:met_control_breve}.
 
 \section{Análisis de las grabaciones propias de la estructura}
 \label{sec:met_videos_reales}
@@ -122,6 +191,7 @@ La separación entre las frecuencias del espectro de una ventana de $N_v$ cuadro
 Para comprobar si la frecuencia estimada dependía del intervalo seleccionado, se compararon los máximos espectrales de las dos mitades del registro con $f_0$. Se consideró consistente la entrada cuando las tres frecuencias diferían entre sí a lo sumo $2\Delta f$, la distancia de $f_0$ a los límites de búsqueda era mayor que $\Delta f/8$ y la relación entre los valores eficaces del armónico y del residuo era de al menos 0~dB. La identificación de una frecuencia modal requeriría, además, información sobre la excitación y la respuesta de la estructura.
 
 \subsection{Procesamiento y controles por resolución}
+\label{met:control_resolucion}
 
 Una vez seleccionada la banda de paso, se procesó cada secuencia reducida en su totalidad con $\alpha=4$. En EVM se utilizó el filtro ideal, con una longitud de corte de 16 píxeles y una contribución cromática nula. Para PVM se empleó una pirámide de octava, un filtro FIR con ventana de Hamming y un suavizado de 3 píxeles. En Riesz se aplicó un filtro pasabanda Butterworth causal y un suavizado de 2 píxeles. Las mediciones se realizaron sobre los 51 archivos AVI individuales, una vez decodificados, y se reservaron los montajes para la inspección visual. Los archivos AVI se codificaron en Motion JPEG con calidad 95.
 
@@ -159,6 +229,95 @@ $\alpha$ & EVM & PVM & Riesz & Tomas con los tres métodos evaluados \\
 En los casos de mayor desplazamiento se contrastó la estimación por gradiente con el seguimiento de un perfil horizontal de la columna. Para obtener el perfil se promedió la luminancia de 112 filas. A continuación, se compensó el brillo medio y se alineó el perfil con la media temporal de la entrada mediante la minimización del error cuadrático. La búsqueda se efectuó en un intervalo de $\pm18$ píxeles y se refinó mediante una interpolación parabólica.
 
 Se registraron las veces que se alcanzó el límite de búsqueda, el recorrido pico a pico $2A$ y el error eficaz de forma en niveles de luminancia de ocho bits. Cuando los dos procedimientos dieron lugar a estimaciones distintas, se conservaron ambas mediciones.
+
+\subsection{Comparación del muestreo a 30 y 1000~fps}
+\label{met:paresfps}
+
+\subsubsection{Selección de los ensayos}
+
+Para estudiar cómo influye el número de cuadros disponibles por ciclo de vibración en la magnificación, se seleccionaron los ensayos que contaban con una grabación del celular y otra de la cámara Sony. La coincidencia del número de ensayo permitió asociar las dos vistas de cada estructura, como se indica en la Tabla~\ref{tab:paresfps}. Así, M94 y C0094 identifican el mismo ensayo en la estructura de hierro.
+
+\begin{table}[htbp]
+\centering
+\caption[Grabaciones emparejadas por material y número de ensayo]{Grabaciones emparejadas por material de la estructura y número de ensayo. Los códigos de cada fila se corresponden en el orden indicado.}
+\label{tab:paresfps}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcll@{}}
+\toprule
+Material & Pares & Celular & Sony DSC-RX100M7 \\
+\midrule
+Madera & 3 & M75, M77, M78 & C0075, C0077, C0078 \\
+Tubo de PVC & 2 & M86, M90 & C0086, C0090 \\
+Hierro & 2 & M93, M94 & C0093, C0094 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+De los 17 archivos de la Tabla~\ref{tab:met_camara_propia}, se excluyeron los dos recortes y la toma C0070, que carecía de pareja. Quedaron así 14 grabaciones de siete ensayos. El material identifica el escenario de prueba, pues el número de ensayos y la falta de una medida común de la excitación limitan la atribución de diferencias a las propiedades de cada estructura.
+
+\subsubsection{Comparación entre dispositivos y control del muestreo}
+
+En la primera comparación se contrastó la respuesta de cada algoritmo en las dos vistas del mismo ensayo. Dado que los archivos del celular se reproducen a cerca de 30~cuadros/s y se desconoce la frecuencia de captura, se mantuvieron la escala temporal y la banda de análisis propias de cada grabación. Al carecer de una sincronización verificada y de una escala espacial común, se compararon las ganancias de ambas vistas sin equiparar los desplazamientos cuadro a cuadro.
+
+Para la segunda comparación se obtuvo una versión a 30~Hz de cada toma Sony adquirida a 1000~Hz. En este caso se remuestrearon los cuadros antes de aplicar los algoritmos, mientras que en el control de la sección~\ref{met:control_resolucion} se había reducido la frecuencia de muestreo de las señales de desplazamiento ya extraídas. De esta manera se conservó el punto de vista y se pudo examinar la respuesta de los tres métodos ante una menor cantidad de imágenes de la misma vibración.
+
+Para reducir el solapamiento espectral durante el remuestreo, se aplicó a cada canal de color un filtro temporal de tipo \emph{sinc} con corte nominal de 14~Hz, ventana de Kaiser de parámetro $\beta=6$ y semiancho de 167~ms. Se reflejaron las muestras en los extremos y se normalizaron los pesos para obtener los cuadros en los instantes $t_k=k/30$~s, con $k=0,1,\ldots$ dentro de la toma. Las dos entradas se conservaron en formato Motion JPEG~2000 reversible durante el procesamiento. Este control incluye la atenuación introducida por el filtro cerca del corte y conserva la exposición de la captura original.
+
+Se procesaron los cuadros completos de $1920\times1080$ píxeles con EVM, PVM y Riesz, sin filtro de Wiener y con incrementos nominales $\alpha$ de 5, 10 y 20. Para las dos versiones de cada toma Sony se mantuvieron la frecuencia de ajuste $f_0$ y el corte inferior $f_l$ de la toma original, y se limitó el corte superior a $\min(f_h,14~\mathrm{Hz})$. Por ejemplo, en C0075 se conservó el ajuste a $11{,}92$~Hz y el límite superior pasó de $15{,}32$ a 14~Hz en ambas versiones.
+
+Cada comparación comprendió 63 contrastes, uno por ensayo, método e incremento nominal. Como las 63 salidas de la Sony a 1000~Hz intervinieron en ambas comparaciones, se analizaron 189 salidas distintas entre las del celular, las de alta velocidad y las remuestreadas. Se midieron los archivos MP4 individuales después de decodificarlos y se reservaron los montajes para la inspección visual.
+
+\subsubsection{Medición del movimiento y cambio de ganancia}
+
+Se siguió el perfil horizontal de la parte superior de la columna derecha mediante el procedimiento de la sección~\ref{met:control_resolucion}. En el 80\,\% central de cada registro se identificó el máximo espectral dentro de la banda de análisis y se estimó la amplitud pico $A$ en píxeles mediante el ajuste armónico con tendencia lineal. Se mantuvo $f_0$ aunque el máximo observado cambiara tras el procesamiento, de modo que la ganancia de la ecuación~\eqref{eq:met_amplitud_ganancia} correspondiera a la misma componente en cada entrada y su salida. Asimismo, se tomó el valor absoluto de la diferencia de fase entre ambas, reducida al intervalo $[-180^\circ,180^\circ)$.
+
+Para determinar qué parte del movimiento quedaba sin explicar por el ajuste, se calculó el valor eficaz $R$ de sus residuos en píxeles. Se comparó $R$ con la amplitud pico mediante el cociente $Q$ y se expresó la relación entre el valor eficaz del armónico y el del residuo en decibelios mediante $H$. Para $A$ y $R$ positivos se obtiene
+\begin{equation}
+ Q=\frac{R}{A},\qquad
+ H=20\log_{10}\left(\frac{A}{\sqrt{2}\,R}\right),\qquad
+ \Delta H=H_{\mathrm{salida}}-H_{\mathrm{entrada}}.
+ \label{eq:paresg}
+\end{equation}
+Si $Q<1$, la amplitud pico supera al residuo eficaz. Para que también lo supere el valor eficaz de la sinusoide, se requiere $Q<1/\sqrt{2}$. Así pues, $Q$ y $H$ describen una misma relación en escalas distintas, y un valor positivo de $\Delta H$ indica que la oscilación ajustada adquirió mayor peso relativo tras la magnificación. Al interpretar la ganancia se tuvieron en cuenta los contactos con el límite de búsqueda del perfil y la brevedad de las ventanas a 30~Hz, que comprendieron entre 8 y 20 cuadros.
+
+Para cuantificar el efecto del remuestreo en cada ensayo se tomó como referencia la ganancia de la versión derivada a 30~Hz. El cambio porcentual de ganancia para un mismo método y un mismo valor de $\alpha$ se calculó mediante
+\begin{equation}
+ \Delta G=100\,\frac{G_{1000}-G_{30}}{G_{30}},\qquad G_{30}>0.
+ \label{eq:paresdelta}
+\end{equation}
+Un valor positivo indica que la ganancia fue mayor al procesar la toma a 1000~Hz. Para cada método e incremento se calculó la mediana de los siete cambios individuales, de modo que cada ensayo tuvo el mismo peso con independencia de su duración.
+
+\subsubsection{Tiempo de procesamiento}
+
+Para comparar los tiempos se seleccionaron los ensayos 78, 86, 90, 93 y 94, en los que se mantuvo un máximo de ocho hilos de cálculo en todas las ejecuciones. Los ensayos 75 y 77 se conservaron en la comparación del movimiento, pues la variación en el número de hilos afectaba a la comparabilidad de los tiempos.
+
+Se utilizó el tiempo $T_{\mathrm{proc}}$ en segundos registrado durante la ejecución de cada algoritmo, incluida la escritura de la salida y excluida su lectura posterior de verificación. Con los $N_{\mathrm{in}}$ cuadros de entrada se obtuvo el tiempo medio por cuadro en milisegundos mediante
+\begin{equation}
+ t_c=1000\,\frac{T_{\mathrm{proc}}}{N_{\mathrm{in}}}.
+ \label{eq:parestiempo}
+\end{equation}
+La velocidad de procesamiento y la razón $R_{\mathrm{rep}}$ se calcularon con la ecuación~\eqref{eq:met_tiempo_lote}. Para cada método y procedencia se obtuvo por separado la mediana de cada indicador en 15 ejecuciones, correspondientes a cinco ensayos con tres ajustes por ensayo. Si $R_{\mathrm{rep}}>1$, el cálculo tarda más que la reproducción del archivo. En la Sony se utilizaron 25~cuadros/s para la toma de alta velocidad y 30~cuadros/s para su versión remuestreada. Por tanto, procesar la primera dentro de su tiempo de reproducción no demuestra que se puedan procesar 1000 cuadros por segundo de captura.
+
+\section{Organización y publicación del conjunto de videos experimentales}
+\label{sec:repositorio_videos_propios}
+
+Con el propósito de que otros investigadores puedan reproducir la selección de ensayos y evaluar sus propios métodos de magnificación, se prevé publicar las grabaciones de la estructura de tres niveles descritas en la sección~\ref{sec:met_videos_reales}. El conjunto de referencia comprenderá los 17 archivos inventariados, incluidos los que quedaron fuera de la comparación por pares.
+
+\subsection{Organización de los archivos y condiciones de captura}
+
+Se conservarán los nombres y formatos de los videos en tres carpetas dentro de \texttt{videos.zip}. La carpeta \texttt{Sony} reunirá las ocho grabaciones de alta velocidad, \texttt{Celular} contendrá las siete exportaciones del teléfono y \texttt{Recortes} incluirá los dos fragmentos. Para consultar las condiciones del ensayo antes de descargar los videos, se ofrecerán por separado un archivo de metadatos y una guía de lectura, de acuerdo con las recomendaciones de la biblioteca Wolbach~\cite{WolbachDatos}.
+
+Cada fila de \texttt{metadatos.csv} identificará un archivo mediante un código único y su ruta. Se consignarán el número de ensayo, el dispositivo, la resolución, el número de cuadros, el material, el nivel observado y las condiciones de captura disponibles. En los recortes se indicarán además el archivo de origen y los cuadros inicial y final, a fin de reconocer los fragmentos que comparten imágenes con otra entrada.
+
+Se registrarán en columnas separadas la frecuencia de captura y la velocidad de reproducción, junto con la procedencia de cada dato según la Tabla~\ref{tab:met_camara_propia}. Así, se distinguirá la captura confirmada por los metadatos de la Sony de la inferida por continuidad de cuadros en los recortes. Para el celular se consignará la cadencia estimada a partir de los tiempos de presentación y se marcará la frecuencia de captura como no disponible. La guía \texttt{README.txt} describirá el montaje experimental, las carpetas, los campos y sus unidades, el código \texttt{ND} para datos no disponibles y el criterio de selección de la escala temporal.
+
+\subsection{Verificación y publicación en acceso abierto}
+
+Antes del depósito se comprobará la correspondencia unívoca entre las rutas de los metadatos y los archivos. Se verificará la lectura completa de cada video y se cotejará su número de cuadros con el inventario. El total esperado para los 17 archivos es de 6918 cuadros, incluidos los dos recortes.
+
+Una vez verificada la autorización para difundir las grabaciones, se prevé depositar en Zenodo el conjunto de datos titulado \emph{Videos experimentales de vibraciones sutiles en una estructura de tres niveles}. El registro incluirá la autoría, la afiliación a la Universidad de Cuenca y la descripción de los ensayos. Se propone la licencia Creative Commons Atribución 4.0 Internacional (CC~BY~4.0), que permite compartir y adaptar el material con el reconocimiento de la autoría, el enlace a la licencia y la indicación de los cambios realizados~\cite{CCBY40}.
+
+La versión depositada dispondrá de un identificador digital de objeto (DOI) que Zenodo registrará en el momento de la publicación~\cite{ZenodoDeposito}. Una vez comprobado el acceso público a los tres archivos, se incorporará el enlace permanente en el capítulo de resultados.
 
 \section{Criterios de comparación y enlace con la evaluación subjetiva}
 \label{sec:met_criterios_comparacion}

@@ -1,8 +1,14 @@
 ESTÍMULOS SINTÉTICOS INTEGRADOS EN LA TESIS
 
-Desarrollo: sections/04_Desarrollo.tex incluye Desarrollo/borrador_desarrollo.tex.
-Metodología: sections/03_Capitulo3_Metodologia.tex incluye
-Metodologia/borrador_metodologia.tex y conserva la evaluación subjetiva.
+La carpeta Desarrollo contiene fragmentos de dos capítulos de la tesis.
+En Metodología, sections/03_Capitulo3_Metodologia.tex incluye
+Metodologia/borrador_metodologia.tex, que integra el diagrama de arquitectura
+de Desarrollo/arquitectura_interfaz.tex y las operaciones descritas en
+Metodologia/implementacion_matlab.tex.
+En Resultados, sections/04_Capitulo4_Resultados.tex presenta la interfaz y sus
+tres capturas mediante Resultados/interfaz_matlab.tex. A continuación se incluyen
+los mapas, las señales y las mediciones de Desarrollo/borrador_desarrollo.tex. El análisis
+del tiempo por escena se basa en Data/Mediciones3/AlgorritmoVM/Comparacion_VM.csv.
 
 Compilar TT_Overleaft/main.tex para resolver las referencias a las ecuaciones
 del marco teórico y la bibliografía. Los fragmentos no son documentos autónomos.

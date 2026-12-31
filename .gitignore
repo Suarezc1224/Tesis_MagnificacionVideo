@@ -1,10 +1,34 @@
-# Solo estas cuatro carpetas y este archivo se versionan desde la raiz.
+# En la raiz solo se versionan las rutas admitidas expresamente.
 /*
 !/.gitignore
 !/AlgorritmoVM/
 !/Referencias/
 !/TT_Overleaft/
 !/Reportes/
+
+# Contexto compartido de la tesis: instrucciones y documentos Markdown.
+!/AGENTS.md
+!/Codex/
+/Codex/**
+!/Codex/**/
+!/Codex/**/*.md
+
+# Habilidades con sus recursos y definiciones de agentes del proyecto.
+!/.agents/
+/.agents/*
+!/.agents/skills/
+!/.codex/
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/*.toml
+
+# Las instrucciones personales y la configuracion de otros proyectos son locales.
+AGENTS.override.md
+/*/**/AGENTS.md
+/*/**/.agents/
+/*/**/.codex/
+/*/**/Codex/
 
 # Colecciones de videos y carpetas de salida
 Data/
@@ -41,10 +65,3 @@ __pycache__/
 /TT_Overleaft/**/*.lot
 /TT_Overleaft/**/*.out
 /TT_Overleaft/**/*.toc
-
-# Contexto, habilidades y configuracion local de Codex
-Codex/
-.codex/
-.agents/
-AGENTS.md
-AGENTS.override.md

@@ -1,0 +1,164 @@
+\section{Magnificación del movimiento en las tres estructuras}
+\label{res:paresfps}
+
+Los siete ensayos de la Tabla~\ref{tab:paresfps} permiten comparar los métodos en las estructuras de madera, tubo de PVC y hierro. Para interpretar la ganancia, se examinó primero qué oscilación se podía distinguir en cada entrada. A continuación, se contrastaron las dos vistas de un mismo ensayo y se estudió el efecto del remuestreo sobre las grabaciones de la Sony.
+
+\subsection{Movimiento registrado antes de la magnificación}
+
+La Tabla~\ref{tab:entradasfps} presenta el pico espectral observado dentro de la banda y la amplitud estimada a la frecuencia de ajuste $f_0$. Estas frecuencias pueden diferir, pues el ajuste se mantuvo fijo al comparar las versiones de cada toma. Por ejemplo, en C0075 el pico de la señal de posición se ubicó en $11{,}94$~Hz y la amplitud se estimó a $11{,}92$~Hz.
+
+\begin{table}[htbp]
+\centering
+\caption[Movimiento de entrada en los siete ensayos]{Frecuencia del pico en banda y amplitud ajustada de la entrada. Las frecuencias del celular se refieren a la reproducción y las de la Sony al tiempo de captura. Cada amplitud se expresa en píxeles de la vista correspondiente.}
+\label{tab:entradasfps}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Celular} & \multicolumn{2}{c}{Sony, 1000~Hz} & \multicolumn{2}{c}{Sony, 30~Hz} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Material & Par & Hz & px & Hz & px & Hz & px \\
+\midrule
+Madera & 75 & 2,46 & 0,086 & 11,94 & 0,409 & 12,05 & 0,322 \\
+       & 77 & 2,84 & 0,224 & 7,92 & 0,089 & 7,88 & 0,081 \\
+       & 78 & 2,88 & 0,246 & 8,91 & 0,078 & 9,14 & 0,088 \\
+PVC    & 86 & 2,80 & 0,612 & 12,50 & 0,322 & 13,59 & 0,218 \\
+       & 90 & 2,84 & 0,320 & 5,29 & 0,279 & 5,00 & 0,337 \\
+Hierro & 93 & 0,76 & 0,054 & 6,90 & 0,083 & 6,70 & 0,080 \\
+       & 94 & 2,75 & 0,167 & 7,33 & 0,060 & 7,50 & 0,072 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En las cuatro grabaciones del celular correspondientes a los ensayos 77, 78, 86 y 90, el pico se situó entre $2{,}80$ y $2{,}88$~Hz de reproducción al redondear a dos decimales. En las siete capturas de la Sony, los picos estuvieron entre $5{,}29$ y $12{,}50$~Hz. La diferencia entre las bases de tiempo se aprecia en el ensayo 75, donde el celular aportó 325 cuadros en $10{,}88$~s de reproducción y la Sony registró 588 cuadros en $0{,}588$~s de captura. Sin conocer la cadencia de adquisición del celular ni la sincronización de ambas vistas, la diferencia de frecuencias no puede interpretarse como error de medición.
+
+En la Sony, C0075 presentó la mayor amplitud de entrada, con $0{,}409$~px. En cambio, en C0094 la amplitud fue de $0{,}060$~px y el residuo eficaz alcanzó $0{,}367$~px. En esta última toma, la oscilación ajustada explica una fracción pequeña del movimiento, de modo que la estimación de la ganancia es particularmente sensible a la amplitud del denominador.
+
+\subsection{Ganancia observada y regularidad de la oscilación}
+
+Para comparar los siete ensayos se seleccionó el incremento intermedio $\alpha=10$. La Figura~\ref{fig:paresgan} muestra que en el ensayo 90 PVM alcanzó ganancias próximas en ambas vistas, con $9{,}71$ en el celular y $9{,}68$ en la Sony. En los dos ensayos de hierro, en cambio, la ganancia de PVM fue mayor en la Sony en el ensayo 93 y en el celular en el 94. Incluso para una misma estructura, el resultado dependió de la toma.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.425cm,y=.63cm,every node/.style={font=\small}]
+\foreach \col/\titulo in {0/{Celular},15/{Sony a 1000 Hz}}{
+ \begin{scope}[shift={(\col,0)}]
+ \node[font=\small\bfseries] at (6,8.15) {\titulo};
+ \foreach \marca in {0,3,6,9,12}{
+  \draw[black!18] (\marca,.5)--(\marca,7.5);
+  \node[below] at (\marca,.5) {\marca};
+ }
+ \foreach \fila/\id in {7/75,6/77,5/78,4/86,3/90,2/93,1/94}{
+  \node[left] at (0,\fila) {\id};
+  \draw[black!18] (0,\fila)--(12,\fila);
+ }
+ \end{scope}
+}
+\foreach \col/\fila/\evm/\pvm/\riesz in {
+0/7/8.16/11.47/10.63,0/6/7.20/10.58/9.52,0/5/6.78/11.14/11.10,0/4/4.09/9.06/6.68,
+0/3/5.75/9.71/9.74,0/2/5.64/4.87/6.81,0/1/5.75/10.12/9.09,
+15/7/6.56/10.05/8.40,15/6/6.86/9.86/8.16,15/5/7.22/11.92/10.58,15/4/6.72/8.36/6.99,
+15/3/3.43/9.68/8.51,15/2/7.86/10.96/8.39,15/1/4.11/4.48/1.84}{
+ \fill[blue!70!black] (\col+\evm,\fila+.25) circle[radius=2.3pt];
+ \node[fill=orange!85!black,inner sep=2pt] at (\col+\pvm,\fila) {};
+ \node[fill=teal!80!black,rotate=45,inner sep=1.85pt] at (\col+\riesz,\fila-.25) {};
+}
+\node at (13.5,-.68) {Ganancia observada};
+\fill[blue!70!black] (5,-1.55) circle[radius=2.3pt]; \node[right] at (5.45,-1.55) {EVM};
+\node[fill=orange!85!black,inner sep=2pt] at (12,-1.55) {}; \node[right] at (12.45,-1.55) {PVM};
+\node[fill=teal!80!black,rotate=45,inner sep=1.85pt] at (19,-1.55) {}; \node[right] at (19.45,-1.55) {Riesz};
+\end{tikzpicture}
+\caption[Ganancia en los siete pares de grabaciones]{Ganancia de cada método con $\alpha=10$. Cada fila identifica un ensayo y cada símbolo expresa el cociente de amplitudes respecto de la entrada de su propia vista. Elaboración propia.}
+\label{fig:paresgan}
+\end{figure}
+
+La Tabla~\ref{tab:paresdb} permite interpretar la ganancia junto con el residuo relativo $Q$, el cambio de la relación armónico--residuo $\Delta H$ y el desfase absoluto. PVM presentó la mayor ganancia mediana en el celular y en la Sony a 1000~Hz. En esta última, aunque la relación armónico--residuo mejoró en $6{,}68$~dB, la mediana de $Q$ fue de $1{,}10$. Así, el residuo eficaz todavía superó la amplitud pico de la oscilación ajustada en al menos cuatro de las siete salidas.
+
+\begin{table}[htbp]
+\centering
+\caption[Ganancia, residuo y desfase a incremento nominal 10]{Medianas de los siete ensayos con $\alpha=10$. La ganancia y el residuo relativo son adimensionales. El desfase se midió respecto de la entrada de cada versión.}
+\label{tab:paresdb}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Origen & Método & $G$ & $Q$ & $\Delta H$ (dB) & Desfase ($^\circ$) \\
+\midrule
+Celular & EVM & 5,75 & 0,36 & 10,30 & 3,84 \\
+ & PVM & 10,12 & 0,33 & 10,45 & 3,66 \\
+ & Riesz & 9,52 & 0,40 & 8,56 & 3,98 \\
+\midrule
+Sony, 1000~Hz & EVM & 6,72 & 1,18 & 5,52 & 4,10 \\
+ & PVM & 9,86 & 1,10 & 6,68 & 6,78 \\
+ & Riesz & 8,39 & 1,58 & 3,98 & 18,31 \\
+\midrule
+Sony, 30~Hz & EVM & 7,17 & 1,28 & 5,51 & 11,74 \\
+ & PVM & 9,95 & 1,03 & 5,23 & 12,89 \\
+ & Riesz & 8,34 & 1,47 & 3,54 & 15,12 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En la Sony a 1000~Hz, EVM obtuvo el menor desfase mediano, con $4{,}10^\circ$, seguido de PVM y Riesz. En el celular, los tres valores se situaron entre $3{,}66^\circ$ y $3{,}98^\circ$. La interpretación de la fase es más incierta en las entradas cuya amplitud es pequeña frente al residuo.
+
+\subsection{Efecto del remuestreo de las tomas Sony}
+
+En seis de las siete tomas, los picos de ambas versiones difirieron en menos de $0{,}30$~Hz. La mayor diferencia se observó en C0086, donde el pico pasó de $12{,}50$ a $13{,}59$~Hz al reducir la tasa de muestreo. La versión a 30~Hz contenía nueve cuadros y solo ocho quedaron dentro de la ventana de ajuste. La diferencia de $1{,}09$~Hz fue inferior a la separación espectral de ambas ventanas, de $4{,}17$ y $3{,}75$~Hz, respectivamente.
+
+Para cada método, la ganancia mediana aumentó con $\alpha$ en ambas versiones. La Tabla~\ref{tab:parescambio} presenta además la mediana de los cambios porcentuales calculados por toma mediante la ecuación~\eqref{eq:paresdelta}. Al conservar el emparejamiento, esta medida puede diferir del cambio calculado a partir de las dos medianas de ganancia.
+
+\begin{table}[htbp]
+\centering
+\caption[Control de muestreo en las grabaciones Sony]{Ganancia mediana y cambio porcentual mediano de las siete tomas Sony. Se utilizó la versión remuestreada a 30~Hz como referencia.}
+\label{tab:parescambio}
+\small
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Método & $\alpha$ & $G_{30}$ & $G_{1000}$ & $\Delta G$ (\%) \\
+\midrule
+EVM & 5 & 4,22 & 4,07 & $-1{,}75$ \\
+ & 10 & 7,17 & 6,72 & $-7{,}55$ \\
+ & 20 & 10,97 & 9,99 & $-9{,}19$ \\
+\midrule
+PVM & 5 & 5,39 & 5,42 & $+0{,}63$ \\
+ & 10 & 9,95 & 9,86 & $-0{,}94$ \\
+ & 20 & 19,01 & 18,67 & $-1{,}77$ \\
+\midrule
+Riesz & 5 & 4,12 & 4,48 & $+6{,}60$ \\
+ & 10 & 8,34 & 8,39 & $-0{,}24$ \\
+ & 20 & 16,24 & 15,95 & $-0{,}01$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En EVM, la reducción mediana de ganancia al pasar de 30 a 1000~Hz fue mayor al aumentar $\alpha$. Para PVM, los cambios medianos se mantuvieron por debajo del 2\,\% en valor absoluto. Riesz presentó el mayor cambio con $\alpha=5$ y un cambio cercano a cero con $\alpha=20$. En estas tomas, disponer de más cuadros por ciclo no garantizó una mayor ganancia.
+
+\subsection{Tiempo por cuadro y duración del procesamiento}
+
+Al restringir la comparación a los cinco ensayos con el mismo límite de hilos, EVM requirió el menor tiempo mediano por cuadro en las tres procedencias de la Tabla~\ref{tab:paresvel}. En las capturas Sony a 1000~Hz, EVM necesitó 561~ms por cuadro, Riesz 1343~ms y PVM 3129~ms. El tiempo total de las versiones remuestreadas disminuyó debido al menor número de cuadros, aunque en EVM el tiempo mediano por cuadro aumentó.
+
+\begin{table}[htbp]
+\centering
+\caption[Tiempos de las grabaciones propias]{Medianas de las 15 ejecuciones de cada método y procedencia para los ensayos 78, 86, 90, 93 y 94. Cada indicador se resumió por separado. La razón $R_{\mathrm{rep}}$ se refiere a la duración de reproducción del archivo.}
+\label{tab:paresvel}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Origen & Método & $T_{\mathrm{proc}}$ (s) & $t_c$ (ms) & Cuadros/s & $R_{\mathrm{rep}}$ \\
+\midrule
+Celular & EVM & 167,28 & 539 & 1,856 & 16,15 \\
+ & PVM & 961,84 & 3039 & 0,329 & 90,63 \\
+ & Riesz & 406,88 & 1296 & 0,772 & 38,65 \\
+\midrule
+Sony, 1000~Hz & EVM & 261,38 & 561 & 1,784 & 14,01 \\
+ & PVM & 1422,84 & 3129 & 0,320 & 78,22 \\
+ & Riesz & 628,20 & 1343 & 0,745 & 33,57 \\
+\midrule
+Sony, 30~Hz & EVM & 12,76 & 862 & 1,160 & 25,86 \\
+ & PVM & 40,33 & 2839 & 0,352 & 85,16 \\
+ & Riesz & 20,14 & 1346 & 0,743 & 40,38 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En conjunto, PVM presentó la mayor ganancia mediana con $\alpha=10$, mientras que EVM requirió menos tiempo por cuadro y registró el menor desfase mediano en las capturas de alta velocidad. Estas diferencias describen la respuesta de las configuraciones ensayadas. Para comparar la precisión física de los dispositivos se necesitarían una calibración espacial común, el tiempo de adquisición del celular y un intervalo sincronizado.

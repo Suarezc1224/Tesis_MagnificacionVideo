@@ -3,7 +3,7 @@
 \label{cap:metodologia}
 \glsresetall
 
-En el presente capítulo se describe el procedimiento empleado para comparar los métodos de magnificación de video. Inicialmente, se detalla la preparación de las secuencias y la forma en que se midieron los desplazamientos y las variaciones de color. A continuación, se presentan los criterios de selección de los filtros y las herramientas desarrolladas para examinar las señales. Finalmente, se explica cómo se diseñó la evaluación subjetiva y cómo se registró el rendimiento computacional.
+En este capítulo se describe el procedimiento empleado para comparar la magnificación de movimiento y de color mediante EVM, PVM y Riesz. Inicialmente, se presenta la arquitectura del sistema y se explica cómo se generaron las secuencias sintéticas. A continuación, se detalla la implementación de los tres métodos en MATLAB y la medición de los desplazamientos y de las variaciones de color. Finalmente, se describen el diseño de la evaluación subjetiva y el registro del rendimiento computacional.
 
 \input{sections/Metodologia/borrador_metodologia}
 
@@ -13,13 +13,13 @@ En el presente capítulo se describe el procedimiento empleado para comparar los
 \section{Evaluación subjetiva mediante comparaciones por pares}
 \label{sec:met_encuesta}
 
-El aumento de la amplitud de una señal no permite establecer por sí solo con qué claridad se percibe el movimiento o el cambio de color. Para estudiar este aspecto se diseñó una encuesta en la que se comparan dos versiones magnificadas de la misma escena. Se tomaron como antecedentes las recomendaciones de la UIT para la evaluación subjetiva de imágenes y video~\cite{BT50013,P9132021,P9102026}. A partir de ellas se adaptó una escala comparativa de cinco categorías, denominada CCR5 en el cuestionario, y se definieron las preguntas en función del tipo de variación que se desea observar.
+Para determinar con qué facilidad se percibían las variaciones magnificadas y qué alteraciones dificultaban su observación, se aplicó un único método de valoración comparativa por categorías, \gls{CCR}. En el apartado 8.3 de la Recomendación UIT-T P.910 de octubre de 2023 se describe la presentación sucesiva de dos versiones de un mismo estímulo y una escala de siete categorías~\cite{ITU_P910_2023}. En este estudio se presentaron las versiones simultáneamente y se emplearon cinco categorías para expresar la dirección y el grado de preferencia. Esta adaptación, denominada CCR5 en el cuestionario, se utilizó tanto para el movimiento como para el color.
 
 \subsection{Selección y preparación de los estímulos}
 
 % Fichas locales de O03, O04, O07 y O08: Data/resultados/EncuentaFinal/{Vibracion/01_ACR_claridad,Color/01_ACR_tono}/Pregunta.txt.
 % Para O01, O02, O05 y O06 rigen Sinteticos_AB/Entrega_web.txt y Control_MP4.csv.
-Se prepararon ocho escenas de 10~s de reproducción, distribuidas en un bloque de movimiento y otro de color. Cada bloque comprende dos escenas sintéticas y dos reales. Para cada escena se conservó el video de referencia destinado al análisis técnico y se obtuvieron tres versiones magnificadas. De estas últimas, el observador compara dos a la vez, identificadas únicamente con las letras A y B. En la Tabla~\ref{tab:met_escenas_encuesta} se detallan las características de los fragmentos y los parámetros de magnificación.
+Se prepararon ocho escenas de 10~s de reproducción, distribuidas en un bloque de movimiento y otro de color. Cada bloque comprendió dos escenas sintéticas y dos reales. De cada escena se obtuvieron tres versiones magnificadas, una por algoritmo, con lo cual se dispuso de 24 videos para la encuesta. Se reservó el original para el análisis técnico. La Tabla~\ref{tab:met_escenas_encuesta} detalla los fragmentos y los parámetros de magnificación.
 
 \begin{table}[htbp]
 \centering
@@ -52,46 +52,65 @@ La escena O04 corresponde al intervalo de reproducción de 1 a 11~s del video de
 
 Para O07 y O08 se utilizaron dos grabaciones del segundo conjunto de UBFC-rPPG~\cite{bobbia2019skin}. Del sujeto 5 se seleccionó el intervalo de 41 a 51~s y del sujeto 11, el de 12 a 22~s. Con el fin de facilitar la observación del cambio de tono en las mejillas, se estabilizó la presentación del rostro y se mantuvieron fijas la textura y la luminancia. Tanto a la referencia como a las tres salidas se aplicó una escala cromática de visualización de $8\times$. Este factor de presentación es independiente del incremento nominal $\alpha$.
 
-\subsection{Presentación, criterios y escala de respuesta}
+\subsection{Participantes y condiciones de visualización}
 
-Se adoptó un diseño de medidas repetidas, de modo que cada participante compare EVM con PVM, EVM con Riesz y PVM con Riesz en cada escena. El cuestionario presenta inicialmente el bloque de movimiento y luego el de color. En cada bloque se distribuyen aleatoriamente los doce pares. El código del participante determina si se mantiene o se invierte la posición de los métodos en todos los pares de la sesión. El registro de esta asignación permitirá comprobar el equilibrio entre las posiciones A y B.
+Se fijó una meta de al menos 24 valoraciones por estímulo, tomando como referencia el criterio para entornos controlados del apartado 10.1 de la Recomendación UIT-T P.910~\cite{ITU_P910_2023}. Las sesiones fueron presenciales y supervisadas. Se permitió el uso de gafas o lentes de contacto y se mantuvieron el mismo equipo, monitor, resolución, brillo, contraste, iluminación y distancia de observación, de acuerdo con los aspectos de visualización descritos en la parte 1 de la Recomendación UIT-R BT.500-15~\cite{ITU_BT500_15}. Al carecer de mediciones individuales de agudeza visual y de percepción cromática, se evitó atribuir diferencias de valoración a estas características.
 
-Antes de presentar cada par se indica la zona que debe observarse. Los videos se reproducen simultáneamente y pueden repetirse. En el modo de aplicación normal, el participante debe completar la reproducción y contestar cinco preguntas antes de avanzar.
+\subsection{Presentación de los pares y escala de respuesta}
 
-Como se indica en la Tabla~\ref{tab:estructura_subjetiva}, en el bloque de movimiento se valoran por separado la claridad con que se percibe el desplazamiento y la conservación de la forma. En el bloque de color se distingue la visibilidad del cambio de tono de las variaciones de brillo.
+Se utilizó el \href{https://sebas03ch.github.io/Encuesta-magnificacion/Evaluacion_tesis/}{cuestionario web de magnificación de video}, identificado como \texttt{2026-12-17-CCR5}. En la \href{https://github.com/Sebas03Ch/Encuesta-magnificacion/blob/bf35ca39e2493aa921472726c6864289e8fb2ef1/Evaluacion_tesis/index.html}{versión del instrumento} se establecieron tres pares por escena, en el orden de referencia EVM frente a PVM, EVM frente a Riesz y PVM frente a Riesz. Las letras A y B identificaron las versiones en pantalla y ocultaron el nombre del algoritmo al participante.
+
+Cada persona evaluó primero el movimiento y después el color. Dentro de cada bloque, la plataforma ordenó aleatoriamente las doce comparaciones. El código del participante determinó si se conservaba o se invertía la asignación de los métodos a las posiciones A y B en todos los pares de su sesión. Se registró esta asignación para examinar si las preferencias variaban con la posición del video.
+
+Antes de cada comparación se indicó la zona que debía observarse. Ambas versiones se reprodujeron juntas, con las mismas dimensiones de presentación, duración y cadencia dentro del par. El participante pudo repetir la reproducción. En modo normal, el cuestionario habilitó el avance cuando terminaron ambos videos y se contestaron las cinco preguntas. La Tabla~\ref{tab:estructura_subjetiva} resume los aspectos evaluados.
 
 \begin{table}[htbp]
 \centering
-\caption{Distribución de las comparaciones y valoraciones previstas por participante.}
+\caption[Preguntas de la encuesta de magnificación]{Criterios de las cinco preguntas formuladas en cada comparación. Cada columna corresponde a cuatro escenas y doce pares por participante.}
 \label{tab:estructura_subjetiva}
 \small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}c*{2}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
-Bloque & Criterios por par & Pares & Valoraciones \\
+Pregunta & Movimiento y vibración & Color e intensidad \\
 \midrule
-Movimiento & Claridad, trayectoria, naturalidad, conservación de la forma y preferencia general. & 12 & 60 \\
-Color & Constancia del brillo, visibilidad del cambio de color, naturalidad, estabilidad temporal y preferencia general. & 12 & 60 \\
-\midrule
-Total & Ocho escenas, tres pares por escena y cinco criterios por par. & 24 & 120 \\
+1 & Facilidad para distinguir el movimiento sutil. & Constancia del brillo en la zona indicada. \\
+2 & Facilidad para seguir la dirección del movimiento. & Visibilidad del cambio de color. \\
+3 & Naturalidad del movimiento. & Naturalidad de los tonos observados. \\
+4 & Conservación de la forma del objeto al desplazarse. & Estabilidad de la imagen a lo largo del video. \\
+5 & Preferencia general para observar el movimiento. & Preferencia general para observar el color. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Para los cinco criterios se emplea una misma escala ordinal. Los valores $-2$ y $-1$ indican que A es mucho mejor o mejor que B, respectivamente. El valor cero corresponde a una apreciación de igualdad. Por su parte, $+1$ y $+2$ indican que B es mejor o mucho mejor que A. La preferencia general se obtiene mediante una pregunta independiente, de modo que el participante pueda expresarla directamente.
+En todas las preguntas, los valores $-2$ y $-1$ indicaron que A era mucho mejor o mejor que B, respectivamente. El cero expresó igualdad en el aspecto evaluado, mientras que $+1$ y $+2$ indicaron que B era mejor o mucho mejor que A. La quinta pregunta recogió directamente la preferencia general, independientemente de las puntuaciones asignadas a las cuatro anteriores.
 
-\subsection{Comprobación del instrumento y aplicación prevista}
+\subsection{Registro y análisis de las valoraciones}
 
-Para distinguir la versión que incorpora los círculos y cuadrados de las anteriores, se identificó el \href{https://github.com/Sebas03Ch/Encuesta-magnificacion/blob/bf35ca39e2493aa921472726c6864289e8fb2ef1/Evaluacion_tesis/index.html}{cuestionario web CCR5} mediante la revisión \texttt{bf35ca39}. En el sitio publicado se cotejaron las instrucciones, la asignación de escenas y métodos y la disponibilidad de los 24 archivos procesados. En una prueba previa, en la que se sustituyeron localmente los estímulos sintéticos, se recorrieron los doce pares en modo evaluador y se reprodujo un par completo por escena. Quedan pendientes la verificación de la recepción de una sesión completa y la prueba piloto con observadores.
+Para cada sesión se registraron el identificador, la escena, los métodos presentados en A y B y la respuesta a cada pregunta. Se consideraron las sesiones supervisadas, completas y realizadas en modo normal. Así, cada participante aportó 60 respuestas por bloque y 120 en total, de las cuales 24 correspondieron a la preferencia general.
 
-Se prevé realizar la prueba piloto con 8 a 12 adultos para determinar si las instrucciones se comprenden, si se perciben las variaciones de interés y cuánto dura la sesión. Una vez enviada la información, se verificará en el destino el registro del código de sesión, de los métodos asignados a las posiciones A y B y de las 120 respuestas. Los registros de prueba y del piloto se conservarán separados de la muestra definitiva.
+Para comparar las valoraciones de quienes observaron los métodos en posiciones distintas, se fijó un orden de referencia $(a,b)$ para cada par. Si $q_{i,v,k}$ representa la respuesta en pantalla de la persona $i$ en la escena $v$ y la pregunta $k$, la puntuación orientada se obtuvo mediante
+\begin{equation}
+ s_{i,v,k}^{(a,b)} =
+ \begin{cases}
+ q_{i,v,k}, & \text{si el método } a \text{ ocupó la posición A},\\
+ -q_{i,v,k}, & \text{si el método } a \text{ ocupó la posición B}.
+ \end{cases}
+ \label{eq:normalizacion_ccr}
+\end{equation}
+De este modo, los valores negativos favorecen al primer método y los positivos al segundo. Se calcularon las proporciones de respuestas negativas, nulas y positivas sobre el total de valoraciones de cada par y criterio. Para conservar la intensidad de la preferencia, se resumieron también los cinco niveles mediante la media de sus códigos ordinales, con igual peso para cada escena.
 
-Para la aplicación presencial se ha establecido como meta inicial obtener 24 sesiones válidas. Los participantes serán adultos con visión normal o corregida, seleccionados por conveniencia. La participación será voluntaria, previo consentimiento y asignación de un código. Se utilizarán el mismo equipo y monitor y se registrarán la resolución, el brillo, el contraste, la iluminación, la escala de reproducción y la distancia de observación. A partir del piloto se definirán las pausas y los criterios de exclusión antes de iniciar la recolección definitiva de las respuestas.
+En la quinta pregunta se calculó primero la puntuación media de cada participante en las cuatro escenas de un bloque. Si $\mathcal{V}$ representa ese conjunto de escenas y $N$ el número de personas, la media individual $u_i$ y la media del bloque $\overline{u}$ se expresan como
+\begin{equation}
+ u_i=\frac{1}{4}\sum_{v\in\mathcal{V}}s_{i,v,5}^{(a,b)},\qquad
+ \overline{u}=\frac{1}{N}\sum_{i=1}^{N}u_i.
+ \label{eq:media_ccr}
+\end{equation}
+Se calcularon además la mediana, el rango intercuartílico y la desviación estándar muestral de los valores $u_i$. Una media nula puede resultar de preferencias opuestas en distintas escenas, aun cuando la persona haya distinguido las versiones en cada comparación.
 
-\subsection{Análisis previsto de las respuestas}
+Para estimar el intervalo de confianza del 95\,\% de cada media se emplearon los percentiles $2{,}5$ y $97{,}5$ de 20\,000 remuestreos de $N$ personas con reemplazo. Al mantener juntas las valoraciones de cada participante, se conservó la dependencia entre sus respuestas. Los intervalos se estimaron por separado para cada par y bloque.
 
-Debido a que un mismo método puede ocupar la posición A o B, se fijará un orden de referencia para cada par de métodos $m_1$ y $m_2$. Si $q$ corresponde a la respuesta registrada en pantalla, se asignará $s=q$ cuando $m_2$ ocupe la posición B y $s=-q$ cuando ocupe la posición A. De esta manera, un valor $s>0$ indicará en todos los casos una preferencia por $m_2$. Se conservará el cero para los empates y se identificarán por separado las respuestas ausentes.
-
-Por escena, par y criterio se presentarán el número de respuestas válidas, la distribución de las cinco categorías y las proporciones de preferencia y de empate. La unidad independiente será el participante. Para estimar los intervalos de confianza del 95\,\% se mantendrán agrupadas sus respuestas. Se distinguirán los bloques de movimiento y color y la procedencia real o sintética de las escenas. Cuando se conozca la ganancia de cada versión, se considerará al interpretar las preferencias.
+Por otra parte, se aplicó una prueba exacta bilateral de los signos a las medias individuales. Bajo la hipótesis de igual probabilidad de preferir uno u otro método, se compararon los recuentos de signos positivos y negativos y se excluyeron las medias nulas únicamente de esta prueba~\cite{NISTSignTest}. Se ajustaron los seis valores de $p$ mediante el procedimiento de Holm, con un nivel de significación familiar de $0{,}05$~\cite{Holm1979}. Por último, se examinaron las medias según la procedencia de las escenas y la asignación de los métodos a las posiciones A y B.
 
 \section{Evaluación del rendimiento computacional}
 \label{sec:met_coste_lote}
@@ -112,7 +131,7 @@ En las escenas de los rostros se realizó una nueva ejecución a partir de la re
 
 \subsection{Tiempo de procesamiento y velocidad}
 
-Se midió el tiempo de procesamiento $T_{\mathrm{proc}}$ con un mismo reloj desde el inicio del algoritmo hasta el cierre del AVI temporal. El intervalo comprende la lectura, el procesamiento y la escritura interna. La verificación del número de cuadros por decodificación, la franja de identificación, los montajes y la exportación de tablas y gráficas se excluyeron de la medición.
+Se midió el tiempo de procesamiento $T_{\mathrm{proc}}$ mediante las funciones \texttt{tic} y \texttt{toc} de MATLAB~\cite{MathWorksPerformance}. Se utilizó un mismo reloj desde el inicio del algoritmo hasta el cierre del AVI temporal. El intervalo comprende la lectura, el procesamiento y la escritura interna. La verificación del número de cuadros por decodificación, la franja de identificación, los montajes y la exportación de tablas y gráficas se excluyeron de la medición.
 
 Sean $N_{\mathrm{in}}$ y $N_{\mathrm{out}}$ los números de cuadros de entrada y salida, respectivamente, y $f_{\mathrm{rep}}$ la frecuencia de reproducción. A partir de estas magnitudes se calcularon la velocidad de procesamiento, la duración del fragmento y la relación entre el tiempo de procesamiento y el de reproducción mediante
 \begin{equation}
@@ -128,7 +147,7 @@ Una vez comprobada la igualdad entre el número de cuadros de entrada y de salid
 
 \subsection{Uso del procesador y memoria residente}
 
-Al inicio y al final de la ejecución, así como en cada cambio de etapa, se registraron el tiempo de CPU acumulado por el proceso de MATLAB y la memoria residente. El instante de finalización de una etapa se tomó como inicio de la siguiente. Durante los avisos de progreso se efectuaron lecturas adicionales de memoria cuando habían transcurrido al menos $0{,}25$~s desde la lectura anterior.
+Al inicio y al final de la ejecución, así como en cada cambio de etapa, se registró el tiempo de CPU acumulado por el proceso mediante \texttt{getProcessCpuTime} de Java~\cite{OracleProcessCpuTime}. La memoria residente se obtuvo en bytes a partir de \texttt{System.Environment.WorkingSet} de .NET~\cite{MicrosoftEnvironmentWorkingSet}. El instante de finalización de una etapa se tomó como inicio de la siguiente. Durante los avisos de progreso se efectuaron lecturas adicionales de memoria cuando habían transcurrido al menos $0{,}25$~s desde la lectura anterior.
 
 Para una duración de pared $T$, un incremento de tiempo de CPU $\Delta C$ en segundos y $N_{\mathrm{log}}$ procesadores lógicos, la utilización media se calculó como
 \begin{equation}
@@ -136,16 +155,16 @@ Para una duración de pared $T$, un incremento de tiempo de CPU $\Delta C$ en se
 \end{equation}
 Para cada etapa se sumaron los incrementos de tiempo de CPU de sus intervenciones y se utilizó la duración acumulada en la expresión anterior. En operaciones breves, la resolución del contador puede dar lugar a un incremento nulo aun cuando se haya realizado la operación.
 
-La memoria residente se expresó en MiB ($2^{20}$ bytes). A partir del valor inicial $M_0$ y de las lecturas $M_j$ se obtuvieron el máximo observado $M_{\max}=\max_j M_j$ y el incremento global $\Delta M=M_{\max}-M_0$. Por etapa se registraron la memoria al primer ingreso, el máximo observado y el mayor incremento de una intervención con respecto a su inicio. Puesto que MATLAB puede conservar memoria de una etapa a otra, los máximos se comparan por separado. El muestreo puede omitir picos entre lecturas.
+La memoria residente se expresó en MiB, donde cada unidad equivale a $2^{20}$ bytes~\cite{NISTBinaryPrefixes}. A partir del valor inicial $M_0$ y de las lecturas $M_j$ se obtuvieron el máximo observado $M_{\max}=\max_j M_j$ y el incremento global $\Delta M=M_{\max}-M_0$. Por etapa se registraron la memoria al primer ingreso, el máximo observado y el mayor incremento de una intervención con respecto a su inicio. Puesto que MATLAB puede conservar memoria de una etapa a otra, los máximos se comparan por separado. El muestreo puede omitir picos entre lecturas.
 
 \subsection{Registro y verificación de las ejecuciones}
 \label{sec:met_registro_csv}
 
-Mediante un identificador único se relacionó cada ejecución con su video, parámetros, equipo y mediciones. El CSV de \texttt{Mediciones3} contiene 128 campos por ejecución. A los 57 de identificación, configuración, rendimiento y duración de las etapas se añadieron el tiempo de muestreo y siete campos por cada una de las diez etapas. Estos últimos corresponden al tiempo y porcentaje de CPU, tres indicadores de memoria, el número de muestras y el de intervenciones.
+El programa registró automáticamente cada ejecución en formato \gls{CSV} mediante la función \texttt{writetable} de MATLAB~\cite{MathWorksWriteTable}. Un identificador único permitió vincular el video, el método, el tipo de magnificación, el filtro temporal, el uso de complementos, los parámetros, el equipo y los indicadores de rendimiento. El registro inicial contiene 128 campos por ejecución. El archivo comparativo incorpora 36 campos adicionales para relacionar las escenas, las diferencias de tiempo por etapa y las condiciones de captura.
 
-Se cotejaron los 24 identificadores en los registros CSV, JSON y Excel. Al decodificar los 24 archivos AVI se comprobaron las dimensiones, la frecuencia de reproducción y el número de cuadros, con un total de 6900 cuadros de salida. Se verificó que las duraciones y los tiempos de CPU de las etapas sumaran los respectivos totales y que la mayor lectura de memoria coincidiera con el máximo global.
+Para verificar la correspondencia entre los videos y las mediciones, se cotejaron los identificadores de las ejecuciones en los registros CSV, JSON y Excel. A continuación, se decodificó cada archivo AVI y se comprobaron sus dimensiones, la frecuencia de reproducción y el número de cuadros. Se contrastó la suma de las duraciones y de los tiempos de CPU de las etapas con los respectivos totales, así como la mayor lectura de memoria con el máximo global.
 
-De las 240 combinaciones de ejecución y etapa, 192 correspondieron a operaciones realizadas. En las 48 restantes se registraron cero intervenciones y cero segundos. Al carecer de un intervalo de medición, se dejaron sin valor los campos de CPU y memoria. También quedaron sin evaluar las métricas que requerían una salida ideal.
+Cuando un método omite una etapa, se registran cero intervenciones y cero segundos. Al carecer de un intervalo de medición se dejan sin valor los campos de CPU y memoria. También se omiten las métricas de calidad que requieren una salida ideal cuando esta no se encuentra disponible.
 
 \subsection{Contribución de las etapas al tiempo de procesamiento}
 \label{sec:met_tiempo_etapas}
@@ -172,14 +191,16 @@ Reconstrucción & Síntesis laplaciana y suma del incremento & Suma de bandas en
 \end{tabularx}
 \end{table}
 
-Las otras cuatro categorías corresponden a lectura y preparación, complemento, escritura y otras operaciones. La etapa de complemento permaneció inactiva en las 24 ejecuciones.
+Las demás etapas comprenden la lectura y preparación, la aplicación de complementos, la escritura y otras operaciones. Los complementos se mantuvieron desactivados.
 
-Sea $T_{m,j}$ el tiempo acumulado por el método $m$ en la etapa $j$. Su participación porcentual es $100\,T_{m,j}/T_{\mathrm{proc},m}$. Para dos métodos $A$ y $B$ aplicados a la misma entrada, la diferencia de tiempos se descompuso en segundos mediante
+Si $T_{m,j}$ es el tiempo del método $m$ en la etapa $j$, su contribución porcentual es $100\,T_{m,j}/T_{\mathrm{proc},m}$. Para una misma entrada, la diferencia de tiempo entre los métodos $A$ y $B$ se expresa en segundos mediante
 \begin{equation}
  T_{\mathrm{proc},A}-T_{\mathrm{proc},B}
  = \sum_{j=1}^{10}\left(T_{A,j}-T_{B,j}\right).
  \label{eq:met_diferencia_etapas}
 \end{equation}
-Si $A$ requiere más tiempo que $B$, la mayor diferencia positiva identifica la etapa que más contribuye al incremento y las diferencias negativas lo compensan. Una etapa de larga duración en ambos métodos puede, por tanto, contribuir poco a la diferencia total.
+Si $A$ tarda más que $B$, la mayor diferencia positiva identifica la etapa que más contribuye al incremento. Las diferencias negativas lo compensan. Una etapa de larga duración en ambos métodos puede contribuir poco a la diferencia total.
 
-El tiempo de consulta de los contadores se registró por separado y se incluyó en el total. La instrumentación, el orden fijo y la inicialización pueden influir en las mediciones. Por ello, se separaron las sesiones con distinta instrumentación. La comparación es descriptiva. Para estimar la variabilidad entre ejecuciones equivalentes queda pendiente la campaña de cinco repeticiones con seis configuraciones y seis secuencias.
+Se distinguió el tiempo de cálculo interno del destinado a la lectura, la escritura y las demás operaciones. El tiempo de consulta de los contadores se registró por separado y ya está incluido en el total. Para cada método y bloque se calculó la media aritmética de los indicadores individuales de las cuatro escenas. En particular, se promediaron las velocidades y los porcentajes de cada ejecución, y se identificó en cada video la etapa interna de mayor duración antes de resumir sus recursos. La clasificación operativa se efectuó por ejecución.
+
+La comparación del capítulo~\ref{cap:resultados} es descriptiva. La inicialización, el orden de ejecución y el registro de recursos pueden influir en los tiempos. Para estimar la variabilidad entre ejecuciones queda pendiente la campaña de cinco repeticiones con seis configuraciones y seis secuencias.

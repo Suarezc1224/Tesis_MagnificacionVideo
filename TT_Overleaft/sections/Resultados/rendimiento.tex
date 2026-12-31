@@ -1,0 +1,158 @@
+\subsection{Tiempo, velocidad y distribución del trabajo}
+
+En la Tabla~\ref{tab:rc_tiempos} se resumen las cuatro ejecuciones de cada método por bloque. En movimiento, PVM dedicó en promedio $140{,}55$~s al cálculo interno, más de lo que emplearon EVM o Riesz en procesar un video completo. En color, EVM completó el cálculo interno en $4{,}54$~s, de manera que la lectura, la escritura y las demás operaciones representaron más de la mitad del tiempo total.
+
+\begin{table}[htbp]
+\centering
+\caption[Tiempos medios y velocidad de procesamiento]{Promedios por bloque de cuatro escenas. Los tiempos se expresan en segundos y la velocidad en cuadros/s. La columna «Resto» agrupa lectura, escritura y otras operaciones. El muestreo de recursos ya está incluido en el total.}
+\label{tab:rc_tiempos}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Bloque & Método & Total & Cálculo & Resto & Muestreo & Velocidad & $R_{\mathrm{rep}}$ \\
+\midrule
+Movimiento & EVM & 40,23 & 31,44 & 8,78 & 0,81 & 7,22 & 4,02 \\
+ & PVM & 161,00 & 140,55 & 20,45 & 20,00 & 1,89 & 16,10 \\
+ & Riesz & 32,79 & 27,12 & 5,67 & 2,97 & 8,81 & 3,28 \\
+\midrule
+Color & EVM & 10,97 & 4,54 & 6,43 & 0,96 & 29,18 & 1,10 \\
+ & PVM & 19,82 & 13,87 & 5,95 & 3,80 & 25,16 & 1,98 \\
+ & Riesz & 12,85 & 7,13 & 5,71 & 1,61 & 24,80 & 1,28 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+La mayor duración media de las consultas de recursos se observó en PVM para movimiento, con $20{,}00$~s. Para estimar el ahorro que se obtendría al desactivar las consultas sería necesario repetir las pruebas sin ese registro. La Figura~\ref{fig:rc_etapas} permite localizar las operaciones que ocuparon la mayor proporción del tiempo en cada método.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.29cm,y=.52cm,every node/.style={font=\small}]
+\foreach \col/\metodo in {1/EVM,2/PVM,3/Riesz,4/EVM,5/PVM,6/Riesz}
+  \node at (\col,10) {\metodo};
+\node[font=\small\bfseries] at (2,11) {Movimiento};
+\node[font=\small\bfseries] at (5,11) {Color};
+\draw[black!50] (3.5,.52)--(3.5,11.4);
+\foreach \fila/\etiqueta/\valores in {
+9/{Lectura y preparación}/{19.83,6.93,14.92,39.69,28.53,32.35},
+8/{Descomposición}/{31.94,29.61,21.83,25.92,17.91,30.71},
+7/{Fase o amplitud}/{-1,5.86,7.14,-1,5.39,4.47},
+6/{Filtrado temporal}/{8.21,9.30,3.67,1.28,5.90,1.15},
+5/{Suavizado}/{-1,10.60,25.51,-1,-1,-1},
+4/{Amplificación}/{0.02,3.49,8.42,0.72,9.53,1.56},
+3/{Reconstrucción}/{37.05,27.77,15.99,12.10,19.38,17.17},
+2/{Escritura}/{1.76,0.47,1.79,13.42,7.77,8.46},
+1/{Otras operaciones}/{1.20,5.96,0.74,6.87,5.59,4.14}}{
+ \node[anchor=east] at (.44,\fila) {\etiqueta};
+ \foreach \dato [count=\col] in \valores {
+   \ifdim\dato pt<0pt
+     \node[text=black!60] at (\col,\fila) {--};
+   \else
+     \pgfmathtruncatemacro{\tono}{round(1.2*\dato)}
+     \fill[cyan!\tono!white] (\col-.485,\fila-.47) rectangle (\col+.485,\fila+.47);
+     \node at (\col,\fila) {\pgfmathprintnumber[fixed,fixed zerofill,precision=2,use comma]{\dato}};
+   \fi
+ }
+}
+\end{tikzpicture}
+\caption[Distribución del tiempo por etapa]{Porcentaje medio del tiempo de cada ejecución dedicado a cada etapa. El color se intensifica al aumentar el porcentaje y el guion indica una etapa omitida. Los complementos permanecieron desactivados en las 24 ejecuciones. Elaboración propia.}
+\label{fig:rc_etapas}
+\end{figure}
+
+En movimiento, la reconstrucción ocupó el $37{,}05$\,\% del tiempo de EVM, la descomposición el $29{,}61$\,\% del de PVM y el suavizado el $25{,}51$\,\% del de Riesz. En color, la lectura y la preparación de los cuadros representaron entre el $28{,}53$\,\% y el $39{,}69$\,\% del tiempo. En las tres implementaciones de color, esta etapa tuvo el mayor peso medio.
+
+\subsection{Etapas dominantes y diferencias entre métodos}
+
+Al considerar únicamente el cálculo interno, en movimiento predominó la reconstrucción en las cuatro ejecuciones de EVM y el suavizado en las cuatro de Riesz. En PVM, la descomposición ocupó más tiempo en O01 a O03 y la reconstrucción en O04. Para color predominó la descomposición en EVM y Riesz, mientras que en PVM la reconstrucción tuvo mayor duración en las figuras sintéticas y la descomposición en los rostros.
+
+\begin{table}[htbp]
+\centering
+\caption[Recursos de la etapa interna dominante]{Promedios de la etapa interna más larga de cada ejecución. Una visita corresponde a una entrada a la etapa. La memoria indica el máximo residente observado durante esa etapa, promediado entre cuatro escenas.}
+\label{tab:rc_dominante}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Bloque & Método & Tiempo (s) & CPU (\%) & RAM (MiB) & Visitas \\
+\midrule
+Movimiento & EVM & 15,09 & 32,26 & 878,54 & 275,00 \\
+ & PVM & 49,65 & 22,98 & 901,25 & 11\,806,50 \\
+ & Riesz & 8,31 & 29,23 & 791,58 & 1\,581,75 \\
+\midrule
+Color & EVM & 2,94 & 31,64 & 1\,246,31 & 300,00 \\
+ & PVM & 4,51 & 35,28 & 1\,262,46 & 2\,263,00 \\
+ & Riesz & 3,90 & 27,75 & 1\,226,50 & 900,00 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+La Tabla~\ref{tab:rc_dominante} describe el uso de recursos de la etapa más larga de cada ejecución. Para explicar las diferencias entre métodos se comparó, además, la duración de una misma etapa en dos implementaciones. En O04 la reconstrucción de PVM requirió $16{,}88$~s adicionales frente a Riesz y en O05, $6{,}09$~s frente a EVM. En O07 la descomposición de Riesz tardó $2{,}69$~s más que la de PVM.
+
+\subsection{Memoria residente y utilización del procesador}
+
+La Tabla~\ref{tab:rc_recursos} distingue la memoria máxima del proceso del incremento respecto al inicio de cada ejecución. En movimiento, Riesz presentó el menor incremento medio, con $41{,}78$~MiB. En color, el menor incremento correspondió a EVM, con $26{,}99$~MiB. Los máximos de memoria fueron más altos en color, aunque los incrementos resultaron menores en los tres métodos, pues MATLAB ya ocupaba más memoria al iniciar esas ejecuciones.
+
+\begin{table}[htbp]
+\centering
+\caption[Memoria y utilización de CPU]{Memoria residente y uso de CPU del proceso de MATLAB. Cada fila resume cuatro ejecuciones. La memoria inicial, el máximo y el incremento se expresan en MiB.}
+\label{tab:rc_recursos}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Bloque & Método & Inicial & Máximo & Incremento & CPU (\%) \\
+\midrule
+Movimiento & EVM & 837,75 & 886,34 & 48,59 & 31,91 \\
+ & PVM & 840,75 & 901,25 & 60,50 & 26,20 \\
+ & Riesz & 749,80 & 791,58 & 41,78 & 32,01 \\
+\midrule
+Color & EVM & 1\,241,03 & 1\,268,01 & 26,99 & 34,53 \\
+ & PVM & 1\,249,25 & 1\,286,76 & 37,51 & 34,43 \\
+ & Riesz & 1\,198,38 & 1\,233,55 & 35,17 & 34,21 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En movimiento, PVM utilizó en promedio el $26{,}20$\,\% de la capacidad de CPU y fue el método de mayor duración en las cuatro escenas. En color, los tres promedios se situaron entre el $34{,}21$\,\% y el $34{,}53$\,\%. Por tanto, un menor uso de CPU no garantizó un tiempo de ejecución más corto.
+
+\subsection{Velocidad de procesamiento y clasificación operativa}
+
+La Figura~\ref{fig:rc_velocidad} compara la velocidad de procesamiento con la cadencia de reproducción. En movimiento, el mayor valor correspondió a Riesz en el motor, con $11{,}56$~cuadros/s frente a los 25~cuadros/s del archivo. En los rostros, PVM procesó $37{,}98$~cuadros/s en O07 y $44{,}02$ en O08. En esta última escena, EVM y Riesz también superaron los 30~cuadros/s de reproducción.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.228cm,y=.58cm,every node/.style={font=\small}]
+\foreach \valor in {0,10,20,30,40,50}{
+ \draw[black!18] (\valor,.45)--(\valor,8.55);
+ \node[below] at (\valor,.45) {\valor};
+}
+\foreach \fila/\id/\evm/\pvm/\riesz/\tasa in {
+ 8/O01/6.87/1.77/8.45/30,7/O02/7.07/1.80/9.22/30,
+ 6/O03/5.05/1.13/6.03/25,5/O04/9.88/2.88/11.56/25,
+ 4/O05/21.27/8.84/17.19/30,3/O06/24.00/9.79/22.06/30,
+ 2/O07/29.78/37.98/26.25/30,1/O08/41.65/44.02/33.68/30}{
+ \node[left] at (0,\fila) {\id};
+ \draw[black!35] (0,\fila)--(50,\fila);
+ \draw[densely dashed,thick] (\tasa,\fila-.5)--(\tasa,\fila+.5);
+ \fill[blue!70!black] (\evm,\fila) circle[radius=2.7pt];
+ \node[fill=orange!85!black,inner sep=2.3pt] at (\pvm,\fila) {};
+ \node[fill=teal!80!black,rotate=45,inner sep=2.1pt] at (\riesz,\fila) {};
+}
+\draw[black] (0,4.5)--(50,4.5);
+\node at (25,-.78) {Velocidad de procesamiento (cuadros/s)};
+\fill[blue!70!black] (2,9.4) circle[radius=2.7pt]; \node[right] at (3,9.4) {EVM};
+\node[fill=orange!85!black,inner sep=2.3pt] at (12,9.4) {}; \node[right] at (13,9.4) {PVM};
+\node[fill=teal!80!black,rotate=45,inner sep=2.1pt] at (22,9.4) {}; \node[right] at (23,9.4) {Riesz};
+\draw[densely dashed,thick] (33,8.96)--(33,9.84); \node[right] at (34,9.4) {Reproducción};
+\end{tikzpicture}
+\caption[Velocidad por escena y método]{Velocidad de procesamiento de las escenas de movimiento (O01 a O04) y de color (O05 a O08). Los puntos a la derecha de la línea discontinua indican que el tiempo de cálculo total fue inferior a los 10~s de reproducción. Elaboración propia.}
+\label{fig:rc_velocidad}
+\end{figure}
+
+De acuerdo con el criterio de la sección~\ref{sec:met_coste_lote}, las doce ejecuciones de movimiento y las dos de PVM en las figuras de color requirieron procesamiento fuera de línea. Seis ejecuciones correspondieron a la categoría de cuasi-tiempo real y cuatro se completaron dentro de la duración del video. El caso de PVM en color ilustra por qué se clasificó cada ejecución por separado. Aunque su $R_{\mathrm{rep}}$ medio fue de $1{,}98$, tardó más de 20~s en ambas figuras y menos de 10~s en ambos rostros.
+
+Para O04, si se adopta la frecuencia de captura de 400~Hz y se conserva un cuadro de cada dos, los $1{,}25$~s de adquisición darían factores $R_{\mathrm{cap}}$ de $20{,}25$ para EVM, $69{,}48$ para PVM y $17{,}30$ para Riesz. Los tres métodos permanecerían en la categoría de procesamiento fuera de línea. Para determinar la viabilidad del procesamiento continuo en tiempo real se requiere, además, conocer la latencia por cuadro y la dependencia de imágenes futuras.
+
+\subsection{Relación entre preferencia visual y tiempo de procesamiento}
+
+En las escenas de movimiento, PVM recibió una mayor proporción de preferencias frente a los otros dos métodos, aunque empleó en promedio $161{,}00$~s por video frente a los $32{,}79$~s de Riesz. La diferencia de tiempo se observó en las cuatro escenas, mientras que las preferencias estuvieron sujetas a la variabilidad entre personas descrita en la sección~\ref{sec:resultados_ccr}.
+
+En color, EVM registró el menor tiempo promedio y su ventaja perceptual se concentró en las figuras sintéticas. En ambos rostros, PVM obtuvo el menor tiempo y la media de preferencia frente a EVM fue nula. Estas comparaciones corresponden a las mismas escenas, aunque el cronometraje se efectuó sobre las ejecuciones de MATLAB y los participantes observaron los videos preparados para la encuesta.

@@ -1,0 +1,106 @@
+\section{Evaluación subjetiva de la magnificación de video}
+\label{sec:resultados_ccr}
+
+Se registraron 25 sesiones supervisadas en modo normal, cada una con un identificador distinto y con las 120 respuestas previstas en la sección~\ref{sec:met_encuesta}. Las 25 personas completaron la evaluación de las ocho escenas. En total se obtuvieron 3000 respuestas, de las cuales 600 correspondieron a la pregunta de preferencia general. Las comparaciones de esta sección se refieren a las configuraciones presentadas en la encuesta, ya que los métodos se evaluaron con el mismo incremento nominal por escena y sus ganancias observadas podían diferir.
+
+\subsection{Preferencia general por par de métodos}
+
+En movimiento, el 59\,\% de las valoraciones favoreció a PVM frente a EVM y el 50\,\% a PVM frente a Riesz. En color, EVM reunió el 41\,\% de las preferencias frente a PVM y el 46\,\% frente a Riesz. Como se aprecia en la Tabla~\ref{tab:ccr_general}, en este segundo bloque entre el 25\,\% y el 31\,\% de las respuestas indicaron igualdad.
+
+\begin{table}[htbp]
+\centering
+\caption[Preferencia general en movimiento y color]{Preferencia general en las cuatro escenas de cada bloque. Cada fila reúne 100 valoraciones de 25 personas. Se agruparon las dos categorías favorables a cada método y se conservaron los cinco niveles para calcular la media.}
+\label{tab:ccr_general}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrcc@{}}
+\toprule
+& & \multicolumn{3}{c}{Valoraciones (\%)} & & \\
+\cmidrule(lr){3-5}
+Bloque & Par $(a,b)$ & $a$ & Igual & $b$ & Media & IC del 95\,\% \\
+\midrule
+Movimiento & EVM / PVM & 24 & 17 & 59 & $0{,}40$ & $[0{,}13,\,0{,}66]$ \\
+ & EVM / Riesz & 38 & 18 & 44 & $0{,}07$ & $[-0{,}17,\,0{,}32]$ \\
+ & PVM / Riesz & 50 & 23 & 27 & $-0{,}34$ & $[-0{,}62,\,-0{,}08]$ \\
+\midrule
+Color & EVM / PVM & 41 & 31 & 28 & $-0{,}18$ & $[-0{,}48,\,0{,}12]$ \\
+ & EVM / Riesz & 46 & 26 & 28 & $-0{,}19$ & $[-0{,}43,\,0{,}05]$ \\
+ & PVM / Riesz & 41 & 25 & 34 & $-0{,}14$ & $[-0{,}38,\,0{,}12]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Según la ecuación~\eqref{eq:normalizacion_ccr}, una media negativa favorece al primer método del par y una positiva al segundo. Así, las medias de $0{,}40$ para EVM frente a PVM y de $-0{,}34$ para PVM frente a Riesz indican en ambos casos una preferencia por PVM en movimiento. Los dos intervalos de confianza individuales quedaron del lado favorable a PVM, mientras que en color los tres intervalos incluyeron el cero.
+
+\subsection{Variación entre participantes}
+
+Para distinguir la proporción de respuestas de la proporción de personas, se promediaron las cuatro valoraciones de cada participante mediante la ecuación~\eqref{eq:media_ccr}. En movimiento, 18 personas favorecieron en promedio a PVM frente a EVM, cinco a EVM y dos obtuvieron una media nula. La Tabla~\ref{tab:ccr_descriptivos} presenta los recuentos y la dispersión de las 25 medias individuales.
+
+\begin{table}[htbp]
+\centering
+\caption[Preferencias por participante y prueba de signos]{Medias individuales negativas, nulas y positivas. El rango intercuartílico (RIC) y la desviación estándar muestral ($s_u$) se expresan en puntos. La última columna presenta la probabilidad ajustada con el procedimiento de Holm.}
+\label{tab:ccr_descriptivos}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrcrrr@{}}
+\toprule
+Bloque & Par $(a,b)$ & $-$ & $0$ & $+$ & Mediana & RIC & $s_u$ & $p_{\mathrm{aj}}$ \\
+\midrule
+Movimiento & EVM / PVM & 5 & 2 & 18 & $0{,}50$ & 1,00 & 0,69 & 0,064 \\
+ & EVM / Riesz & 8 & 7 & 10 & $0{,}00$ & 0,75 & 0,64 & 1,000 \\
+ & PVM / Riesz & 15 & 5 & 5 & $-0{,}25$ & 0,50 & 0,70 & 0,207 \\
+\midrule
+Color & EVM / PVM & 10 & 7 & 8 & $0{,}00$ & 1,00 & 0,79 & 1,000 \\
+ & EVM / Riesz & 12 & 7 & 6 & $0{,}00$ & 0,50 & 0,63 & 0,952 \\
+ & PVM / Riesz & 12 & 7 & 6 & $0{,}00$ & 0,50 & 0,65 & 0,952 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En el contraste de EVM con PVM para movimiento, la prueba bilateral de los signos sobre las 23 medias distintas de cero dio $p=0{,}0106$. Al considerar los seis contrastes, el valor ajustado ascendió a $0{,}064$, el menor del conjunto. Por tanto, ninguna comparación alcanzó el nivel de significación de $0{,}05$ tras la corrección. Los intervalos de la Tabla~\ref{tab:ccr_general} estiman cada media por separado, mientras que la prueba de signos considera la dirección de las preferencias por persona y el ajuste controla el error del conjunto de contrastes.
+
+\subsection{Claridad del movimiento y estabilidad del color}
+
+Al promediar las valoraciones de las cuatro escenas de movimiento, los cinco criterios favorecieron a PVM frente a EVM. Las mayores diferencias se observaron en la facilidad para distinguir el movimiento ($0{,}55$ puntos) y en la conservación de la forma ($0{,}54$ puntos). Frente a Riesz, la diferencia en la conservación de la forma se redujo a $0{,}05$ puntos a favor de PVM. Por su parte, Riesz recibió una valoración más favorable que EVM en naturalidad, con una diferencia de $0{,}35$ puntos, aunque en la dirección del movimiento la diferencia fue de solo $0{,}04$ puntos.
+
+En color, las medias de los cinco criterios favorecieron a EVM frente a los otros dos métodos. La mayor diferencia correspondió a la estabilidad de la imagen frente a Riesz, con $-0{,}29$ puntos. Para la facilidad con que se distinguió el cambio de tono, las medias fueron de $-0{,}08$ frente a PVM y $-0{,}11$ frente a Riesz. En consecuencia, la mayor separación entre métodos se observó al valorar la estabilidad temporal de la imagen.
+
+\subsection{Procedencia de las escenas y posición en pantalla}
+
+La Figura~\ref{fig:ccr_preferencia} permite examinar si la preferencia general observada en las figuras sintéticas se mantuvo en las escenas reales. En movimiento, la media favorable a PVM frente a EVM pasó de $0{,}64$ a $0{,}16$ puntos. En color, EVM recibió más apoyo en las figuras sintéticas, mientras que en los rostros la media frente a PVM fue nula y la media frente a Riesz fue de $-0{,}04$ puntos.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=6.1cm,y=0.69cm,every node/.style={font=\small}]
+\foreach \tick/\val in {-.6/{-0{,}6},-.4/{-0{,}4},-.2/{-0{,}2},0/0,.2/{0{,}2},.4/{0{,}4},.6/{0{,}6}} {
+ \draw[black!15] (\tick,0.55) -- (\tick,7.35);
+ \node[below] at (\tick,.55) {$\val$};
+}
+\draw[black!65] (0,0.55)--(0,7.35);
+\node[anchor=east,font=\footnotesize] at (-.025,7.85) {Favorece al primero};
+\node[anchor=west,font=\footnotesize] at (.025,7.85) {Favorece al segundo};
+\node[anchor=east,font=\small\bfseries] at (-.65,7.85) {Movimiento};
+\node[anchor=east,font=\small\bfseries] at (-.65,4) {Color};
+\node[font=\footnotesize] at (.86,7.85) {Sintéticas};
+\node[font=\footnotesize] at (1.16,7.85) {Reales};
+\foreach \fila/\parmet/\sint/\real in {
+ 7/{EVM / PVM}/.64/.16,6/{EVM / Riesz}/.24/-.10,5/{PVM / Riesz}/-.28/-.40,
+ 3/{EVM / PVM}/-.36/0,2/{EVM / Riesz}/-.34/-.04,1/{PVM / Riesz}/-.44/.16}{
+ \node[anchor=east] at (-.65,\fila) {\parmet};
+ \draw[black!45,line width=1pt] (\sint,\fila)--(\real,\fila);
+ \fill[blue!65!black] (\sint,\fila) circle[radius=2.6pt];
+ \node[fill=orange!85!black,inner sep=2.3pt] at (\real,\fila) {};
+ \node[anchor=east,font=\footnotesize] at (.95,\fila) {$\pgfmathprintnumber[fixed,fixed zerofill,precision=2,use comma]{\sint}$};
+ \node[anchor=east,font=\footnotesize] at (1.25,\fila) {$\pgfmathprintnumber[fixed,fixed zerofill,precision=2,use comma]{\real}$};
+}
+\fill[blue!65!black] (-.53,-.72) circle[radius=2.6pt];
+\node[right] at (-.51,-.72) {Sintéticas};
+\node[fill=orange!85!black,inner sep=2.3pt] at (.03,-.72) {};
+\node[right] at (.05,-.72) {Reales};
+\end{tikzpicture}
+\caption[Preferencia según la procedencia de las escenas]{Media de preferencia general según la procedencia de las escenas. Cada símbolo resume 50 valoraciones de 25 personas en dos escenas. La línea une las medias de un mismo par. Elaboración propia a partir de los resultados de la encuesta.}
+\label{fig:ccr_preferencia}
+\end{figure}
+
+La asignación de posiciones también coincidió con cambios en la preferencia. Diez personas observaron los pares en el orden de referencia y quince en el inverso. En color, los tres pares cambiaron de signo entre grupos. Para EVM frente a PVM, la media fue de $0{,}28$ cuando PVM ocupó B y de $-0{,}48$ cuando EVM ocupó B. En ambos grupos se favoreció en promedio la versión B. Dado que los grupos estaban formados por personas distintas, la influencia de la posición queda confundida con las diferencias entre participantes. En movimiento, PVM mantuvo una media favorable frente a ambos métodos en las dos asignaciones.

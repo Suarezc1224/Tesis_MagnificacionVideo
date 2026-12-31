@@ -1,0 +1,123 @@
+\subsection{Magnificación del movimiento}
+\label{sec:des_correspondencia}
+
+Para identificar el efecto de cada operación sobre la vibración de las figuras, se consideraron las variaciones de luminancia en EVM y los cambios de fase en PVM y Riesz. Una vez combinadas las escalas, se determinó el incremento $\Delta Y_n=\widehat{Y}_n-Y_n$ entre la salida y la entrada de un mismo cuadro antes de codificarlo. Si la ganancia fuese uniforme, para $\alpha=10$ la amplitud del desplazamiento de las dos figuras sería de $(1+\alpha)\,0{,}20=2{,}20$ píxeles.
+
+\subsubsection{EVM. Filtrado de las bandas laplacianas}
+\label{sec:des_interna_evm}
+
+La función \texttt{amplify\_spatial\_lpyr\_temporal\_ideal} obtiene el detalle $L_s$ al restar de cada nivel gaussiano la expansión del siguiente, según la ecuación~\eqref{eq:banda_laplaciana}. En cada posición, el filtro ideal conserva las componentes de 1 a 3~Hz y sus conjugadas~\cite{wu2012eulerian}. A partir de la banda filtrada $B_s$ se reconstruye la luminancia mediante
+\begin{equation}
+ B_s=\mathcal{B}\{L_s\},\qquad
+ \Delta L_s=\alpha_s B_s,\qquad
+ \widehat Y=Y+\mathcal{P}_L^{-1}\!\left(\{\Delta L_s\}_{s=0}^{S}\right).
+ \label{eq:des_evminterna}
+\end{equation}
+
+En la implementación se anuló el incremento del detalle más fino y del residuo. Para la tercera escala, $s=2$, se empleó una longitud de onda $\lambda_2=\sqrt{400^2+400^2}/(3\cdot2^5)$ píxeles. Al sustituir este valor en la expresión de la ganancia por escala se obtuvo $\alpha_2=2(11\lambda_2/16-1)\simeq6{,}10$, inferior al límite de 10.
+
+\subsubsection{PVM. Rotación de coeficientes orientados}
+\label{sec:des_interna_pvm}
+
+En PVM y Riesz se suaviza la fase filtrada $q$ antes de modificar los coeficientes de la pirámide. Para reducir la influencia de las regiones de baja respuesta se emplea un núcleo gaussiano $g_\sigma$ y se pondera la contribución de cada píxel mediante el peso $w$, de acuerdo con la expresión
+\begin{equation}
+ \mathcal{S}_A(q)=\frac{g_\sigma*(wq)}{g_\sigma*w}.
+ \label{eq:des_suavizado_ponderado}
+\end{equation}
+En PVM se utiliza como peso el módulo de la banda y en Riesz, la amplitud estimada entre cuadros. Para evitar la división por cero, PVM añade una pequeña constante positiva al peso y Riesz asigna cero si se anula el denominador.
+
+La función \texttt{phaseAmplify} separa cuatro orientaciones por octava. En cada banda $S_{s,k}$ se filtra la fase relativa al primer cuadro mediante un filtro \gls{FIR} periódico. Para la comprobación de 30 cuadros se emplearon 29 coeficientes. A continuación, se aplica el suavizado espacial ponderado y se incorpora el giro de fase~\cite{wadhwa2013phase} de acuerdo con las expresiones
+\begin{equation}
+\begin{aligned}
+ d_{\phi}[n]&=\operatorname{wrap}_{[-\pi,\pi)}\!\left(\phi_{s,k}[n]-\phi_{s,k}[0]\right),\\
+ \beta[n]&=\alpha\,\mathcal{S}_A\!\left(\mathcal{B}\{d_{\phi}\}[n]\right),\qquad
+ \widehat S_{s,k}[n]=S_{s,k}[n]\,e^{\mathrm{i}\beta[n]} .
+\end{aligned}
+\label{eq:des_pvminterna}
+\end{equation}
+
+\subsubsection{Riesz. Acumulación de fase y síntesis de la banda real}
+\label{sec:des_interna_riesz}
+
+En el caso de Riesz, la función \texttt{rieszProcessFrame} estima el incremento vectorial de fase entre cuadros consecutivos a partir de $D_s$ y de $\mathbf{R}_s=(R_{1,s},R_{2,s})^{\mathrm T}$. Estos incrementos se acumulan conforme a la ecuación~\eqref{eq:piramides_incremento_acumulacion}. A continuación, se aplica a cada componente un filtro Butterworth causal y un suavizado ponderado~\cite{wadhwa2014riesz}. Si $\boldsymbol{\beta}$ representa el giro añadido y $r=\|\boldsymbol{\beta}\|$, la banda real empleada en la síntesis se obtiene mediante
+\begin{equation}
+ \boldsymbol{\beta}=\alpha\,\mathcal{S}_A\!\left(\mathcal{B}\{\boldsymbol{\Phi}_s\}\right),
+ \qquad
+ \widehat D_s=D_s\cos r-\frac{\sin r}{r}\,\boldsymbol{\beta}^{\mathrm T}\mathbf{R}_s ,
+ \label{eq:des_rieszinterna}
+\end{equation}
+donde $\boldsymbol{\Phi}_s$ es la fase acumulada y $\sin r/r$ toma el valor uno en el origen.
+
+En el producto escalar intervienen las dos componentes del giro. Finalmente, se expande el residuo y se combinan las bandas reales modificadas hasta recuperar la resolución de $400\times400$ píxeles.
+
+\subsection{Magnificación del color}
+\label{sec:des_internas_color}
+
+En las escenas O05 y O06 se mantuvo fija la posición del contorno y se modificó el color en el interior de la figura. Para amplificar esta variación se empleó la función \texttt{magnificarColorPiramide}, que transforma cada cuadro RGB al espacio YIQ, conserva la luminancia $Y$ y procesa por separado las componentes de crominancia $I$ y $Q$. En las expresiones comunes a ambos canales se utiliza la notación $C\in\{I,Q\}$ para distinguir la crominancia $I$ de la intensidad empleada en el modelo de movimiento.
+
+Inicialmente, se redujo cada canal a $100\times100$ muestras por cuadro. En EVM se efectuaron dos reducciones gaussianas, mientras que en PVM y Riesz se empleó una interpolación bilineal con filtrado previo a la reducción. En los tres métodos se seleccionó la banda de $0{,}9$ a $2{,}3$~Hz mediante una máscara simétrica en la transformada temporal de Fourier.
+
+En EVM se filtra directamente la señal cromática reducida. Por su parte, en PVM y Riesz se filtra el módulo $A_n$ de cada subbanda. Para evitar que la amplitud resultante tome valores negativos se impone la condición
+\begin{equation}
+ \Delta A_n=\max\{-A_n,\ \alpha\,\mathcal{B}\{A\}_n\},
+ \qquad \widehat A_n=A_n+\Delta A_n .
+ \label{eq:des_incremento_color}
+\end{equation}
+El residuo de baja frecuencia $C_{\mathrm{res}}$ conserva su signo y se le añade el incremento $\alpha\,\mathcal{B}\{C_{\mathrm{res}}\}$. La contribución de este residuo permite recuperar la modulación cromática en las regiones uniformes, en las que la respuesta de las bandas de detalle es pequeña.
+
+A continuación, se recuperan las dimensiones originales de los incrementos $\Delta I$ y $\Delta Q$ mediante la interpolación bilineal $\mathcal{U}$. Si $\mathbf{T}$ es la matriz que transforma los vectores columna RGB en YIQ y $\mathbf{J}_n=\mathbf{I}_n/255$ representa el cuadro normalizado de la ecuación~\eqref{eq:des_modelos_sinteticos}, la reconstrucción para los tres métodos se expresa mediante
+\begin{equation}
+ \widehat{\mathbf{J}}_n=\mathbf{J}_n+
+ \mathbf{T}^{-1}\!\left(0,\mathcal{U}\{\Delta I_n\},\mathcal{U}\{\Delta Q_n\}\right)^{\mathrm T}.
+ \label{eq:des_retorno_rgb}
+\end{equation}
+
+Para una ganancia uniforme de $1+\alpha=11$, las amplitudes esperadas en la escala de ocho bits serían de 44 niveles en el canal rojo del círculo y de 55 niveles en el canal azul del cuadrado.
+
+\subsubsection{EVM. Filtrado directo de la crominancia}
+\label{sec:des_interna_evm_color}
+
+Para obtener la aproximación gaussiana de cada canal $C$, la función \texttt{blurDnClr} suaviza la imagen con el núcleo binomial de la ecuación~\eqref{eq:piramides_nucleo_binomial} y conserva una de cada dos muestras por eje. Al repetir el procedimiento se obtiene el nivel $G_2^C$, sobre el cual se filtra y amplifica la variación temporal de la crominancia~\cite{wu2012eulerian}. El incremento se calcula mediante
+\begin{equation}
+ G_2^C=\operatorname{REDUCE}\{\operatorname{REDUCE}\{C\}\},
+ \qquad \Delta C=\alpha\,\mathcal{B}\{G_2^C\}.
+ \label{eq:des_color_evm}
+\end{equation}
+
+\subsubsection{PVM. Modulación de amplitud en bandas orientadas}
+\label{sec:des_interna_pvm_color}
+
+Para magnificar el color mediante la pirámide orientable compleja se conserva la fase de cada coeficiente $S_{s,k}$ de la ecuación~\eqref{eq:coeficiente_steerable_complejo}~\cite{wadhwa2013phase}. La función \texttt{pvmIncrementoColor} calcula el módulo de dicho coeficiente, filtra su variación temporal y obtiene el incremento de amplitud mediante la ecuación~\eqref{eq:des_incremento_color}. Para mantener la dirección del coeficiente original se emplea la expresión
+\begin{equation}
+ \Delta S_{s,k}=\Delta A_{s,k}\,
+ \frac{S_{s,k}}{\max(A_{s,k},\varepsilon)},\qquad A_{s,k}=|S_{s,k}|,
+ \label{eq:des_color_pvm}
+\end{equation}
+donde $\varepsilon$ limita el denominador cuando la amplitud se aproxima a cero.
+
+Durante la síntesis se combinan las orientaciones y se aplica un factor de dos para compensar la representación de un solo semiplano. A esta contribución se añade la corrección del residuo de baja frecuencia.
+
+\subsubsection{Riesz. Modulación de la amplitud monogénica}
+\label{sec:des_interna_riesz_color}
+
+La función \texttt{rieszIncrementoColor} obtiene la amplitud monogénica de la ecuación~\eqref{eq:amplitud_riesz} a partir de la terna de cada banda~\cite{wadhwa2014riesz}. Luego del filtrado y la amplificación, se proyecta el incremento de amplitud sobre la componente real. Para conservar la fase local se emplean las expresiones
+\begin{equation}
+ A_s=\sqrt{D_s^2+R_{1,s}^2+R_{2,s}^2},\qquad
+ \Delta D_s=\Delta A_s\,\frac{D_s}{\max(A_s,\varepsilon)} .
+ \label{eq:des_color_riesz}
+\end{equation}
+Para $A_s>\varepsilon$, el cociente equivale a $\cos\phi_s$. Así, al magnificar el color se modifica la amplitud y al magnificar el movimiento se modifica la fase.
+
+\subsection{Comprobación del procesamiento con dos ciclos}
+\label{sec:met_control_breve}
+
+% Data/resultados/EncuentaFinal/Sinteticos_AB/Etapas/PROTOCOLO.md e Internas/PROTOCOLO.md.
+Para examinar la señal antes y después de cada operación se efectuó una comprobación independiente en MATLAB R2024a. A partir del modelo de la sección~\ref{sec:des_entradas} se generaron archivos de entrada AVI sin compresión con dos ciclos de cada oscilación. Se mantuvieron la resolución, la frecuencia de captura y los parámetros de la Tabla~\ref{tab:met_matriz_variantes}. A 30 cuadros por segundo, los dos ciclos ocuparon 30 cuadros en las escenas de movimiento y 50 en las de color.
+
+Se filtró cada secuencia de prueba en su totalidad y se registraron las matrices internas de AlgorritmoVM. Para representar su distribución espacial se seleccionó un instante próximo al máximo positivo del segundo ciclo. Contando a partir de cero, este corresponde al cuadro $n=19$ para la vibración y al cuadro $n=31$ para el color. En los mapas de fase se representaron en blanco las posiciones cuyo peso era inferior al 5\,\% del máximo. Este criterio se aplicó únicamente a la visualización.
+
+Para el movimiento se seleccionó la tercera escala de la pirámide, de $100\times100$ muestras. En O01 se examinó la fila 51 y la columna 75, junto al borde derecho del círculo. En O02 se escogió la fila 75 y la columna 51, próxima al borde inferior del cuadrado. Se numeraron las posiciones desde uno y se mantuvieron las mismas coordenadas en los tres métodos. De acuerdo con la ecuación~\eqref{eq:piramides_fase_proyeccion}, en PVM se seleccionó el canal horizontal en O01 y el vertical en O02.
+
+En las escenas de color se siguió la evolución de la componente $I$ hasta la reconstrucción del cuadro RGB. Para EVM se tomó la fila 51 y la columna 51 de la imagen gaussiana de $100\times100$ muestras, en el interior de las figuras. En PVM y Riesz se seleccionó la fila 26 y la columna 38 de la segunda escala, de $50\times50$ muestras, junto al borde derecho. En el registro de 50 cuadros, la separación entre frecuencias es de $0{,}6$~Hz. Por lo tanto, la banda seleccionada contiene las componentes de $1{,}2$ y $1{,}8$~Hz y sus conjugadas.
+
+Por último, se comprobó en los videos de esta prueba si se incrementó la amplitud de la señal y se conservó su frecuencia dominante. Para caracterizar los estímulos de la encuesta se analizaron los MP4 completos, conforme al procedimiento que se describe a continuación.

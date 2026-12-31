@@ -1,0 +1,71 @@
+\section{Sistema de magnificación de video implementado en MATLAB}
+\label{sec:des_interfaz}
+
+A partir de la arquitectura descrita en la sección~\ref{sec:des_arquitectura}, se integraron en una misma \gls{GUI} el procesamiento, la evaluación y la comparación de los videos. La aplicación AlgorritmoVM se implementó en MATLAB R2024a y se inicia mediante la función \texttt{iniciar\_vm}.
+
+\subsection{Interfaz de procesamiento de video}
+\label{sec:des_gui_procesador}
+
+Como se observa en la \fig{fig:des_gui_procesador}, se destinó una pestaña a cada método para conservar su configuración al seleccionar otro algoritmo.
+
+% Capturas de las ventanas de AlgorritmoVM mediante exportapp. El recorte
+% se aplica al componer la página y conserva las imágenes originales.
+\begin{figure}[H]
+\centering
+\includegraphics[trim={0 113bp 0 0},clip,width=\linewidth]{figures/desarrollo/gui_procesador.png}
+\caption[Interfaz de procesamiento de video]{Configuración inicial de EVM para magnificar el movimiento. Captura propia.}
+\label{fig:des_gui_procesador}
+\end{figure}
+
+Al cargar un video, el campo de frecuencia de captura $f_s$ toma el valor de la frecuencia de reproducción. En grabaciones a cámara lenta, ambas pueden diferir, por lo que este campo se puede modificar antes de seleccionar la banda de paso.
+
+Una vez reconstruido el video, se puede comparar cada cuadro con el original. La opción \textit{Guardar resultado} conserva el video, sus parámetros y el registro de rendimiento descrito en la sección~\ref{sec:met_registro_csv}.
+
+\clearpage
+\subsection{Interfaz de evaluación objetiva}
+\label{sec:des_gui_evaluacion}
+
+Para determinar cuánto se amplificó la señal de interés, se incorporó un módulo que permite analizar el video original y las salidas una vez codificadas. En la \fig{fig:des_gui_evaluacion} se presenta la configuración empleada para medir el desplazamiento horizontal.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.41\linewidth}
+  \centering
+  \includegraphics[trim={4bp 42bp 348bp 40bp},clip,width=\linewidth]{figures/desarrollo/gui_evaluacion.png}
+\end{minipage}\hfill%
+\begin{minipage}[c]{0.54\linewidth}
+  \justifying\setlength{\parindent}{0pt}
+  La opción \textit{Evaluar videos y gráficas} permite seleccionar el original y los videos magnificados. En el primer cuadro de la secuencia original se delimita una \gls{ROI}, cuyas coordenadas se conservan en todas las versiones.
+
+  En el caso del movimiento, se estima el desplazamiento a lo largo del eje horizontal o vertical. Para los cambios de color, se analiza la variación temporal de la intensidad del canal seleccionado.
+
+  Si se dispone de una salida ideal, esta se incorpora como referencia para evaluar la fidelidad de la reconstrucción, conforme a lo descrito en la sección~\ref{sec:met_programa_evaluacion}.
+\end{minipage}
+\caption[Interfaz de evaluación objetiva]{Panel de selección de los videos, la región de interés y los parámetros de medición del desplazamiento horizontal. Captura propia de AlgorritmoVM.}
+\label{fig:des_gui_evaluacion}
+\end{figure}
+
+La selección de la región de interés se puede ilustrar a partir de las escenas O01 y O05. En O01, al desplazarse el círculo horizontalmente, la intensidad en el centro permanece prácticamente constante, mientras que en los bordes laterales se aprecia el movimiento. En O05, en cambio, el círculo permanece fijo y la región central permite medir la variación del canal rojo sin incluir el fondo.
+
+Para excluir de la medición la franja de parámetros del archivo AVI, la función \texttt{vmmAnalyzeVideos} recupera del archivo JSON las dimensiones de la imagen útil. Asimismo, se considera el intervalo de tiempo común a las secuencias. De esta manera, cuando la amplitud de entrada es medible, la ganancia se determina a partir de señales obtenidas en la misma región y durante el mismo intervalo.
+
+\clearpage
+\subsection{Interfaz de comparación y consulta del rendimiento}
+\label{sec:des_gui_comparacion}
+
+En la \fig{fig:des_gui_comparacion} se presenta la ventana obtenida mediante la opción \textit{Comparar tres métodos}. En la escena O01, la reproducción sincronizada permite observar, en un mismo instante, la posición del círculo en el video original y en las salidas de EVM, PVM y Riesz.
+
+% Data/Mediciones3/AlgorritmoVM/Comparacion_VM.csv, Escena=O01.
+% Tiempo_Procesamiento_s, Tiempo_Descomposicion_s y Tiempo_Reconstruccion_s.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/desarrollo/gui_comparacion.png}
+\caption[Comparación de EVM, PVM y Riesz en la interfaz]{Comparación de la secuencia original y los videos magnificados de O01. A la derecha se presenta la diferencia de tiempo entre PVM y Riesz por etapa. Captura propia a partir de los registros de \texttt{Mediciones3}.}
+\label{fig:des_gui_comparacion}
+\end{figure}
+
+En la parte inferior de la ventana se indican el tiempo de procesamiento, la velocidad y los recursos utilizados por cada método. Al seleccionar PVM y Riesz, el panel de la derecha muestra cuánto contribuye cada etapa a la diferencia de tiempo entre ambos. El cálculo se detalla en la sección~\ref{sec:met_tiempo_etapas} y los valores obtenidos en O01 se analizan en la sección~\ref{sec:res_rendimiento}.
+
+La comparación simultánea permite identificar dónde se modifica la imagen. Para establecer si la variación observada corresponde al movimiento o al cambio de color introducido en la entrada, se examinó la respuesta de los tres métodos ante señales de amplitud y frecuencia conocidas. Los resultados de esta comprobación se presentan a continuación.
+
+\clearpage

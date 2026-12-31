@@ -1,16 +1,53 @@
-﻿\chapter{Estado del arte}
+\chapter{Estado del arte}
 \label{cap:estado_arte}
 \glsresetall
 
-\section{Alcance y organización de la revisión}
+En este capítulo se revisan dieciséis trabajos relacionados con la magnificación de movimientos y cambios de color de pequeña amplitud. En la Tabla~\ref{tab:estado_arte} se presentan, en orden cronológico, los aportes de cada estudio, los aspectos evaluados y el alcance de los resultados obtenidos.
 
-En los primeros trabajos de magnificación de video, uno de los principales objetivos fue hacer perceptibles los movimientos y cambios de color de pequeña amplitud. Posteriormente, se estudiaron las condiciones en las que, al incrementar la magnificación, se amplifica también el ruido o se altera la apariencia de los objetos~\cite{ahmed2023overview,smieja2021motion}. Estas limitaciones motivaron el desarrollo de métodos orientados a mejorar la calidad del video y reducir el tiempo de procesamiento.
+\begingroup
+\small
+\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\linewidth}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.155\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.235\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+\caption[Comparación de los trabajos sobre magnificación de video]{Comparación de los trabajos sobre magnificación de video. Elaboración propia a partir de los artículos citados en cada fila.}
+\label{tab:estado_arte}\label{sec:tabla_estado_arte}\\
+\toprule
+\textbf{Trabajo} & \textbf{Aporte principal} & \textbf{Aspectos evaluados} & \textbf{Alcance y limitaciones} \\
+\midrule
+\endfirsthead
+\caption[]{Comparación de los trabajos sobre magnificación de video (continuación).}\\
+\toprule
+\textbf{Trabajo} & \textbf{Aporte principal} & \textbf{Aspectos evaluados} & \textbf{Alcance y limitaciones} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Wu \textit{et al.} (2012)~\cite{wu2012eulerian} & Establece una referencia para revelar movimientos y cambios de color sin seguimiento explícito. & Magnificación de color y movimiento, y calidad visual. & La aproximación lineal limita los desplazamientos y las amplificaciones elevadas pueden aumentar ruido y artefactos. \\[4pt]
+Wadhwa \textit{et al.} (2013)~\cite{wadhwa2013phase} & Reporta mejoras de calidad y capacidad de amplificación frente a la referencia lineal. & Calidad visual, amplificación admisible y respuesta al ruido. & Representación redundante y costo computacional elevado. Persisten límites ante movimientos grandes. \\[4pt]
+Wadhwa \textit{et al.} (2014)~\cite{wadhwa2014riesz} & Reduce el costo de procesamiento conservando calidad visual comparable en sus pruebas. & Calidad comparativa y tiempo de procesamiento. & La aproximación y la orientación dominante dependen de la estructura local y de los parámetros utilizados. \\[4pt]
+Elgharib \textit{et al.} (2015)~\cite{elgharib2015video} & Amplía la aplicación a escenas donde coexisten movimientos grandes y sutiles. & Calidad visual en presencia de movimientos grandes y sutiles. & Las capas y regiones introducen preparación y procesamiento adicionales. \\[4pt]
+Zhang \textit{et al.} (2017)~\cite{zhang2017acceleration} & Aborda movimientos sutiles superpuestos a desplazamientos dominantes. & Respuesta a movimientos grandes y pequeños, artefactos y magnificación. & Los movimientos dominantes rápidos o no lineales pueden incumplir la separación temporal supuesta. \\[4pt]
+Wu \textit{et al.} (2018)~\cite{wu2018pca} & Mejora la selección de señales débiles y la respuesta ante ruido. & Ruido, capacidad de amplificación y comparación con EVM. & La selección depende de los datos y del criterio que relaciona componentes con la señal de interés. \\[4pt]
+Takeda \textit{et al.} (2018)~\cite{takeda2018jerk} & Reduce artefactos ante movimientos rápidos respecto de la referencia de aceleración. & Comportamiento cualitativo y cuantitativo ante movimientos rápidos. & Requiere diferencias temporales distinguibles entre movimientos sutiles e interferentes. \\[4pt]
+Takeda \textit{et al.} (2019)~\cite{takeda2019wild} & Mejora la selección de variaciones significativas frente a cambios atribuibles al ruido. & Selección de variaciones significativas frente al ruido. & La selección por anisotropía depende de la distribución y de la configuración analizadas. Difiere de una derivada temporal convencional. \\[4pt]
+Yadav \textit{et al.} (2020)~\cite{yadav2020performance} & Aporta una comparación experimental de enfoques lineales y de fase. & PSNR, tiempo de ejecución y observaciones de color y movimiento al variar los parámetros. & El conjunto de videos y configuraciones limita la generalización. Las métricas requieren una referencia apropiada. \\[4pt]
+Śmieja \textit{et al.} (2021)~\cite{smieja2021motion} & Reúne aplicaciones de observación de vibraciones y diagnóstico de objetos técnicos. & Aplicaciones, observación de vibraciones y posibilidades de diagnóstico. & Las condiciones de evaluación de los tres métodos varían entre los estudios revisados. \\[4pt]
+Takeda \textit{et al.} (2022)~\cite{takeda2022bilateral} & Mejora la selección del movimiento objetivo frente a interferencias de distintas dinámicas. & Selectividad frecuencial, rechazo de interferencias y calidad visual. & El comportamiento depende de los parámetros y de las características del movimiento. \\[4pt]
+Yang \textit{et al.} (2023)~\cite{yang2023adaptive} & Reporta mejoras de nitidez y reducción de artefactos dentro del enfoque euleriano. & PSNR, \glsdisp{SSIM}{SSIM}, \glsdisp{RMSE}{RMSE}, tiempo y calidad visual según las pruebas reportadas. & La propuesta conserva el enfoque euleriano. Los resultados dependen de las secuencias, las escalas y los parámetros. \\[4pt]
+Ahmed \textit{et al.} (2023)~\cite{ahmed2023overview} & Organiza la literatura y aporta comparaciones de implementaciones seleccionadas. & Comparación conceptual y experimental de técnicas, aplicaciones y limitaciones. & Las pruebas seleccionadas no sustituyen la comparación controlada específica de esta tesis. \\[4pt]
+Mattioli \textit{et al.} (2023)~\cite{mattioli2023breathing} & Valida alternativas de magnificación mediante estimación respiratoria con referencia. & Error de estimación y comparación con referencia fisiológica. & Aplicación específica a respiración. Sus resultados no se generalizan directamente a vibraciones mecánicas. \\[4pt]
+Yang y Jiang (2024)~\cite{yang2024phase} & Vincula la magnificación de microvibraciones con mediciones dinámicas estructurales. & Calidad visual, desplazamientos, frecuencias dominantes y formas modales según las pruebas. & La precisión depende del muestreo, de la adquisición y de la configuración del procesamiento. \\[4pt]
+Zang \textit{et al.} (2026)~\cite{zang2026phase} & Amplía la evaluación a secuencias registradas con cámaras sostenidas a mano. & Comparación visual y espacio-temporal del movimiento objetivo. & La compensación del movimiento de la cámara requiere etapas adicionales a las de los tres métodos de esta tesis. \\[4pt]
+\end{longtable}
+\endgroup
 
-En este capítulo se analizan dieciséis trabajos relacionados con los fundamentos descritos en el capítulo~\ref{cap:MarcoTeorico}. Inicialmente, se revisan los aportes de la \gls{EVM}, la magnificación basada en fase y la magnificación mediante pirámides de Riesz~\cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz,ahmed2023overview}. A continuación, se examinan las alternativas propuestas para atenuar el ruido y separar el movimiento de interés de otros desplazamientos presentes en la escena.
+\section{Comparación de los métodos de magnificación de video}
 
-Finalmente, se presentan las aplicaciones en el análisis de vibraciones estructurales y de señales fisiológicas. A partir de las condiciones de adquisición y de los criterios de evaluación empleados en estos estudios, se identifican los aspectos que se deben considerar al comparar los tres métodos en el presente trabajo.
+Como se observa en la Tabla~\ref{tab:estado_arte}, en los tres primeros trabajos se distinguen dos formas de representar el movimiento. En la \gls{EVM} se amplifican las variaciones de intensidad, mientras que en la \gls{PVM} y en el método de Riesz se modifican las variaciones de fase local~\cite{wu2012eulerian,wadhwa2013phase,wadhwa2014riesz,ahmed2023overview}.
 
-\section{Métodos de magnificación de video y sus principales mejoras}
+A partir de los fundamentos expuestos en el capítulo~\ref{cap:MarcoTeorico}, se analiza cómo influye esta diferencia en la amplitud del movimiento que se puede magnificar, en la aparición de artefactos y en el tiempo de procesamiento. Al incrementar la amplificación de una vibración pueden acentuarse también las fluctuaciones del fondo~\cite{ahmed2023overview,smieja2021motion}.
 
 \subsection{Magnificación de las variaciones de intensidad}
 
@@ -158,76 +195,3 @@ En las aplicaciones de medición se añade la necesidad de comprobar si la frecu
 Las comparaciones de Yadav \textit{et al.} y Ahmed \textit{et al.}~\cite{yadav2020performance,ahmed2023overview} constituyen antecedentes directos del presente trabajo. Sin embargo, para las condiciones de adquisición consideradas en esta tesis queda por determinar cómo varían la amplificación efectiva, la fidelidad temporal y el costo computacional cuando se aplican EVM, PVM y Riesz a una misma secuencia.
 
 Con este propósito, se planteó evaluar inicialmente señales sintéticas de amplitud y frecuencia conocidas y, posteriormente, analizar los métodos en grabaciones reales. En el capítulo siguiente se describen los escenarios, los parámetros de procesamiento y los procedimientos de medición seleccionados para esta comparación.
-
-\section{Síntesis de los trabajos revisados}
-\label{sec:tabla_estado_arte}
-
-La Tabla~\ref{tab:estado_arte} reúne los dieciséis trabajos analizados. Para cada uno se indica el problema abordado, la contribución de los autores y las condiciones en las que se evaluó la propuesta. Se distinguen los parámetros empleados para configurar cada método de las magnitudes utilizadas para valorar sus resultados.
-
-\clearpage
-\begin{table}[p]
-\centering
-\small
-\setstretch{1.0}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\caption{Comparación de trabajos relacionados sobre magnificación de video. Elaboración propia a partir de los artículos citados en cada fila.}
-\label{tab:estado_arte}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
-\toprule
-Trabajo & Aporte del trabajo & Aspectos evaluados & Limitaciones y alcance \\
-\midrule
-Wu et al. (2012) \cite{wu2012eulerian}. & Establece una referencia para revelar movimientos y cambios de color sin seguimiento explícito. & Magnificación de color y movimiento; calidad visual. & La aproximación lineal limita los desplazamientos y las amplificaciones elevadas pueden aumentar ruido y artefactos. \\
-Wadhwa et al. (2013) \cite{wadhwa2013phase}. & Reporta mejoras de calidad y capacidad de amplificación frente a la referencia lineal. & Calidad visual, amplificación admisible y respuesta al ruido. & Representación redundante y costo computacional elevado; persisten límites ante movimientos grandes. \\
-Wadhwa et al. (2014) \cite{wadhwa2014riesz}. & Reduce el costo de procesamiento conservando calidad visual comparable en sus pruebas. & Calidad comparativa y tiempo de procesamiento. & La aproximación y la orientación dominante dependen de la estructura local y de los parámetros utilizados. \\
-Elgharib et al. (2015) \cite{elgharib2015video}. & Amplía la aplicación a escenas donde coexisten movimientos grandes y sutiles. & Calidad visual en presencia de movimientos grandes y sutiles. & Las capas y regiones introducen preparación y procesamiento adicionales. \\
-Zhang et al. (2017) \cite{zhang2017acceleration}. & Aborda movimientos sutiles superpuestos a desplazamientos dominantes. & Respuesta a movimientos grandes y pequeños; artefactos y magnificación. & Los movimientos dominantes rápidos o no lineales pueden incumplir la separación temporal supuesta. \\
-Wu et al. (2018) \cite{wu2018pca}. & Mejora la selección de señales débiles y la respuesta ante ruido. & Ruido, capacidad de amplificación y comparación con EVM. & La selección depende de los datos y del criterio que relaciona componentes con la señal de interés. \\
-\bottomrule
-\end{tabular}
-\end{table}
-\clearpage
-
-\begin{table}[p]
-\centering
-\small
-\setstretch{1.0}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\ContinuedFloat
-\caption[]{Comparación de trabajos relacionados sobre magnificación de video (continuación).}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
-\toprule
-Trabajo & Aporte del trabajo & Aspectos evaluados & Limitaciones y alcance \\
-\midrule
-Takeda et al. (2018) \cite{takeda2018jerk}. & Reduce artefactos ante movimientos rápidos respecto de la referencia de aceleración. & Comportamiento cualitativo y cuantitativo ante movimientos rápidos. & Requiere diferencias temporales distinguibles entre movimientos sutiles e interferentes. \\
-Takeda et al. (2019) \cite{takeda2019wild}. & Mejora la selección de variaciones significativas frente a cambios atribuibles al ruido. & Selección de variaciones significativas frente al ruido. & No equivale a una derivada temporal convencional; depende de la distribución y configuración analizadas. \\
-Yadav et al. (2020) \cite{yadav2020performance}. & Aporta una comparación experimental de enfoques lineales y de fase. & PSNR, tiempo de ejecución y observaciones de color y movimiento; variación de parámetros. & El conjunto de videos y configuraciones limita la generalización; las métricas requieren una referencia apropiada. \\
-Śmieja et al. (2021) \cite{smieja2021motion}. & Reúne aplicaciones de observación de vibraciones y diagnóstico de objetos técnicos. & Aplicaciones, observación de vibraciones y posibilidades de diagnóstico. & La revisión no constituye una evaluación uniforme de los tres algoritmos del proyecto. \\
-Takeda et al. (2022) \cite{takeda2022bilateral}. & Mejora la selección del movimiento objetivo frente a interferencias de distintas dinámicas. & Selectividad frecuencial, rechazo de interferencias y calidad visual. & El comportamiento depende de los parámetros y de las características del movimiento. \\
-\bottomrule
-\end{tabular}
-\end{table}
-\clearpage
-
-\begin{table}[p]
-\centering
-\small
-\setstretch{1.0}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\ContinuedFloat
-\caption[]{Comparación de trabajos relacionados sobre magnificación de video (continuación).}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
-\toprule
-Trabajo & Aporte del trabajo & Aspectos evaluados & Limitaciones y alcance \\
-\midrule
-Yang et al. (2023) \cite{yang2023adaptive}. & Reporta mejoras de nitidez y reducción de artefactos dentro del enfoque euleriano. & PSNR, \glsdisp{SSIM}{SSIM}, \glsdisp{RMSE}{RMSE}, tiempo y calidad visual según las pruebas reportadas. & Los resultados dependen de secuencias, escalas y parámetros; conserva la perspectiva euleriana. \\
-Ahmed et al. (2023) \cite{ahmed2023overview}. & Organiza la literatura y aporta comparaciones de implementaciones seleccionadas. & Comparación conceptual y experimental de técnicas, aplicaciones y limitaciones. & Las pruebas seleccionadas no sustituyen la comparación controlada específica de esta tesis. \\
-Mattioli et al. (2023) \cite{mattioli2023breathing}. & Valida alternativas de magnificación mediante estimación respiratoria con referencia. & Error de estimación y comparación con referencia fisiológica. & Aplicación específica a respiración; sus resultados no se generalizan directamente a vibraciones mecánicas. \\
-Yang y Jiang (2024) \cite{yang2024phase}. & Vincula la magnificación de microvibraciones con mediciones dinámicas estructurales. & Calidad visual, desplazamientos, frecuencias dominantes y formas modales según las pruebas. & La precisión depende del muestreo, de la adquisición y de la configuración del procesamiento. \\
-Zang et al. (2026) \cite{zang2026phase}. & Amplía la evaluación a secuencias registradas con cámaras sostenidas a mano. & Comparación visual y espacio-temporal del movimiento objetivo. & Incluye etapas adicionales para cámaras portátiles, fuera de la implementación principal prevista. \\
-\bottomrule
-\end{tabular}
-\end{table}
-\clearpage

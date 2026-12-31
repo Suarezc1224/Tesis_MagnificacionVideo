@@ -228,16 +228,6 @@ H.~Farid y E.~P. Simoncelli, ``Differentiation of discrete multidimensional
   \url{https://www.cns.nyu.edu/pub/lcv/farid03-reprint.pdf}
 \BIBentrySTDinterwordspacing
 
-\bibitem{wu2018pca}
-X.~Wu, X.~Yang, J.~Jin, y Z.~Yang, ``Pca-based magnification method for
-  revealing small signals in video,'' \emph{Signal, Image and Video
-  Processing}, vol.~12, num.~7, pp. 1293--1299, 2018.
-
-\bibitem{yang2023adaptive}
-Y.~Yang, Q.~Jiang, y M.~Danish, ``A novel video magnification method for
-  revealing subtle signals based on adaptive {Laplacian} pyramid,''
-  \emph{Measurement}, vol. 219, p. 113277, 2023.
-
 \bibitem{zhang2017acceleration}
 \BIBentryALTinterwordspacing
 Y.~Zhang, S.~L. Pintea, y J.~C. van Gemert, ``Video acceleration
@@ -245,6 +235,11 @@ Y.~Zhang, S.~L. Pintea, y J.~C. van Gemert, ``Video acceleration
   Vision and Pattern Recognition}, 2017. [En l\'inea]. Disponible:
   \url{https://openaccess.thecvf.com/content_cvpr_2017/papers/Zhang_Video_Acceleration_Magnification_CVPR_2017_paper.pdf}
 \BIBentrySTDinterwordspacing
+
+\bibitem{wu2018pca}
+X.~Wu, X.~Yang, J.~Jin, y Z.~Yang, ``Pca-based magnification method for
+  revealing small signals in video,'' \emph{Signal, Image and Video
+  Processing}, vol.~12, num.~7, pp. 1293--1299, 2018.
 
 \bibitem{takeda2019wild}
 \BIBentryALTinterwordspacing
@@ -255,6 +250,11 @@ S.~Takeda, Y.~Akagi, K.~Okami, M.~Isogai, y H.~Kimata, ``Video magnification in
   \url{https://openaccess.thecvf.com/content_CVPR_2019/html/Takeda_Video_Magnification_in_the_Wild_Using_Fractional_Anisotropy_in_Temporal_CVPR_2019_paper.html}
 \BIBentrySTDinterwordspacing
 
+\bibitem{yang2023adaptive}
+Y.~Yang, Q.~Jiang, y M.~Danish, ``A novel video magnification method for
+  revealing subtle signals based on adaptive {Laplacian} pyramid,''
+  \emph{Measurement}, vol. 219, p. 113277, 2023.
+
 \bibitem{yang2024phase}
 Y.~Yang y Q.~Jiang, ``A novel phase-based video motion magnification method for
   non-contact measurement of micro-amplitude vibration,'' \emph{Mechanical
@@ -264,6 +264,27 @@ Y.~Yang y Q.~Jiang, ``A novel phase-based video motion magnification method for
 Z.~Zang, X.~Yang, G.~Zhang, y Q.~Xu, ``Phase-based video motion magnification
   with handheld cameras,'' \emph{Computer Vision and Image Understanding}, vol.
   269, p. 104806, 2026.
+
+\bibitem{WolbachDatos}
+\BIBentryALTinterwordspacing
+{Wolbach Library}, ``Data archiving,'' consultado el 31 de diciembre de 2026.
+  [En l\'inea]. Disponible:
+  \url{https://library.cfa.harvard.edu/data-archiving}
+\BIBentrySTDinterwordspacing
+
+\bibitem{CCBY40}
+\BIBentryALTinterwordspacing
+{Creative Commons}, ``Atribuci{\'o}n/reconocimiento 4.0 internacional ({CC BY}
+  4.0),'' consultado el 31 de diciembre de 2026. [En l\'inea]. Disponible:
+  \url{https://creativecommons.org/licenses/by/4.0/deed.es}
+\BIBentrySTDinterwordspacing
+
+\bibitem{ZenodoDeposito}
+\BIBentryALTinterwordspacing
+{Zenodo}, ``Create new upload,'' consultado el 31 de diciembre de 2026. [En
+  l\'inea]. Disponible:
+  \url{https://help.zenodo.org/docs/deposit/create-new-upload/}
+\BIBentrySTDinterwordspacing
 
 \bibitem{mathworksButter}
 \BIBentryALTinterwordspacing
@@ -299,29 +320,12 @@ K.~He, J.~Sun, y X.~Tang, ``Guided image filtering,'' \emph{IEEE Transactions
   \url{https://www.mathworks.com/help/images/ref/ssim.html}
 \BIBentrySTDinterwordspacing
 
-\bibitem{BT50013}
+\bibitem{ITU_P910_2023}
 \BIBentryALTinterwordspacing
-{UIT-R}, ``Metodología para la evaluación subjetiva de la calidad de las
-  imágenes de televisión,'' {Unión Internacional de Telecomunicaciones},
-  Recomendación UIT-R BT.500-13, Ene. 2012. [En l\'inea]. Disponible:
-  \url{https://www.itu.int/rec/R-REC-BT.500-13-201201-S/es}
-\BIBentrySTDinterwordspacing
-
-\bibitem{P9132021}
-\BIBentryALTinterwordspacing
-{UIT-T}, ``Methods for the subjective assessment of video quality, audio
-  quality and audiovisual quality of internet video and distribution quality
-  television in any environment,'' {Unión Internacional de
-  Telecomunicaciones}, Recomendación UIT-T P.913, Jun. 2021. [En l\'inea].
-  Disponible: \url{https://handle.itu.int/11.1002/1000/14704}
-\BIBentrySTDinterwordspacing
-
-\bibitem{P9102026}
-\BIBentryALTinterwordspacing
-{UIT-T}, ``Subjective video quality assessment methods for multimedia
-  applications,'' {Unión Internacional de Telecomunicaciones}, Recomendación
-  UIT-T P.910, Jul. 2026. [En l\'inea]. Disponible:
-  \url{https://www.itu.int/rec/T-REC-P.910-202607-I/en}
+{International Telecommunication Union}, ``Subjective video quality assessment
+  methods for multimedia applications,'' {ITU-T}, Recommendation P.910, Oct.
+  2023. [En l\'inea]. Disponible:
+  \url{https://handle.itu.int/11.1002/1000/15697}
 \BIBentrySTDinterwordspacing
 
 \bibitem{miraglia2025camelot}
@@ -337,6 +341,63 @@ S.~Bobbia, R.~Macwan, Y.~Benezeth, A.~Mansouri, y J.~Dubois, ``Unsupervised
   skin tissue segmentation for remote photoplethysmography,'' \emph{Pattern
   Recognition Letters}, vol. 124, pp. 82--90, 2019. [En l\'inea]. Disponible:
   \url{https://doi.org/10.1016/j.patrec.2017.10.017}
+\BIBentrySTDinterwordspacing
+
+\bibitem{ITU_BT500_15}
+\BIBentryALTinterwordspacing
+{International Telecommunication Union}, ``Methodologies for the subjective
+  assessment of the quality of television images,'' {ITU-R}, Recommendation
+  BT.500-15, May 2023. [En l\'inea]. Disponible:
+  \url{https://www.itu.int/rec/R-REC-BT.500-15-202305-I/en}
+\BIBentrySTDinterwordspacing
+
+\bibitem{NISTSignTest}
+\BIBentryALTinterwordspacing
+{National Institute of Standards and Technology}, ``Sign test,'' Dataplot
+  Reference Manual. [En l\'inea]. Disponible:
+  \url{https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/signtest.htm}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Holm1979}
+\BIBentryALTinterwordspacing
+S.~Holm, ``A simple sequentially rejective multiple test procedure,''
+  \emph{Scandinavian Journal of Statistics}, vol.~6, num.~2, pp. 65--70, 1979.
+  [En l\'inea]. Disponible: \url{https://www.jstor.org/stable/4615733}
+\BIBentrySTDinterwordspacing
+
+\bibitem{MathWorksPerformance}
+\BIBentryALTinterwordspacing
+{The MathWorks, Inc.}, ``Measure the performance of your code,''
+  Documentaci{\'o}n de {MATLAB}. [En l\'inea]. Disponible:
+  \url{https://www.mathworks.com/help/matlab/matlab_prog/measure-performance-of-your-program.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{OracleProcessCpuTime}
+\BIBentryALTinterwordspacing
+{Oracle}, ``{OperatingSystemMXBean}: {getProcessCpuTime},'' {Java} Platform,
+  Standard Edition, {API} Specification. [En l\'inea]. Disponible:
+  \url{https://docs.oracle.com/en/java/javase/17/docs/api/jdk.management/com/sun/management/OperatingSystemMXBean.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{MicrosoftEnvironmentWorkingSet}
+\BIBentryALTinterwordspacing
+{Microsoft}, ``{Environment.WorkingSet} property,'' Microsoft Learn, {API} de
+  {.NET}. [En l\'inea]. Disponible:
+  \url{https://learn.microsoft.com/en-us/dotnet/api/system.environment.workingset}
+\BIBentrySTDinterwordspacing
+
+\bibitem{NISTBinaryPrefixes}
+\BIBentryALTinterwordspacing
+{National Institute of Standards and Technology}, ``Prefixes for binary
+  multiples.'' [En l\'inea]. Disponible:
+  \url{https://physics.nist.gov/cuu/Units/binary.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{MathWorksWriteTable}
+\BIBentryALTinterwordspacing
+{The MathWorks, Inc.}, ``{writetable}: Write table to file,'' Documentaci{\'o}n
+  de {MATLAB}. [En l\'inea]. Disponible:
+  \url{https://www.mathworks.com/help/matlab/ref/writetable.html}
 \BIBentrySTDinterwordspacing
 
 \end{thebibliography}

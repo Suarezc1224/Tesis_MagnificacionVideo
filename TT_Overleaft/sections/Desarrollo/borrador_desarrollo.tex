@@ -1,97 +1,39 @@
-\section{Entradas sintéticas y variables de verificación}
-\label{sec:des_entradas}
+% Data/resultados/EncuentaFinal/Sinteticos_AB/Etapas y sus registros de señales internas.
+\section{Comprobación de los métodos con dos ciclos de la señal}
+\label{sec:des_verificacion_breve}
 
-La comprobación del sistema se realizó con las cuatro secuencias sintéticas preparadas para la comparación por pares. Al conocer la amplitud y la frecuencia de la señal de entrada, se pudo contrastar la variación prevista en cada región de la imagen con la medida en los videos decodificados.
+En la Tabla~\ref{tab:des_ensayo_breve} se presentan las amplitudes medidas en las entradas y salidas de la prueba descrita en la sección~\ref{sec:met_control_breve}. En las doce salidas aumentó la amplitud de la componente programada y se conservó el máximo espectral a 2~Hz en movimiento y a $1{,}2$~Hz en color.
 
-Sobre un fondo gris se generaron un círculo de 192 píxeles de diámetro y un cuadrado de 192 píxeles de lado. En O01 y O02 se desplazaron las figuras con una amplitud inferior a un píxel. En O05 y O06 se mantuvo fija su posición y se modificó el color de su interior.
+\begin{table}[htbp]
+\centering
+\small
+\caption[Comprobación de dos ciclos en MATLAB]{Amplitudes medidas en los videos de dos ciclos. El desplazamiento se expresa en píxeles y la variación de color en niveles de ocho bits. Elaboración propia a partir de \texttt{control\_breve.csv}.}
+\label{tab:des_ensayo_breve}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Señal & Original & EVM & PVM & Riesz \\
+\midrule
+Círculo, $x$ (px) & 0,195 & 1,069 & 1,876 & 1,285 \\
+Cuadrado, $y$ (px) & 0,197 & 1,080 & 1,936 & 1,323 \\
+Círculo, rojo (RGB8) & 4,020 & 44,805 & 43,987 & 43,676 \\
+Cuadrado, azul (RGB8) & 5,045 & 56,526 & 54,333 & 56,274 \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\subsection{Construcción del contorno y del fondo}
+En el círculo, la amplitud del desplazamiento horizontal pasó de $0{,}195$ píxeles en la entrada a $1{,}069$ en EVM, $1{,}876$ en PVM y $1{,}285$ en Riesz. Al mantener fijo el círculo y variar su color, los tres métodos produjeron amplitudes próximas a los 44 niveles de rojo previstos por el modelo.
 
-Sea $\mathbf{x}=(x,y)^{\mathrm T}$ la posición de un píxel, con $x,y\in\{1,\ldots,400\}$ y el eje vertical positivo hacia abajo. Al tomar como origen el centro de la imagen se tiene $u=x-200{,}5$ y $v=y-200{,}5$. Si en el instante $t_n=n/30$ la figura experimenta una traslación $\boldsymbol{\delta}_n=(\delta_{x,n},\delta_{y,n})^{\mathrm T}$, sus coordenadas relativas son $u_n=u-\delta_{x,n}$ y $v_n=v-\delta_{y,n}$. Así, el círculo y el cuadrado se delimitan mediante las funciones de nivel
-\begin{equation}
- z_{\mathrm{circ}}=\sqrt{u_n^2+v_n^2}-96,
- \qquad
- z_{\mathrm{cuad}}=\max\{|u_n|,|v_n|\}-96 .
- \label{eq:des_geometrias}
-\end{equation}
-En ambas figuras, $z=0$ identifica el contorno y los valores negativos corresponden al interior. Para que un desplazamiento inferior a un píxel produzca una variación gradual de intensidad en el borde se empleó la máscara
-\begin{equation}
- M_n(x,y)=\frac{1}{2}\operatorname{erfc}
- \left(\frac{z}{\sqrt{2}\,\sigma_b}\right),
- \qquad \sigma_b=1{,}6\ \text{píxeles},
- \label{eq:des_transicion_entrada}
-\end{equation}
-donde $\operatorname{erfc}$ es la función de error complementaria. En el contorno se obtiene $M_n=1/2$, de ahí que se localizaran los bordes a la mitad del contraste, como se indica en la sección~\ref{sec:met_medicion}.
-
-Si $\mathbf{B}=(92,92,92)^{\mathrm T}$ es el fondo y $\mathbf{C}_n$ el color interior, en orden rojo, verde y azul, cada cuadro se obtiene mediante
-\begin{equation}
- \mathbf{I}_n(x,y)=Q_8\!\left[\mathbf{B}
- +M_n(x,y)(\mathbf{C}_n-\mathbf{B})\right],
- \label{eq:des_modelos_sinteticos}
-\end{equation}
-donde $Q_8$ redondea cada canal a un entero entre 0 y 255. Esta expresión describe el cuadro previo a la codificación, por lo que se midió la amplitud de la señal en el video decodificado.
-
-\subsection{Vibración del círculo y del cuadrado}
-
-En O01 y O02 se fijó $\mathbf{C}_n=(181,181,181)^{\mathrm T}$, con lo cual se obtuvo un contraste de 89 niveles por canal respecto del fondo. La posición de la figura fue la única variable temporal y se definió mediante
-\begin{equation}
- d_n=0{,}20\sin(2\pi\cdot 2\,t_n),\qquad
- \boldsymbol{\delta}_n=
- \begin{cases}
-  (d_n,0)^{\mathrm T} & \text{en O01},\\
-  (0,d_n)^{\mathrm T} & \text{en O02}.
- \end{cases}
- \label{eq:des_vibracion}
-\end{equation}
-Cada ciclo comprende 15 cuadros y el recorrido teórico entre extremos es de $0{,}40$ píxeles. Al sustituir las traslaciones en la ecuación~\eqref{eq:modelo_euleriano_bidimensional}, la variación de intensidad de primer orden antes del redondeo es proporcional a $-89d_n\,\partial M_0/\partial x$ para el círculo y a $-89d_n\,\partial M_0/\partial y$ para el cuadrado. Por el cambio de signo de estas derivadas se esperan variaciones opuestas en los bordes laterales del círculo y en los bordes superior e inferior del cuadrado. En el interior uniforme la respuesta es pequeña.
-
-\subsection{Modulación cromática con posición fija}
-
-Para mantener fijo el contorno en O05 y O06 se estableció $\boldsymbol{\delta}_n=\mathbf{0}$. A fin de conservar la luminancia se compensó la variación del canal rojo o azul con la del verde. Si $s_n=\sin(2\pi\cdot1{,}2\,t_n)$, las componentes de color de cada figura se expresan como
-\begin{equation}
-\begin{aligned}
- \mathbf{C}_{n,\mathrm{O05}}^{\mathrm T}
- &=\left(171+4s_n,\ 131-4\frac{0{,}299}{0{,}587}s_n,\ 111\right),\\
- \mathbf{C}_{n,\mathrm{O06}}^{\mathrm T}
- &=\left(117,\ 152-5\frac{0{,}114}{0{,}587}s_n,\ 170+5s_n\right).
-\end{aligned}
-\label{eq:des_color_programado}
-\end{equation}
-
-En el círculo, el canal rojo varía entre 167 y 175 niveles y en el cuadrado, el azul entre 165 y 175. En cada ciclo de 25 cuadros, el verde varía en sentido contrario con amplitudes aproximadas de $2{,}04$ y $0{,}97$ niveles, respectivamente. De esta manera se obtiene
-\begin{equation}
- \Delta Y=0{,}299\,\Delta R+0{,}587\,\Delta G+0{,}114\,\Delta B=0 .
- \label{eq:des_luminancia_constante}
-\end{equation}
-La compensación es exacta antes del redondeo. Al mantenerse fija la máscara $M_n$, la modulación cromática se distribuye en el interior de la figura y disminuye gradualmente hacia el fondo, mientras que el efecto de la vibración se concentra en los bordes.
-
-\section{Etapas internas de la magnificación de movimiento}
-\label{sec:des_correspondencia}
-
-Para examinar las etapas de procesamiento se registraron en MATLAB R2024a las matrices internas de AlgorritmoVM durante los dos ciclos de la prueba descrita en la sección~\ref{sec:des_verificacion_breve}. Se filtró cada secuencia completa y se seleccionó un instante próximo al máximo positivo del segundo ciclo. Contando desde cero, este corresponde al cuadro $n=19$ de los 30 de vibración y al cuadro $n=31$ de los 50 de color.
-
-Las figuras se leen de izquierda a derecha en dos filas por escena. El azul indica valores negativos, el naranja positivos y el verde representa los módulos. Cada mapa tiene su propia escala, simétrica cuando se indica $\pm$. Las entradas y salidas se expresan en el intervalo $[0,1]$ y los ángulos en radianes. La magnitud de los coeficientes depende de la normalización de cada pirámide.
-
-Para estudiar el movimiento se seleccionó la tercera escala, $s=2$, de $100\times100$ muestras. En PVM y Riesz se suaviza la fase filtrada $q$ mediante un núcleo gaussiano $g_\sigma$. El peso $w$ reduce la influencia de las regiones de baja respuesta de acuerdo con la expresión
-\begin{equation}
- \mathcal{S}_A(q)=\frac{g_\sigma*(wq)}{g_\sigma*w}.
- \label{eq:des_suavizado_ponderado}
-\end{equation}
-En PVM se utiliza como peso el módulo de la banda y en Riesz, la amplitud estimada entre cuadros. Para evitar la división por cero, PVM añade una pequeña constante positiva al peso y Riesz asigna cero si se anula el denominador. Únicamente al graficar la fase se muestran en blanco las posiciones con un peso inferior al 5\,\% del máximo.
-
-Al combinar las escalas se obtiene el incremento $\Delta Y_n=\widehat{Y}_n-Y_n$ entre la salida y la entrada de un mismo cuadro antes de codificarlo. En la sección~\ref{sec:des_mediciones} se comparan dos instantes de cada MP4. Con una ganancia uniforme, la amplitud del desplazamiento sería de $(1+\alpha)\,0{,}20=2{,}20$ píxeles.
+Estos valores permiten comprobar el funcionamiento de los algoritmos durante dos ciclos. Al prolongar el registro cambia la longitud del filtro de \gls{FIR} de PVM y disminuye la fracción de la secuencia afectada por el transitorio inicial de Riesz. Además, la prueba empleó entradas AVI sin compresión. Por ello, la caracterización de los estímulos de la encuesta se presenta por separado en la sección~\ref{sec:des_mediciones}.
 
 \clearpage
-\subsection{EVM. Filtrado de las bandas laplacianas}
-\label{sec:des_interna_evm}
+\section{Respuesta de los métodos al movimiento de las figuras}
+\label{sec:res_movimiento}
 
-La función \texttt{amplify\_spatial\_lpyr\_temporal\_ideal} obtiene el detalle $L_s$ al restar de cada nivel gaussiano la expansión del siguiente, según la ecuación~\eqref{eq:banda_laplaciana}. En cada posición, el filtro ideal conserva las componentes de 1 a 3~Hz y sus conjugadas~\cite{wu2012eulerian}. A partir de la banda filtrada $B_s$ se reconstruye la luminancia mediante
-\begin{equation}
- B_s=\mathcal{B}\{L_s\},\qquad
- \Delta L_s=\alpha_s B_s,\qquad
- \widehat Y=Y+\mathcal{P}_L^{-1}\!\left(\{\Delta L_s\}_{s=0}^{S}\right).
- \label{eq:des_evminterna}
-\end{equation}
+En los mapas del cuadro $n=19$ se observa cómo se modifica la señal de los bordes durante la magnificación. Cada escena ocupa dos filas que se leen de izquierda a derecha. El azul y el naranja indican valores negativos y positivos, respectivamente, y el verde representa los módulos. Cada mapa tiene su propia escala. Los ángulos se expresan en radianes y la entrada y la salida, en el intervalo $[0,1]$.
+
+\subsection{Variación de la intensidad en las bandas de EVM}
+
+En la Figura~\ref{fig:des_int_evm} se aprecia la contribución de la banda $L_2$ a la reconstrucción de las dos figuras.
 
 \begin{figure}[htbp]
 \centering
@@ -100,12 +42,12 @@ La función \texttt{amplify\_spatial\_lpyr\_temporal\_ideal} obtiene el detalle 
 \label{fig:des_int_evm}
 \end{figure}
 
-En la Figura~\ref{fig:des_int_evm}, el máximo absoluto de $B_2$ en el círculo pasa de $0{,}0219$ a $0{,}134$ al amplificarlo. Para esta escala, $\lambda_2=\sqrt{400^2+400^2}/(3\cdot2^5)$ píxeles, de donde se obtiene $\alpha_2=2(11\lambda_2/16-1)\simeq6{,}10$, inferior al límite de 10. En el detalle más fino y en el residuo se anula el incremento.
+En el círculo, el máximo absoluto de la banda filtrada $B_2$ es de $0{,}0219$ y el del incremento es de $0{,}134$. Esta relación corresponde al factor $\alpha_2\simeq6{,}10$ de la sección~\ref{sec:des_interna_evm}.
 
 \clearpage
 \noindent\textbf{Evolución temporal del detalle laplaciano}
 
-Para examinar la evolución temporal de $L_2$ se seleccionaron dos posiciones de la malla de $100\times100$ muestras, numeradas a partir de uno. En O01 se tomó la fila 51 y la columna 75, junto al borde derecho del círculo. En O02 se escogió la fila 75 y la columna 51, junto al borde inferior del cuadrado. En los tres métodos se conservaron estas posiciones. En la Figura~\ref{fig:serie_evm_movimiento} se presentan los dos ciclos a partir de $n=0$, a razón de 30 cuadros por segundo.
+En la Figura~\ref{fig:serie_evm_movimiento} se presenta la evolución de $L_2$ junto al borde derecho del círculo y al borde inferior del cuadrado. En ambos casos se observan dos ciclos de la vibración en los 30 cuadros analizados. Para comparar las tres representaciones se mantuvieron las posiciones de muestreo indicadas en la sección~\ref{sec:met_control_breve}.
 
 \begin{figure}[htbp]
 \centering
@@ -117,18 +59,9 @@ Para examinar la evolución temporal de $L_2$ se seleccionaron dos posiciones de
 En O01, el perfil del borde hace que $L_2$ oscile alrededor de un valor negativo. Al eliminar la componente constante se conserva la oscilación de 2~Hz. Por ejemplo, en $n=19$ se obtiene un valor filtrado de $0{,}02126$ que, al multiplicarse por $\alpha_2\simeq6{,}10$, da lugar a un incremento de $0{,}12971$. Al sumarlo al detalle original de $-0{,}01960$ se obtiene $0{,}11011$. Este valor interviene en la reconstrucción descrita por la ecuación~\eqref{eq:des_evminterna}.
 
 \clearpage
-\subsection{PVM. Rotación de coeficientes orientados}
-\label{sec:des_interna_pvm}
+\subsection{Variación de la fase local en PVM}
 
-La función \texttt{phaseAmplify} separa cuatro orientaciones por octava. Según la ecuación~\eqref{eq:piramides_fase_proyeccion}, se seleccionó el canal horizontal en O01 y el vertical en O02. En cada banda $S_{s,k}$ se filtra la fase relativa al primer cuadro con un filtro de \gls{FIR} periódico de 29 coeficientes. Antes de añadir el giro se suaviza la fase filtrada ponderándola por la amplitud local~\cite{wadhwa2013phase}.
-\begin{equation}
-\begin{aligned}
- d_{\phi}[n]&=\operatorname{wrap}_{[-\pi,\pi)}\!\left(\phi_{s,k}[n]-\phi_{s,k}[0]\right),\\
- \beta[n]&=\alpha\,\mathcal{S}_A\!\left(\mathcal{B}\{d_{\phi}\}[n]\right),\qquad
- \widehat S_{s,k}[n]=S_{s,k}[n]\,e^{\mathrm{i}\beta[n]} .
-\end{aligned}
-\label{eq:des_pvminterna}
-\end{equation}
+En la Figura~\ref{fig:des_int_pvm} se presenta la respuesta de la banda orientada en la dirección del desplazamiento. Para el círculo se observa el canal horizontal y para el cuadrado, el vertical. En ambos casos, las regiones de mayor variación coinciden con los bordes perpendiculares al movimiento.
 
 \begin{figure}[htbp]
 \centering
@@ -137,7 +70,7 @@ La función \texttt{phaseAmplify} separa cuatro orientaciones por octava. Según
 \label{fig:des_int_pvm}
 \end{figure}
 
-En O01, la fase filtrada alcanza un máximo visible de $0{,}0794$~rad y el giro, de $0{,}710$~rad tras el suavizado y la amplificación. La rotación conserva el módulo. Al combinar las bandas y el residuo mediante la transformada inversa se obtienen los arcos de signo opuesto de la Figura~\ref{fig:des_int_pvm}.
+En O01, la fase filtrada alcanza un máximo visible de $0{,}0794$~rad y el giro, de $0{,}710$~rad después del suavizado y la amplificación. La rotación conserva el módulo del coeficiente. Al combinar las bandas y el residuo mediante la transformada inversa se obtienen los dos arcos de signo opuesto en los bordes laterales del círculo.
 
 \clearpage
 \noindent\textbf{Evolución temporal de la fase orientada}
@@ -154,17 +87,9 @@ En la Figura~\ref{fig:serie_pvm_movimiento} se presenta la variación de fase co
 Para el círculo, en el cuadro $n=19$ la fase filtrada es de $-0{,}07945$~rad y, luego del suavizado, de $-0{,}07094$~rad. Sobre este último valor se aplica el factor de diez y se obtiene un giro de $-0{,}70939$~rad. De acuerdo con la ecuación~\eqref{eq:des_pvminterna}, la parte real del coeficiente pasa de $-0{,}07854$ a $0{,}30086$, mientras que su módulo permanece constante.
 
 \clearpage
-\subsection{Riesz. Acumulación de fase y síntesis de la banda real}
-\label{sec:des_interna_riesz}
+\subsection{Respuesta de la fase acumulada en Riesz}
 
-En el caso de Riesz, la función \texttt{rieszProcessFrame} estima el incremento vectorial de fase entre cuadros consecutivos a partir de $D_s$ y de $\mathbf{R}_s=(R_{1,s},R_{2,s})^{\mathrm T}$. Estos incrementos se acumulan conforme a la ecuación~\eqref{eq:piramides_incremento_acumulacion}. A continuación, se aplica a cada componente un filtro Butterworth causal y un suavizado ponderado~\cite{wadhwa2014riesz}. Si $\boldsymbol{\beta}$ representa el giro añadido y $r=\|\boldsymbol{\beta}\|$, la banda real empleada en la síntesis se obtiene mediante
-\begin{equation}
- \boldsymbol{\beta}=\alpha\,\mathcal{S}_A\!\left(\mathcal{B}\{\boldsymbol{\Phi}_s\}\right),
- \qquad
- \widehat D_s=D_s\cos r-\frac{\sin r}{r}\,\boldsymbol{\beta}^{\mathrm T}\mathbf{R}_s ,
- \label{eq:des_rieszinterna}
-\end{equation}
-donde $\boldsymbol{\Phi}_s$ es la fase acumulada y $\sin r/r$ toma el valor uno en el origen.
+En la Figura~\ref{fig:des_int_riesz} se presenta la componente horizontal de la fase para el círculo y la vertical para el cuadrado. A diferencia de la fase de PVM, calculada respecto del primer cuadro, en Riesz se acumulan los incrementos estimados entre cuadros consecutivos, conforme se indicó en la sección~\ref{sec:des_interna_riesz}.
 
 \begin{figure}[htbp]
 \centering
@@ -173,7 +98,7 @@ donde $\boldsymbol{\Phi}_s$ es la fase acumulada y $\sin r/r$ toma el valor uno 
 \label{fig:des_int_riesz}
 \end{figure}
 
-En la Figura~\ref{fig:des_int_riesz} se presenta la componente $x$ para el círculo y la componente $y$ para el cuadrado, de acuerdo con la dirección de la vibración. Si bien en cada caso se muestra una componente, en el producto escalar intervienen ambas direcciones. Finalmente, se expande el residuo y se combinan las bandas reales modificadas hasta recuperar la resolución de $400\times400$ píxeles.
+En el mapa del incremento de luminancia se distinguen dos regiones de signo opuesto. En O01 se sitúan a la izquierda y a la derecha del círculo, mientras que en O02 corresponden a los bordes superior e inferior del cuadrado. Esta distribución concuerda con el cambio de signo de la derivada de la máscara en la dirección del movimiento.
 
 \clearpage
 \noindent\textbf{Evolución temporal de la fase acumulada}
@@ -190,39 +115,12 @@ Para examinar la respuesta del filtro causal, en la Figura~\ref{fig:serie_riesz_
 El transitorio inicial se aprecia al comparar los cuadros $n=4$ y $n=19$ de O01, que corresponden a la misma posición en dos ciclos consecutivos. En ambos casos la fase acumulada es próxima a $0{,}08064$~rad. Sin embargo, a la salida del filtro se obtienen $0{,}04331$ y $0{,}07667$~rad, respectivamente. En la última fila se observa el resultado de combinar las dos componentes del giro de acuerdo con la ecuación~\eqref{eq:des_rieszinterna}.
 
 \clearpage
-\section{Etapas internas de la magnificación de color}
-\label{sec:des_internas_color}
+\section{Respuesta de los métodos a la variación de color}
+\label{sec:res_color}
 
-En las escenas O05 y O06 se mantuvo fija la posición del contorno y se modificó el color en el interior de la figura. Para amplificar esta variación se empleó la función \texttt{magnificarColorPiramide}, que transforma cada cuadro RGB al espacio YIQ, conserva la luminancia $Y$ y procesa por separado las componentes de crominancia $I$ y $Q$. En las expresiones comunes a ambos canales se utiliza la notación $C\in\{I,Q\}$ para distinguir la crominancia $I$ de la intensidad empleada en el modelo de movimiento.
+En las escenas O05 y O06 el contorno permaneció fijo. Para examinar cómo se recuperó el cambio de tono en el interior de las figuras, se siguió la componente $I$ hasta la reconstrucción del cuadro $n=31$. En los mapas finales se presenta el incremento del canal rojo para el círculo y del azul para el cuadrado.
 
-Inicialmente, se redujo cada canal a $100\times100$ muestras por cuadro. En EVM se efectuaron dos reducciones gaussianas, mientras que en PVM y Riesz se empleó una interpolación bilineal con filtrado previo a la reducción. Para los tres métodos se seleccionó la banda de $0{,}9$ a $2{,}3$~Hz mediante una máscara simétrica en la transformada temporal de Fourier. Puesto que en un registro de 50 cuadros la separación entre frecuencias es de $0{,}6$~Hz, en dicha banda se encuentran las componentes de $1{,}2$ y $1{,}8$~Hz y sus conjugadas.
-
-En EVM se filtra directamente la señal cromática reducida. Por su parte, en PVM y Riesz se filtra el módulo $A_n$ de cada subbanda. Para evitar que la amplitud resultante tome valores negativos se impone la condición
-\begin{equation}
- \Delta A_n=\max\{-A_n,\ \alpha\,\mathcal{B}\{A\}_n\},
- \qquad \widehat A_n=A_n+\Delta A_n .
- \label{eq:des_incremento_color}
-\end{equation}
-El residuo de baja frecuencia $C_{\mathrm{res}}$ conserva su signo y se le añade el incremento $\alpha\,\mathcal{B}\{C_{\mathrm{res}}\}$. La contribución de este residuo permite recuperar la modulación cromática en las regiones uniformes, en las que la respuesta de las bandas de detalle es pequeña.
-
-A continuación, se recuperan las dimensiones originales de los incrementos $\Delta I$ y $\Delta Q$ mediante la interpolación bilineal $\mathcal{U}$. Si $\mathbf{T}$ es la matriz que transforma los vectores columna RGB en YIQ y $\mathbf{J}_n=\mathbf{I}_n/255$ representa el cuadro normalizado de la ecuación~\eqref{eq:des_modelos_sinteticos}, la reconstrucción para los tres métodos se expresa mediante
-\begin{equation}
- \widehat{\mathbf{J}}_n=\mathbf{J}_n+
- \mathbf{T}^{-1}\!\left(0,\mathcal{U}\{\Delta I_n\},\mathcal{U}\{\Delta Q_n\}\right)^{\mathrm T}.
- \label{eq:des_retorno_rgb}
-\end{equation}
-En las figuras que se presentan a continuación se sigue la evolución del canal $I$ hasta la reconstrucción del cuadro RGB. Para el círculo se muestra el incremento final del canal rojo y para el cuadrado, el del azul. Si la ganancia fuese uniforme e igual a $1+\alpha=11$, las amplitudes esperadas serían de 44 niveles de rojo y 55 de azul en la escala de ocho bits.
-
-\clearpage
-\subsection{EVM. Filtrado directo de la crominancia}
-\label{sec:des_interna_evm_color}
-
-Para obtener la aproximación gaussiana de cada canal $C$, la función \texttt{blurDnClr} suaviza la imagen con el núcleo binomial de la ecuación~\eqref{eq:piramides_nucleo_binomial} y conserva una de cada dos muestras por eje. Al repetir el procedimiento se obtiene el nivel $G_2^C$, sobre el cual se filtra y amplifica la variación temporal de la crominancia~\cite{wu2012eulerian}. El incremento se calcula mediante
-\begin{equation}
- G_2^C=\operatorname{REDUCE}\{\operatorname{REDUCE}\{C\}\},
- \qquad \Delta C=\alpha\,\mathcal{B}\{G_2^C\}.
- \label{eq:des_color_evm}
-\end{equation}
+\subsection{Variación de la crominancia en EVM}
 
 \begin{figure}[htbp]
 \centering
@@ -231,12 +129,12 @@ Para obtener la aproximación gaussiana de cada canal $C$, la función \texttt{b
 \label{fig:des_int_evm_color}
 \end{figure}
 
-En la Figura~\ref{fig:des_int_evm_color} se observa que en O05 el máximo de la componente $I$ filtrada pasa de $0{,}0117$ a $0{,}117$ al aplicar el factor de diez. En O06, a pesar de que el incremento de $I$ es negativo, el nivel del canal azul aumenta. Para interpretar este resultado se debe considerar que en la reconstrucción del canal azul intervienen ambas crominancias, conforme a la ecuación~\eqref{eq:des_retorno_rgb}.
+Como se observa en la Figura~\ref{fig:des_int_evm_color}, en O05 el máximo de $I$ filtrado pasa de $0{,}0117$ a $0{,}117$. En O06 el incremento de $I$ es negativo y el nivel de azul aumenta. Este comportamiento se explica por la contribución conjunta de $I$ y $Q$ en la ecuación~\eqref{eq:des_retorno_rgb}.
 
 \clearpage
 \noindent\textbf{Evolución temporal de la crominancia reducida}
 
-Para examinar el cambio de color en una zona uniforme de cada figura, se registró el valor de la componente $I$ en la fila 51 y la columna 51 de la imagen gaussiana de $100\times100$ muestras. En la Figura~\ref{fig:serie_evm_color} se presentan las 50 muestras de cada escena, correspondientes a dos periodos de la modulación de $1{,}2$~Hz. Las denominaciones rojo y azul indican el canal RGB modificado en la generación de la secuencia.
+La Figura~\ref{fig:serie_evm_color} muestra la variación de $I$ en el interior de las figuras. Las 50 muestras de cada escena corresponden a dos periodos de la modulación de $1{,}2$~Hz. Las denominaciones rojo y azul indican el canal RGB que se modificó al generar cada secuencia.
 
 \begin{figure}[htbp]
 \centering
@@ -248,16 +146,9 @@ Para examinar el cambio de color en una zona uniforme de cada figura, se registr
 Una vez retirada la componente media, en el cuadro $n=31$ se obtienen respuestas de signo opuesto. En O05, la variación filtrada de $0{,}01166$ da lugar a un incremento de $0{,}11657$, mientras que en O06 el incremento es de $-0{,}05194$. En la última fila se observa la suma del incremento y la señal original en el punto seleccionado. Para reconstruir el cuadro RGB se interpolan los incrementos de $I$ y $Q$ y se aplica la ecuación~\eqref{eq:des_retorno_rgb}.
 
 \clearpage
-\subsection{PVM. Modulación de amplitud en bandas orientadas}
-\label{sec:des_interna_pvm_color}
+\subsection{Amplitud de las bandas orientadas y contribución del residuo en PVM}
 
-Para magnificar el color mediante la pirámide orientable compleja se conserva la fase de cada coeficiente $S_{s,k}$ de la ecuación~\eqref{eq:coeficiente_steerable_complejo}~\cite{wadhwa2013phase}. La función \texttt{pvmIncrementoColor} calcula el módulo de dicho coeficiente, filtra su variación temporal y obtiene el incremento de amplitud mediante la ecuación~\eqref{eq:des_incremento_color}. Para mantener la dirección del coeficiente original se emplea la expresión
-\begin{equation}
- \Delta S_{s,k}=\Delta A_{s,k}\,
- \frac{S_{s,k}}{\max(A_{s,k},\varepsilon)},\qquad A_{s,k}=|S_{s,k}|,
- \label{eq:des_color_pvm}
-\end{equation}
-donde $\varepsilon$ limita el denominador cuando la amplitud se aproxima a cero.
+En la Figura~\ref{fig:des_int_pvm_color} se comparan la variación de la segunda octava en la orientación horizontal y la del residuo de baja frecuencia. Esta comparación permite identificar qué parte de la representación conserva el cambio de color en las zonas de intensidad uniforme.
 
 \begin{figure}[htbp]
 \centering
@@ -266,12 +157,12 @@ donde $\varepsilon$ limita el denominador cuando la amplitud se aproxima a cero.
 \label{fig:des_int_pvm_color}
 \end{figure}
 
-Como se observa en la Figura~\ref{fig:des_int_pvm_color}, la respuesta de la banda orientada se concentra en los bordes laterales de las figuras. Durante la síntesis se combinan todas las orientaciones y se aplica un factor de dos para compensar la representación de un solo semiplano. Al incorporar la corrección del residuo, el incremento de $I$ se extiende también al interior de las dos figuras.
+La respuesta de la banda orientada se concentra en los bordes laterales de las figuras. En cambio, la corrección del residuo se distribuye en el interior del círculo y del cuadrado. Al incorporar ambas contribuciones en la síntesis se recupera la variación de $I$ tanto en el contorno como en las regiones uniformes.
 
 \clearpage
 \noindent\textbf{Evolución temporal del módulo orientado}
 
-Para analizar la respuesta de la banda junto al borde derecho de cada figura, se seleccionaron la fila 26 y la columna 38 de la malla de $50\times50$ muestras. En esta posición se aprecia el contraste entre el objeto y el fondo. En la Figura~\ref{fig:serie_pvm_color} se presenta la variación del módulo de la segunda octava en la orientación horizontal del canal $I$.
+La Figura~\ref{fig:serie_pvm_color} permite examinar el cambio del módulo en la segunda octava del canal $I$. Se presenta la señal de la orientación horizontal junto al borde derecho de las dos figuras, donde la banda responde al contraste entre el objeto y el fondo.
 
 \begin{figure}[htbp]
 \centering
@@ -283,16 +174,9 @@ Para analizar la respuesta de la banda junto al borde derecho de cada figura, se
 En O05, el módulo del coeficiente pasa de $0{,}05683$ a $0{,}10742$ en el cuadro $n=31$. En los cuadros 18 a 20 y 43 a 45, la corrección calculada daría lugar a valores negativos del módulo. En estos intervalos, la ecuación~\eqref{eq:des_incremento_color} limita el incremento a $-A_1$, lo que explica los dos tramos en los que el módulo se mantiene en cero. En O06 el módulo permanece positivo durante los 50 cuadros.
 
 \clearpage
-\subsection{Riesz. Modulación de la amplitud monogénica}
-\label{sec:des_interna_riesz_color}
+\subsection{Variación de la amplitud monogénica en Riesz}
 
-La función \texttt{rieszIncrementoColor} obtiene la amplitud monogénica de la ecuación~\eqref{eq:amplitud_riesz} a partir de la terna de cada banda~\cite{wadhwa2014riesz}. Luego del filtrado y la amplificación, se proyecta el incremento de amplitud sobre la componente real. Para conservar la fase local se emplean las expresiones
-\begin{equation}
- A_s=\sqrt{D_s^2+R_{1,s}^2+R_{2,s}^2},\qquad
- \Delta D_s=\Delta A_s\,\frac{D_s}{\max(A_s,\varepsilon)} .
- \label{eq:des_color_riesz}
-\end{equation}
-Para $A_s>\varepsilon$, el cociente equivale a $\cos\phi_s$. Así, al magnificar el color se modifica la amplitud y al magnificar el movimiento se modifica la fase.
+La Figura~\ref{fig:des_int_riesz_color} permite comparar la respuesta de la segunda banda con la corrección del residuo de baja frecuencia. La amplitud monogénica reúne la información de la banda real y de las dos componentes de Riesz, de acuerdo con la ecuación~\eqref{eq:amplitud_riesz}.
 
 \begin{figure}[htbp]
 \centering
@@ -301,7 +185,7 @@ Para $A_s>\varepsilon$, el cociente equivale a $\cos\phi_s$. Así, al magnificar
 \label{fig:des_int_riesz_color}
 \end{figure}
 
-En la Figura~\ref{fig:des_int_riesz_color} se aprecia la respuesta en todo el perímetro. En O06, la variación filtrada alcanza $0{,}00482$ y la corrección, $0{,}0482$. Al combinar las bandas reales con el residuo, la variación del canal azul se distribuye en el interior del cuadrado.
+En ambas escenas se aprecia la respuesta de la banda en todo el perímetro. En O06, la variación filtrada alcanza $0{,}00482$ y la corrección, $0{,}0482$. Al combinar las bandas reales con el residuo, la variación del canal azul se distribuye en el interior del cuadrado.
 
 \clearpage
 \noindent\textbf{Evolución temporal de la amplitud monogénica}
@@ -318,15 +202,15 @@ Para obtener las señales de la Figura~\ref{fig:serie_riesz_color} se mantuvo la
 En el cuadro $n=31$ de O05 se obtuvo un incremento de $0{,}06182$ y la amplitud pasó de $0{,}06934$ a $0{,}13117$. En esta escena la amplitud se anula en los mismos seis cuadros que en PVM, mientras que en O06 el valor mínimo es de $0{,}02497$. El límite aplicado a la amplitud corresponde al coeficiente local. Para determinar si existe saturación en el video se requiere examinar los canales RGB una vez reconstruido el cuadro.
 
 \clearpage
-\section{Contraste entre el modelo y los videos decodificados}
+\section{Contraste entre el modelo y los videos sintéticos completos}
 \label{sec:des_mediciones}
 
-Una vez examinadas las etapas internas de los tres métodos, se comprobó en qué medida las variaciones previstas por el modelo se conservaban en los videos codificados. Para ello se utilizaron los estímulos generados con \texttt{generar\_figuras.m} de AlgorritmoVM en MATLAB R2024a. Se leyeron los 4800 cuadros de los 16 archivos individuales y se cotejaron las amplitudes y frecuencias con el registro \texttt{Control\_MP4.csv}. En la Tabla~\ref{tab:des_estimulos} se presentan las amplitudes de entrada y de salida y la ganancia obtenida en cada caso.
+Una vez comprobado el funcionamiento de los tres métodos, se examinó la magnificación alcanzada en los videos de 300 cuadros. En la Tabla~\ref{tab:des_estimulos} se presentan las amplitudes y las ganancias obtenidas a partir de los 4800 cuadros de los 16 archivos MP4. En las cuatro versiones de cada escena se conservó la frecuencia dominante de la señal programada.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Amplitudes y ganancias en los estímulos sintéticos]{Amplitud medida en cada MP4 y ganancia observada entre paréntesis. Elaboración propia con las ecuaciones~\eqref{eq:met_ajuste_estimulos} y~\eqref{eq:met_amplitud_ganancia}.}
+\caption[Amplitudes y ganancias en los estímulos sintéticos]{Amplitud medida en cada MP4 y ganancia observada entre paréntesis. Elaboración propia a partir de \texttt{Control\_MP4.csv} y de las ecuaciones~\eqref{eq:met_ajuste_estimulos} y~\eqref{eq:met_amplitud_ganancia}.}
 \label{tab:des_estimulos}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -343,8 +227,10 @@ O06, azul (RGB8) & 5,184 & 56,325 (10,86) & 54,712 (10,55) & 56,047 (10,81) \\
 
 Como se observa en la tabla, en O01 y O02 las amplitudes de entrada son inferiores a los $0{,}20$ píxeles del modelo continuo. Entre la generación de la figura y la medición de su posición intervienen el muestreo del borde, la cuantización, la codificación del video y el estimador de posición. Por esta razón se tomó como referencia la amplitud medida en cada original decodificado. Así, para O01, la amplitud de $1{,}855$ píxeles obtenida con PVM corresponde a una ganancia de $10{,}83$. Las ganancias se calcularon antes de redondear las amplitudes.
 
+Las diferencias de ganancia entre métodos fueron mayores en movimiento que en color. Por ejemplo, en O01 las ganancias variaron entre $6{,}04$ y $10{,}83$, mientras que en O05 se encontraron entre $10{,}97$ y $11{,}25$. Por lo tanto, al interpretar la visibilidad de la vibración se debe tener en cuenta la amplitud que alcanzó cada salida, aun cuando se haya empleado el mismo valor de $\alpha$.
+
 \clearpage
-En la Figura~\ref{fig:des_modelo_espacial} se compara la distribución espacial de la variación prevista por el modelo con la medida en el video original. Para ello se restaron los cuadros de índices 154 y 161 en O01 y O02, y los de índices 156 y 169 en O05 y O06. Al promediar diez líneas centrales, los máximos absolutos de los perfiles teóricos de vibración fueron de $8{,}45$ y $8{,}39$ niveles, respectivamente. En los MP4 se obtuvieron $7{,}10$ y $8{,}00$ niveles. En las escenas de color se observan mesetas de aproximadamente ocho niveles de rojo y diez de azul, correspondientes a la diferencia entre dos instantes próximos a extremos opuestos del ciclo.
+En la Figura~\ref{fig:des_modelo_espacial} se compara la distribución espacial de la variación prevista por el modelo con la del video original. Al promediar diez líneas centrales en O01 y O02, los máximos absolutos de los perfiles teóricos de vibración fueron de $8{,}45$ y $8{,}39$ niveles, respectivamente. En los MP4 se obtuvieron $7{,}10$ y $8{,}00$ niveles. En las escenas de color se observan mesetas de aproximadamente ocho niveles de rojo y diez de azul, correspondientes a la diferencia entre dos instantes próximos a extremos opuestos del ciclo.
 
 \begin{figure}[htbp]
 \centering
@@ -353,7 +239,7 @@ En la Figura~\ref{fig:des_modelo_espacial} se compara la distribución espacial 
 \label{fig:des_modelo_espacial}
 \end{figure}
 
-En las figuras siguientes se seleccionó un recorte central de $248\times248$ píxeles en cada uno de los dos instantes y se restó el segundo recorte del primero. El azul indica diferencias negativas, el naranja positivas y el blanco una diferencia nula. Los puntos corresponden a un ciclo de la señal una vez retirada la media y la curva representa el ajuste de los 300 cuadros. Las líneas verticales señalan los instantes seleccionados.
+En las figuras siguientes, el azul indica diferencias negativas entre los recortes de la sección~\ref{sec:met_medicion}, el naranja positivas y el blanco una diferencia nula. Los puntos corresponden a un ciclo de la señal una vez retirada la media y la curva representa el ajuste de los 300 cuadros. Las líneas verticales señalan los instantes seleccionados.
 
 \clearpage
 \subsection{Círculo con vibración horizontal}
@@ -414,30 +300,3 @@ Debido a la compensación del canal verde, en la Figura~\ref{fig:des_o06} se apr
 \end{figure}
 
 Las amplitudes medidas en el canal azul se encuentran entre $54{,}712$ y $56{,}325$ niveles, valores próximos a los 55 previstos por el modelo. La variación de la luminancia central fue inferior a $0{,}16$ niveles y el desplazamiento del centro geométrico, a $0{,}015$ píxeles por eje. Al comparar estos resultados con los de O05 se debe considerar que la amplitud de entrada programada fue de cinco niveles para el azul y de cuatro para el rojo.
-
-\clearpage
-\section{Comprobación independiente de la implementación}
-\label{sec:des_verificacion_breve}
-
-Para verificar la implementación en AlgorritmoVM de manera independiente de los estímulos de la encuesta, se aplicaron los tres métodos a dos ciclos de cada entrada analítica. Se conservaron la resolución, la frecuencia de captura y los parámetros de la Tabla~\ref{tab:met_matriz_variantes}. La duración se redujo a 30 cuadros en las escenas de movimiento y a 50 en las de color. En la Tabla~\ref{tab:des_ensayo_breve} se presentan las amplitudes obtenidas en esta prueba con archivos AVI de entrada sin compresión.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption[Comprobación de dos ciclos en MATLAB]{Amplitudes de la comprobación independiente en MATLAB R2024a. Elaboración propia a partir de \texttt{control\_breve.csv}.}
-\label{tab:des_ensayo_breve}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Señal & Original & EVM & PVM & Riesz \\
-\midrule
-Círculo, $x$ (px) & 0,195 & 1,069 & 1,876 & 1,285 \\
-Cuadrado, $y$ (px) & 0,197 & 1,080 & 1,936 & 1,323 \\
-Círculo, rojo (RGB8) & 4,020 & 44,805 & 43,987 & 43,676 \\
-Cuadrado, azul (RGB8) & 5,045 & 56,526 & 54,333 & 56,274 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-En las doce salidas se incrementó la amplitud de la componente programada y se conservó el máximo espectral en su frecuencia. Al interpretar estos valores se debe considerar que la longitud del filtro \gls{FIR} de PVM depende del número de cuadros y que el transitorio inicial del filtro causal de Riesz ocupa una fracción mayor de un registro breve. Además, los formatos de almacenamiento difieren. Por estos motivos, la prueba de dos ciclos se utilizó para comprobar el funcionamiento de los algoritmos y se mantuvieron las mediciones de los MP4 completos para caracterizar los estímulos.
-
-En ambas comprobaciones se observó que la vibración modifica la intensidad principalmente en los contornos, mientras que la modulación cromática se aprecia en el interior de las figuras. Esta correspondencia entre el modelo y los videos obtenidos permite seleccionar la región de medida en función del fenómeno que se desea observar. Asimismo, las diferencias de ganancia obtenidas en movimiento para un mismo valor de $\alpha$ muestran la importancia de considerar la amplitud alcanzada al interpretar las preferencias de los observadores.
